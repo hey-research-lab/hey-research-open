@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture: entry links (2026-11-29). -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Orbit updates</title>
+    <link>https://orbit.example/changelog</link>
+    <item>
+      <title>Limit orders are live</title>
+      <link>https://orbit.example/changelog/limit-orders</link>
+      <guid>https://orbit.example/changelog/limit-orders</guid>
+      <description>&lt;p&gt;Limit orders ship in &lt;a href="https://github.com/orbit-labs/orbit/commit/0123456789abcdef0123456789abcdef01234567"&gt;this commit&lt;/a&gt;.&lt;/p&gt;</description>
+      <pubDate>Sat, 21 Nov 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Python client 1.2.0</title>
+      <link>https://orbit.example/changelog/python-client</link>
+      <guid>orbit-python-client-1-2-0</guid>
+      <description>A new Python client.</description>
+      <content:encoded><![CDATA[<p>Install it from https://pypi.org/project/orbit-client/1.2.0/.</p>]]></content:encoded>
+      <pubDate>Tue, 17 Nov 2026 09:30:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>A calmer homepage</title>
+      <link>https://orbit.example/changelog/homepage</link>
+      <guid>orbit-homepage</guid>
+      <description>&lt;p&gt;The homepage is calmer. &lt;a href="https://orbit.example/"&gt;Have a look&lt;/a&gt;.&lt;/p&gt;</description>
+      <pubDate>Mon, 16 Nov 2026 09:30:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

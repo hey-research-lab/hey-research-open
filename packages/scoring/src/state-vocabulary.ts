@@ -28,6 +28,7 @@ import {
 import { TOKEN_MARKET_LABELS, TOKEN_MARKET_REASON_WORDS } from './market-status-words';
 import { RESEARCH_LEVEL_WORDS, type ResearchLevelWordsKey } from './research-level-words';
 import {
+  ENTRY_EVIDENCE_KIND_WORDS,
   SHIP_VERIFICATION_WORDS,
   TOKEN_REASON_SENTENCES,
   TOKEN_VERIFICATION_REASONS,
@@ -133,6 +134,15 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     notKnown: [],
     words: (code) => SHIP_VERIFICATION_WORDS[code as keyof typeof SHIP_VERIFICATION_WORDS] ?? '',
     fields: ['Ship.verification'],
+  },
+  {
+    id: 'ship-entry-evidence',
+    title: 'What a changelog or feed entry links to',
+    meaning: 'Checkable evidence a project’s own changelog or feed entry links to (2026-11-29). An entry that links none is the project’s own word; display only.',
+    codes: keysOf(ENTRY_EVIDENCE_KIND_WORDS),
+    notKnown: [],
+    words: (code) => (ENTRY_EVIDENCE_KIND_WORDS[code as keyof typeof ENTRY_EVIDENCE_KIND_WORDS] ? `Links ${ENTRY_EVIDENCE_KIND_WORDS[code as keyof typeof ENTRY_EVIDENCE_KIND_WORDS]}` : ''),
+    fields: ['ShipEntryLink.kind'],
   },
   {
     id: 'discovery-gap-withheld',

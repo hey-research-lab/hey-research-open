@@ -309,9 +309,36 @@ export type HeyShip = {
   codeSubstance?: HeyCodeSubstance;
   /** What a code-activity week shipped (2026-10-02); see `HeyCodeWeek`. Absent on every other ship. */
   codeWeek?: HeyCodeWeek;
+  /**
+   * What a feed or changelog entry links to that someone else can check (additive, 2026-11-29); see
+   * `HeyShipEntryLinks`. Absent on every other ship and on an entry HEY recorded before it read entry links —
+   * not read, never the project's own word. Display only: it changes no status, score or order.
+   */
+  entryLinks?: HeyShipEntryLinks;
   project: HeyProject;
   /** The ship on HEY's own page. */
   url: string;
+};
+
+/** One checkable link of a changelog or feed entry (2026-11-29). Read the `kind` values as open: an unknown one is unknown. */
+export type HeyShipEntryLink = {
+  kind: 'commit' | 'pull_request' | 'release' | 'transaction' | 'address' | 'package';
+  url: string;
+};
+
+/**
+ * What a project's own changelog or feed entry links to (2026-11-29): a commit, pull request or release on GitHub or
+ * GitLab, a transaction or address page on a block explorer, a published package version. HEY reads the links'
+ * addresses only, never opens them, and cannot prove a changelog line true.
+ */
+export type HeyShipEntryLinks = {
+  /** True when the entry links to none of the kinds: the project's own word. */
+  ownWord: boolean;
+  links: HeyShipEntryLink[];
+  /** The words every HEY page prints: "Links a commit", "Project’s own word". */
+  words: string;
+  /** When HEY read the entry's links; null when not stored. */
+  readAt: string | null;
 };
 
 /**

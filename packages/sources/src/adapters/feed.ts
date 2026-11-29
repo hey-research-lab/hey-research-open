@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { type SourceAdapter, type SourceContext, type SourceResult } from '../adapter';
 import { isCommentEntry } from '../feed-kind';
+import { entryEvidenceLinks, type EntryEvidenceLink } from '../entry-links';
 import { decodeEntities, sanitizeText } from '../html';
 import { performSourceFetch } from '../http/perform';
 import { parseBoundedXml } from '../xml';
@@ -36,6 +37,12 @@ export type FeedEntry = {
    * change ("Your fly can hold BNB."). Read only as the title of an entry whose heading is a bare date.
    */
   lead?: string;
+  /**
+   * What the entry's own body links to that someone else can check (2026-11-29, `entry-links.ts`): a commit, a pull
+   * request, a release, a transaction, an address page or a package version. An empty array is a reading — the body
+   * links none, the project's own word; absent when HEY could not read the body for links (an XHTML tree). Display only.
+   */
+  evidenceLinks?: EntryEvidenceLink[];
 };
 
 export type FeedResult = {
@@ -133,6 +140,31 @@ const absoluteHttpUrl = (href: string, base: string): string | undefined => {
   }
 };
 
+/**
+ * The raw (unsanitized) bodies of an entry, for its links (2026-11-29): its description, summary, content and
+ * `content:encoded`, entity-decoded as `feedText` decodes them, before the tags are stripped. `unreadable` when a body
+ * is present but not text (an Atom XHTML tree the parser keeps as elements): its links are then not known.
+ */
+const rawBodiesOf = (entry: Record<string, unknown>): { bodies: string[]; unreadable: boolean } => {
+  const bodies: string[] = [];
+  let unreadable = false;
+  for (const value of [entry.description, entry.summary, entry.content, entry['content:encoded']]) {
+    if (value === undefined || value === null) continue;
+    if (typeof value === 'string') bodies.push(decodeEntities(value));
+    else if (typeof value === 'object' && '#text' in value && typeof (value as { '#text': unknown })['#text'] === 'string') bodies.push(decodeEntities((value as { '#text': string })['#text']));
+    else unreadable = true;
+  }
+  return { bodies, unreadable };
+};
+
+/** The entry's checkable links: its own link (a feed of GitHub releases links each release) and its bodies'. */
+const feedEntryEvidenceLinks = (entry: Record<string, unknown>, link: string | undefined, feedUrl: string): EntryEvidenceLink[] | undefined => {
+  const { bodies, unreadable } = rawBodiesOf(entry);
+  const links = entryEvidenceLinks([...(link === undefined ? [] : [link]), ...bodies], feedUrl);
+  // A body HEY could not read may hold links: unknown, never the project's own word — unless another body links one.
+  return unreadable && links.length === 0 ? undefined : links;
+};
+
 function normalizeEntries(document: Record<string, unknown>, feedUrl: string): {
   feedTitle?: string;
   entries: FeedEntry[];
@@ -160,6 +192,7 @@ function normalizeEntries(document: Record<string, unknown>, feedUrl: string): {
 
       const summary = text(entry.description ?? entry.summary ?? entry.content);
       const publishedAt = toDate(entry.pubDate ?? entry.published ?? entry.updated);
+      const evidenceLinks = feedEntryEvidenceLinks(entry, link, feedUrl);
 
       return {
         externalId,
@@ -167,6 +200,7 @@ function normalizeEntries(document: Record<string, unknown>, feedUrl: string): {
         ...(link === undefined ? {} : { link }),
         ...(summary === undefined ? {} : { summary: summary.slice(0, 600) }),
         ...(publishedAt === undefined ? {} : { publishedAt }),
+        ...(evidenceLinks === undefined ? {} : { evidenceLinks }),
       };
     })
     .filter((entry): entry is FeedEntry => entry !== undefined)

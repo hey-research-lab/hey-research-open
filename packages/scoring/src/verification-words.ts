@@ -134,6 +134,50 @@ export function shipVerificationWords(status: string): string {
 }
 
 /**
+ * What a changelog or feed entry links to that someone else can check, in words (2026-11-29, the founder: "ketatkan
+ * changelog, pilihan B"; CLAUDE.md product rule 9). A project's own changelog line is its own word: HEY cannot prove a
+ * line is true, only say whether the entry links to evidence a reader can open — a commit, a pull request, a release,
+ * a transaction, an address on an explorer or a package version (`@hey/sources` `entry-links.ts` reads them). Display
+ * only: never "verified", never "unverified", and nothing counts or orders by it. An entry HEY recorded before it read
+ * entry links has no words at all (unknown is not "own word"). The kinds mirror `ENTRY_EVIDENCE_KINDS` in
+ * `@hey/sources`; this module imports nothing at run time (`word-modules.test.ts`), so a parity test holds them equal.
+ */
+export type EntryEvidenceKindWord = 'commit' | 'pull_request' | 'release' | 'transaction' | 'address' | 'package';
+
+/** Each kind as the phrase after "Links": "Links a commit", "Links a transaction". Keyed by the stored kind. */
+export const ENTRY_EVIDENCE_KIND_WORDS: Readonly<Record<EntryEvidenceKindWord, string>> = {
+  commit: 'a commit',
+  pull_request: 'a pull request',
+  release: 'a release',
+  package: 'a package version',
+  transaction: 'a transaction',
+  address: 'an on-chain address',
+};
+
+/** The label of an entry that links to none of the kinds above. */
+export const ENTRY_OWN_WORD_LABEL = 'Project’s own word';
+export const ENTRY_OWN_WORD_HELP =
+  'The entry links to no commit, pull request, release, transaction, on-chain address or package version a reader could check: it is what the project says.';
+export const ENTRY_LINKS_HELP = 'The project’s entry links to this evidence. HEY reads the link’s address only; it does not open it.';
+
+const ENTRY_KIND_ORDER = Object.keys(ENTRY_EVIDENCE_KIND_WORDS) as EntryEvidenceKindWord[];
+
+/**
+ * The words for one entry's checkable links: "Links a commit", "Links a commit and a release", "Project’s own word"
+ * for none, and undefined when HEY has no reading (an entry recorded before the rule, or a ship that is no entry).
+ * Kinds this build does not know are left out; an entry whose only links are such kinds has no words (unknown, never
+ * "own word").
+ */
+export function entryEvidenceWords(kinds: readonly string[] | null | undefined): { label: string; help: string; ownWord: boolean } | undefined {
+  if (kinds === null || kinds === undefined) return undefined;
+  const known = ENTRY_KIND_ORDER.filter((kind) => kinds.includes(kind));
+  if (known.length === 0) return kinds.length === 0 ? { label: ENTRY_OWN_WORD_LABEL, help: ENTRY_OWN_WORD_HELP, ownWord: true } : undefined;
+  const phrases = known.map((kind) => ENTRY_EVIDENCE_KIND_WORDS[kind]);
+  const joined = phrases.length === 1 ? phrases[0]! : `${phrases.slice(0, -1).join(', ')} and ${phrases.at(-1)!}`;
+  return { label: `Links ${joined}`, help: ENTRY_LINKS_HELP, ownWord: false };
+}
+
+/**
  * A change ledger summary in a reader's words (2026-10-30 UI audit, founder ruling R2: a public reader meets "verified"
  * only in "Verified Builder").
  *

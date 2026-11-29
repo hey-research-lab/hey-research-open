@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ChainChips, type ChainMark } from './chain-tracked';
 import { cn } from './cn';
 import { emailSafe } from './email-safe';
-import { formatRelativeTime, formatVerification, plainText, readableSummary, shipKindLabel, shortenHexInText, type ReadableSummary } from './format';
+import { formatEntryEvidence, formatRelativeTime, formatVerification, plainText, readableSummary, shipKindLabel, shortenHexInText, type ReadableSummary } from './format';
 
 /**
  * Build Timeline (PRD V4 section 11 and the autonomous brief section 11).
@@ -55,6 +55,11 @@ export type TimelineItem = {
   tags?: readonly TimelineTag[];
   /** Already on record when HEY began tracking its chain: drawn quieter (the 17 Nov "not news" decision). */
   muted?: boolean;
+  /**
+   * What a changelog or feed entry links to that someone else can check (2026-11-29): "Links a commit", or "Project’s
+   * own word" for none. Absent when HEY holds no reading: nothing is printed. Display only.
+   */
+  entryLinks?: { links: readonly { kind: string; url: string }[] };
 };
 
 export type TimelineTag = { label: string; help?: string };
@@ -294,6 +299,23 @@ function TimelineQuietEntry({ quiet, now, action }: { quiet: TimelineQuiet; now?
   );
 }
 
+/**
+ * " · Links a commit" or " · Project’s own word" after a ship's verification words (2026-11-29), with what it means as
+ * its title; nothing when HEY holds no reading. Plain text, no colour of its own.
+ */
+export function EntryEvidenceWords({ entryLinks }: { entryLinks?: { links: readonly { kind: string }[] } | null | undefined }) {
+  const words = formatEntryEvidence(entryLinks);
+  if (!words) return null;
+  return (
+    <>
+      <span aria-hidden="true"> · </span>
+      <span title={words.help} data-testid="ship-entry-evidence">
+        {words.label}
+      </span>
+    </>
+  );
+}
+
 function TimelineEntry({ item, now, action }: { item: TimelineItem; now?: Date | undefined; action?: ((item: TimelineItem) => ReactNode) | undefined }) {
   return (
     <li
@@ -325,6 +347,7 @@ function TimelineEntry({ item, now, action }: { item: TimelineItem; now?: Date |
         <span aria-hidden="true"> · </span>
         {/* Evidence quality is always visible, never implied. */}
         <span>{formatVerification(item.verificationStatus)}</span>
+        <EntryEvidenceWords entryLinks={item.entryLinks} />
       </p>
       <TimelineChains chains={item.chains} tags={item.tags} />
 

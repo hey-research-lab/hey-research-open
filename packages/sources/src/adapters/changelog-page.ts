@@ -1,3 +1,4 @@
+import { entryEvidenceLinks } from '../entry-links';
 import { sanitizeText } from '../html';
 import type { FeedEntry } from './feed';
 
@@ -77,6 +78,15 @@ const slug = (text: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 80);
+
+/**
+ * A section's own body, for its links (2026-11-29): cut at the first footer, navigation or end of the main content,
+ * so the last entry of a page never takes the page's footer links (a token address, a repository) as its own.
+ */
+const entryBody = (section: string): string => {
+  const end = section.search(/<(?:footer|nav)\b|<\/(?:main|article|body)\s*>/i);
+  return end === -1 ? section : section.slice(0, end);
+};
 
 /** Whether a body is an HTML page rather than an XML feed. */
 export function isHtmlPage(body: string): boolean {
@@ -193,6 +203,8 @@ export function parseChangelogPage(html: string, pageUrl: string): FeedEntry[] {
       ...(sectionText === '' ? {} : { summary: sectionText.slice(0, 600) }),
       ...(lead === '' ? {} : { lead }),
       publishedAt,
+      // The section's own links, never the page's navigation (2026-11-29, `entry-links.ts`): the heading to the next one.
+      evidenceLinks: entryEvidenceLinks([heading.body, entryBody(section)], page),
     });
   }
   return entries;

@@ -6,7 +6,7 @@
  */
 
 import { utcDaysAgo } from '@hey/scoring/calendar';
-import { shipVerificationWords } from '@hey/scoring/verification-words';
+import { entryEvidenceWords, shipVerificationWords } from '@hey/scoring/verification-words';
 import { valuationKindOf } from '@hey/scoring/valuation-kind';
 
 export function formatRelativeTime(date: Date, now: Date = new Date()): string {
@@ -347,6 +347,17 @@ export function formatProjectKind(kind: string): string {
 /** Self-reported and verified evidence must stay visibly distinct (CLAUDE.md rule 10); the words are the scoring package's one table. */
 export function formatVerification(status: string): string {
   return shipVerificationWords(status);
+}
+
+/**
+ * What a changelog or feed entry links to that someone else can check, in the scoring package's one phrase (2026-11-29):
+ * "Links a commit", "Project’s own word". Undefined when HEY holds no reading (an entry recorded before the rule, or a
+ * ship that is no entry): nothing is printed, never "own word". Display only.
+ */
+export function formatEntryEvidence(entryLinks: { links: readonly { kind: string }[] } | null | undefined): { label: string; help: string } | undefined {
+  if (!entryLinks) return undefined;
+  const words = entryEvidenceWords(entryLinks.links.map((link) => link.kind));
+  return words ? { label: words.label, help: words.help } : undefined;
 }
 
 /**
