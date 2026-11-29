@@ -883,6 +883,8 @@ export type HeyScanCard =
       status_label: string;
       status_help: string;
       verified_builder: boolean;
+      /** Additive (2026-11-30): whether the project page draws the Verified Builder badge now — the catalogue (`verified_builder`, unchanged) and `research_level` both say so. */
+      shows_verified_builder: boolean;
       /** Whether the project itself names this contract (2026-09-25). On `MISMATCH`, do not print the activity as this token's. */
       token_verification: 'VERIFIED' | 'UNVERIFIED' | 'MISMATCH';
       /** False exactly on `MISMATCH` (2026-09-27, additive): do not print the activity as this token's; the card then has no `cta`. */

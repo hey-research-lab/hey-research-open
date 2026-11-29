@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
@@ -9,7 +9,11 @@ import { describe, expect, it } from 'vitest';
  * import nothing at run time — a type import is erased — or the bundle would carry the scorer with it. Until this
  * test, those two packages kept literal copies held equal by parity tests.
  */
-const WORD_MODULES = ['activity-words.ts', 'research-level-words.ts', 'market-status-words.ts', 'verification-words.ts', 'withheld-words.ts', 'x-account-words.ts', 'launch-origin-words.ts'];
+const WORD_MODULES = readdirSync(new URL('./', import.meta.url)).filter((file) => /-words\.ts$/.test(file)).sort();
+
+it('reads every word module, the chain and control words (2026-11-30) among them', () => {
+  expect(WORD_MODULES).toEqual(expect.arrayContaining(['activity-words.ts', 'chain-words.ts', 'control-words.ts', 'launch-origin-words.ts', 'withheld-words.ts']));
+});
 
 describe('the word modules import nothing at run time', () => {
   it.each(WORD_MODULES)('%s', (file) => {

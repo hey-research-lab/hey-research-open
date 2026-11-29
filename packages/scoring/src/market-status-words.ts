@@ -110,6 +110,12 @@ export type MarketFacts = {
   pricedDays?: number | undefined;
   /** The status reason, when the classifier recorded one. */
   reason?: string | null | undefined;
+  /**
+   * Whether an evaluation stamped the status (`marketStatusClassified`, 2026-11-13): `false` reads "Not measured — not
+   * classified yet" whatever else HEY holds (2026-11-30, one label for an unclassified market on every surface).
+   * Absent is not read.
+   */
+  classified?: boolean | null | undefined;
 };
 
 /**
@@ -166,6 +172,7 @@ export function marketWords(status: TokenMarketStatusValue, reason?: string | nu
 }
 
 function refinedMarketLabel(status: TokenMarketStatusValue, reason: string | null | undefined, facts: Omit<MarketFacts, 'reason'>): string {
+  if (facts.classified === false) return NOT_CLASSIFIED_YET_LABEL;
   if (reason === NOT_FUNGIBLE_REASON || reason === READING_NOT_CURRENT_REASON) return tokenMarketStatusLabel(status, reason);
   if (status === 'INSUFFICIENT_DATA' && !isUnconfirmedMarketReason(reason)) {
     if ((facts.pricedDays ?? 0) >= 2) return NOT_CLASSIFIED_YET_LABEL;

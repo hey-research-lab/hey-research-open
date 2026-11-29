@@ -6,7 +6,7 @@
  * means HEY does not know.
  */
 import type { HeyListingTotals } from './contracts';
-import type { HeyCodeSubstance } from './projects';
+import type { HeyCodeSubstance, HeyShipEntryLinks } from './projects';
 
 /* ------------------------------------------------------------------- chain */
 
@@ -358,6 +358,8 @@ export type HeyTimelineEntry = {
   contextWords?: string;
   /** A code-activity week's substance (2026-09-27); see `HeyCodeSubstance`. */
   codeSubstance?: HeyCodeSubstance;
+  /** A changelog or feed entry's checkable links (additive, 2026-11-30); see `HeyShipEntryLinks`. Absent is not read, never "own word". */
+  entryLinks?: HeyShipEntryLinks;
   source?: string;
   /** `marketCapKind` is `fdv` when the valuation is price × total supply (2026-09-25); no valuation for a market HEY records as gone. */
   marketAround?: {

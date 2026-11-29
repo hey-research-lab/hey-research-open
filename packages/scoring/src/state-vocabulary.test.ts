@@ -38,13 +38,49 @@ describe('the public state vocabularies', () => {
     expect(stateVocabulary('discovery-gap-withheld')?.notKnown).toEqual(stateVocabulary('discovery-gap-withheld')?.codes);
     expect(stateVocabulary('still-building-withheld')?.notKnown).toEqual(stateVocabulary('still-building-withheld')?.codes);
     expect(stateVocabulary('token-verification-reason')?.notKnown).toContain('not_checked');
+    expect(stateVocabulary('build-momentum-withheld')?.notKnown).toEqual(stateVocabulary('build-momentum-withheld')?.codes);
+    expect(stateVocabulary('contract-control-counterparty-kind')?.notKnown).toEqual(['UNREAD']);
+  });
+
+  it('says one code one way wherever two “not measured” machines share it', () => {
+    // 2026-11-30: `builder_sources_unavailable` read "unavailable" for Still Building and "stopped answering" elsewhere.
+    const byCode = new Map<string, Set<string>>();
+    for (const entry of STATE_VOCABULARIES) {
+      for (const code of entry.codes) {
+        const words = entry.words(code);
+        if (!/^Not measured/.test(words)) continue;
+        byCode.set(code, (byCode.get(code) ?? new Set()).add(words));
+      }
+    }
+    for (const [code, words] of byCode) expect([...words], code).toHaveLength(1);
+    expect(stateVocabulary('still-building-withheld')?.words('builder_sources_unavailable')).toBe('Not measured — builder sources stopped answering');
+  });
+
+  it('names every SDK list once', () => {
+    const lists = STATE_VOCABULARIES.map((entry) => entry.sdkList);
+    expect(new Set(lists).size).toBe(lists.length);
+    for (const list of lists) expect(list).toMatch(/^HEY_[A-Z_]+$/);
+  });
+
+  it('words a per-chain machine on every chain it names, each naming its chain', () => {
+    const standing = stateVocabulary('chain-standing')!;
+    expect(standing.perChain?.chains.map((chain) => chain.id)).toEqual([4663, 8453]);
+    for (const chain of standing.perChain!.chains) {
+      for (const code of standing.codes) expect(standing.perChain!.words(code, chain.id), `${code} on ${chain.name}`).toContain(chain.name);
+    }
+    expect(standing.perChain!.words('VERIFIED_BUILDER', 8453)).toBe('Verified Builder on Base');
+    expect(standing.perChain!.words('VERIFIED_BUILDER', 1)).toBe('');
+  });
+
+  it('declares the three states of a list machine: absent (not read), empty, and its codes', () => {
+    const entry = stateVocabulary('ship-entry-evidence')!;
+    expect(entry.listStates?.absent).toMatch(/^Not read/);
+    expect(entry.listStates?.empty).toBe('Project’s own word');
   });
 
   it('reads only the word modules, so the MCP and the agent contract can bundle it', () => {
     const source = readFileSync(new URL('./state-vocabulary.ts', import.meta.url), 'utf8');
     const from = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1]);
-    for (const module of from) {
-      expect(['./activity-words', './market-status-words', './research-level-words', './verification-words', './withheld-words', './x-account-words'], module).toContain(module);
-    }
+    for (const module of from) expect(module, module).toMatch(/^\.\/[a-z-]+-words$/);
   });
 });

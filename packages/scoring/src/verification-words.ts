@@ -93,8 +93,27 @@ export const TOKEN_VERIFICATION_WORDS: Readonly<Record<TokenVerificationWordsKey
   MISMATCH: { label: 'Project names another contract', help: 'The project’s own site names a different contract than the one HEY tracks. Treat the tracked token with care.' },
 };
 
-/** A verification's words; anything else reads as unverified, never as more than HEY confirmed. */
+/**
+ * A token whose check never ran (2026-11-30, state-machine words): the stored reason `not_checked` (the site was never
+ * screened), or no verification value at all. "Not named by the project" there asserted a reading HEY never made
+ * (machine rule 4: unknown is never a value); it reads "Not checked yet". The stored codes and the API's enum values are
+ * unchanged (machine rule 10): words only.
+ */
+export const TOKEN_NOT_CHECKED_WORDS = {
+  label: 'Not checked yet',
+  help: 'HEY has not yet checked whether the project names this contract. Nothing is known either way.',
+} as const;
+
+/** Whether a token's check never ran: no verification value, or the reason `not_checked`. */
+export const tokenCheckNotRun = (verification: string | null | undefined, reason?: string | null): boolean =>
+  verification === null || verification === undefined || verification === '' || (verification === 'UNVERIFIED' && reason === 'not_checked');
+
+/**
+ * A verification's words. No value at all reads "Not checked yet" (2026-11-30); a value this build does not know reads
+ * as unverified, never as more than HEY confirmed.
+ */
 export function tokenVerificationWords(verification: string | null | undefined): { label: string; help: string } {
+  if (verification === null || verification === undefined || verification === '') return { ...TOKEN_NOT_CHECKED_WORDS };
   return TOKEN_VERIFICATION_WORDS[verification as TokenVerificationWordsKey] ?? TOKEN_VERIFICATION_WORDS.UNVERIFIED;
 }
 
@@ -109,8 +128,15 @@ export const TOKEN_NOT_CONFIRMED_LABEL = 'Not confirmed by the project';
 
 /** The label for one token's check, read with its reason where the reason decides the words. */
 export function tokenVerificationLabelFor(verification: string | null | undefined, reason?: string | null): string {
+  if (tokenCheckNotRun(verification, reason)) return TOKEN_NOT_CHECKED_WORDS.label;
   if (verification === 'UNVERIFIED' && reason && SITE_NAMES_BUT_DOES_NOT_TIE.has(reason)) return TOKEN_NOT_CONFIRMED_LABEL;
   return tokenVerificationWords(verification).label;
+}
+
+/** The help sentence for one token's check, with its reason: "Not checked yet" has its own (2026-11-30). */
+export function tokenVerificationHelpFor(verification: string | null | undefined, reason?: string | null): string {
+  if (tokenCheckNotRun(verification, reason)) return TOKEN_NOT_CHECKED_WORDS.help;
+  return tokenVerificationWords(verification).help;
 }
 
 /**
@@ -178,6 +204,23 @@ export function entryEvidenceWords(kinds: readonly string[] | null | undefined):
 }
 
 /**
+ * A ship's backing and, for a changelog or feed entry, what it links to, in one line (2026-11-30, state-machine words):
+ * "Source-backed · Links a commit", "Self-reported", "Source-backed · Project’s own word". The one line every surface
+ * that prints a ship's backing reads — the Terminal timeline, the MCP timeline, the agent contract's change lines and
+ * the Telegram Mini App — so the entry words a page prints beside the backing are never left out elsewhere. No
+ * `entryLinks` reading prints nothing after the backing (unknown is never "own word").
+ */
+export function shipBackingWords(status: string, entryLinks?: { links: readonly { kind: string }[] } | null): string {
+  const entry = entryLinks ? entryEvidenceWords(entryLinks.links.map((link) => link.kind)) : undefined;
+  return entry ? `${shipVerificationWords(status)} · ${entry.label}` : shipVerificationWords(status);
+}
+
+/** A changelog or feed entry's link words alone ("Links a commit", "Project’s own word"); undefined with no reading. */
+export function entryLinksLabel(entryLinks?: { links: readonly { kind: string }[] } | null): string | undefined {
+  return entryLinks ? entryEvidenceWords(entryLinks.links.map((link) => link.kind))?.label : undefined;
+}
+
+/**
  * A change ledger summary in a reader's words (2026-10-30 UI audit, founder ruling R2: a public reader meets "verified"
  * only in "Verified Builder").
  *
@@ -199,6 +242,30 @@ const TOKEN_CHECK_WORDS: Readonly<Record<string, string>> = {
 
 const tokenCheck = (stored: string): string => TOKEN_CHECK_WORDS[stored] ?? stored;
 
+/*
+ * The ledger's stored words for a token market status and for an unknown activity status (`STATUS_WORDS` and its
+ * fallback in `changes/sources.ts` before 2026-11-30): the status code with its underscores read as words, so a move read
+ * "Token market moved from Market abandoned to Liquidity removed" and "Activity status moved from Activity unknown to
+ * Shipping", where every other surface says "Market not detected", "Liquidity no longer detected" and "Not measured —
+ * activity unknown". New moves are written in the canonical words; these map the stored ones on read. Literals, because
+ * this module imports nothing at run time (`word-modules.test.ts`); `change-summary-words.test.ts` holds each to
+ * `TOKEN_MARKET_LABELS` and `ACTIVITY_STATUS_WORDS`, so a label renamed there fails the build here.
+ */
+export const LEDGER_MARKET_WORDS: Readonly<Record<string, string>> = {
+  'Active market': 'Active market',
+  'Low liquidity': 'Low liquidity',
+  'No liquidity': 'No liquidity',
+  'Trading inactive': 'Trading inactive',
+  'Liquidity removed': 'Liquidity no longer detected',
+  'Market abandoned': 'Market not detected',
+  'Insufficient data': 'Market data insufficient',
+};
+export const LEDGER_ACTIVITY_UNKNOWN_STORED = 'Activity unknown';
+export const LEDGER_ACTIVITY_UNKNOWN_WORDS = 'Not measured — activity unknown';
+
+const marketWord = (stored: string): string => LEDGER_MARKET_WORDS[stored] ?? stored;
+const activityWord = (stored: string): string => (stored === LEDGER_ACTIVITY_UNKNOWN_STORED ? LEDGER_ACTIVITY_UNKNOWN_WORDS : stored);
+
 /** The ledger's stored words for a project page's standing (`STATUS_WORDS` for `catalog_status`). */
 const VERIFIED_BUILDER_STORED = 'Verified builder';
 
@@ -216,6 +283,12 @@ const RULES: readonly { match: RegExp; words: (...parts: string[]) => string }[]
   // `token.verification_changed`: "Token verification moved from Unverified to Verified".
   { match: /^Token verification moved from (.+) to (.+)$/, words: (from, to) => `Token check: now “${tokenCheck(to!)}” (was “${tokenCheck(from!)}”)` },
   { match: /^Token verification: (.+)$/, words: (to) => `Token check: “${tokenCheck(to!)}”` },
+  // `market.status_changed`: "Token market moved from Market abandoned to Liquidity removed" (stored before 2026-11-30).
+  { match: /^Token market moved from (.+) to (.+)$/, words: (from, to) => `Token market moved from ${marketWord(from!)} to ${marketWord(to!)}` },
+  { match: /^Token market: (.+)$/, words: (to) => `Token market: ${marketWord(to!)}` },
+  // `build.status_changed` from or to UNKNOWN: "Activity status moved from Activity unknown to Shipping".
+  { match: /^Activity status moved from (.+) to (.+)$/, words: (from, to) => `Activity status moved from ${activityWord(from!)} to ${activityWord(to!)}` },
+  { match: /^Activity status: (.+)$/, words: (to) => `Activity status: ${activityWord(to!)}` },
   // `research.owner_verified`: "Verified owner (GitHub)".
   { match: /^Verified owner \((.+)\)$/, words: (method) => `Owner proved control (${method})` },
   { match: /^Verified owner$/, words: () => 'Owner proved control' },

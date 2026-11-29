@@ -45,6 +45,20 @@ export const DISCOVERY_GAP_WITHHELD_WORDS: Readonly<Record<DiscoveryGapWithheldR
   activity_unknown: 'Not measured — activity unknown',
 };
 
+/**
+ * The "Not measured — …" label of a withheld badge or gap on a market HEY has not confirmed any reading for (2026-10-24
+ * full audit INV-9, label only): `INSUFFICIENT_DATA` withheld under `market_too_thin` reads "market readings not
+ * confirmed" — the market status's own "Readings not confirmed" — never "market too thin", a thinness nothing measured.
+ * Moved here from the explain engine on 2026-11-30 so the MCP reads the same words (state-machine words); the code is
+ * unchanged everywhere.
+ */
+export const MARKET_READINGS_NOT_CONFIRMED_LABEL = 'Not measured — market readings not confirmed';
+
+/** A withheld reason's words beside the market's status: `market_too_thin` on `INSUFFICIENT_DATA` reads the label above. */
+export function withheldMarketWords(words: string, reason: string, market: string | null | undefined): string {
+  return reason === 'market_too_thin' && market === 'INSUFFICIENT_DATA' ? MARKET_READINGS_NOT_CONFIRMED_LABEL : words;
+}
+
 /** A stored reason read back: one of the list, or undefined for anything else (a row scored before hbm-v18). */
 export function discoveryGapWithheldReason(value: unknown): DiscoveryGapWithheldReason | undefined {
   return typeof value === 'string' && (DISCOVERY_GAP_WITHHELD_REASONS as readonly string[]).includes(value) ? (value as DiscoveryGapWithheldReason) : undefined;
@@ -117,7 +131,7 @@ export const STILL_BUILDING_WITHHELD_WORDS: Readonly<Record<StillBuildingWithhel
   activity_unknown: 'Not measured — activity unknown',
   not_scored: 'Not measured — not scored yet',
   no_tracked_high: 'Not measured — no tracked high yet',
-  builder_sources_unavailable: 'Not measured — builder sources unavailable',
+  builder_sources_unavailable: 'Not measured — builder sources stopped answering',
 };
 
 /** A stored reason read back: one of the list, or undefined for anything else (a row scored before hbm-v19). */

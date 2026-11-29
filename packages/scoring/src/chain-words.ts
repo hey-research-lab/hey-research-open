@@ -1,0 +1,87 @@
+/**
+ * A page's standing on one chain, and the lines every surface says about another chain, in words (multichain WP3.2,
+ * CLAUDE.md "Multichain rules (2026-11-11)": D2 — the badge is held per chain; D9 — the machine surfaces stay on
+ * Robinhood Chain). Moved here from the web app's `chain-words.ts` (2026-11-30, state-machine registry) so the public
+ * vocabulary registry can declare the standing with the very words the pages print; the web module
+ * re-exports them by chain id, and its callers are unchanged.
+ *
+ * Pure and import-free (`word-modules.test.ts`): a chain is named by the caller, or read from `CHAIN_NAMES`, the names
+ * the switcher's marks print. Never "verified" except in "Verified Builder" (R2); "Base" and "Robinhood Chain" by name,
+ * never a partnership (UI rule 16).
+ */
+
+/** The gate's states on one chain (`project_chains.catalog_state`, `projects.catalog_status` on Robinhood Chain). */
+export const CHAIN_STANDINGS = ['HIDDEN_CANDIDATE', 'QUALIFIED', 'VERIFIED_BUILDER'] as const;
+export type ChainStanding = (typeof CHAIN_STANDINGS)[number];
+
+/** The chains a page may be labelled with, by id, as every surface names them. A new chain joins by its own ruling. */
+export const CHAIN_NAMES: Readonly<Record<number, string>> = {
+  4663: 'Robinhood Chain',
+  8453: 'Base',
+};
+
+/** A chain's name, or undefined for a chain HEY does not label. */
+export const chainNameOf = (chainId: number): string | undefined => CHAIN_NAMES[chainId];
+
+export type ChainStandingWords = { label: string; badge: boolean; help: string };
+
+/** A page's standing on one chain, always naming the chain: the badge, published there, or not published there. */
+export function chainStandingWordsOn(state: ChainStanding, chain: string): ChainStandingWords {
+  switch (state) {
+    case 'VERIFIED_BUILDER':
+      return {
+        label: `Verified Builder on ${chain}`,
+        badge: true,
+        help: `HEY's gate holds this project's building and its evidence on ${chain}. Held per chain: one chain's evidence never lends the badge on another.`,
+      };
+    case 'QUALIFIED':
+      return {
+        label: `Published on ${chain}`,
+        badge: false,
+        help: `HEY's gate published this project on ${chain} from its evidence there; it does not hold the Verified Builder badge on ${chain}.`,
+      };
+    case 'HIDDEN_CANDIDATE':
+      return {
+        label: `Not published on ${chain}`,
+        badge: false,
+        help: `HEY holds this project on ${chain} but its gate has not published it there: not a judgement about the project.`,
+      };
+  }
+}
+
+/** Under a chain's "Published on <chain>": the badge is not held there yet (UX-0 sign-off, 17 Nov; D2). */
+export const verifiedBuilderNotYetOnChain = (chain: string): string => `Verified Builder on ${chain}: not yet`;
+
+/** "Not measured on Base yet": the market, the Discovery Gap, Under the Radar and Still Building on another chain. */
+export const notMeasuredOnChainNamed = (chain: string): string => `Not measured on ${chain} yet`;
+
+/** Why another chain's market figures are absent (D7 unruled): one sentence, said once. */
+export const notMeasuredOnChainHelpNamed = (chain: string): string =>
+  `HEY reads no market on ${chain} yet, so no price, valuation, Discovery Gap, Under the Radar or Still Building is measured there.`;
+
+/** The beta's one line on the machine surfaces (the 2026-11-14 ruling: web first). */
+export const MACHINE_SURFACES_HOME_ONLY = 'Base on HEY is in beta on the website. Agents and the API read Robinhood Chain only for now.';
+
+/** A page HEY publishes only on another chain carries no activity status yet: the scorer reads Robinhood Chain's pages. */
+export const ACTIVITY_NOT_SCORED_ON_CHAIN = 'Activity status not scored yet';
+export const ACTIVITY_NOT_SCORED_ON_CHAIN_HELP =
+  'HEY scores activity status for its Robinhood Chain pages. A page published only on Base shows its counted ships and its Base evidence; its status is not scored yet.';
+
+/** The additive reason a 404 carries for a page published only on another chain (2026-11-30, state-machine words). */
+export const PUBLISHED_ON_ANOTHER_CHAIN = 'published_on_another_chain';
+
+/** A page's standing on one chain, always naming the chain (D2: per chain, never pooled). */
+export function chainStandingLabel(state: 'QUALIFIED' | 'VERIFIED_BUILDER', chain: string): string {
+  return chainStandingWordsOn(state, chain).label;
+}
+
+export type ChainPublication = { chainId: number; chain: string; standing: string };
+
+/**
+ * "Published on Base. Base on HEY is in beta on the website. Agents and the API read Robinhood Chain only for now. The
+ * page is https://…/project/x." — the standing on each chain, the beta line, and the page.
+ */
+export function publishedOnAnotherChainMessage(publishedOn: readonly ChainPublication[], pageUrl: string): string {
+  const standings = publishedOn.map((entry) => entry.standing).join('; ');
+  return `${standings || 'Published on another chain'}. ${MACHINE_SURFACES_HOME_ONLY} The page is ${pageUrl}.`;
+}

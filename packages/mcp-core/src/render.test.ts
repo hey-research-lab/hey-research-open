@@ -113,7 +113,8 @@ describe('shared wording', () => {
     expect(stillBuildingEvidence({ stillBuildingEvidence: { drawdownPercent: 55 } })).toBe('down 55% from the HEY-tracked high');
     expect(stillBuildingEvidence({})).toBeUndefined();
     expect(tokenMarketWords('LIQUIDITY_REMOVED')).toBe('liquidity no longer detected');
-    expect(tokenMarketWords('SOMETHING_NEW')).toBe('something new');
+    // A status this build has no words for is not classified yet, never the raw code (2026-11-30, state-machine words).
+    expect(tokenMarketWords('SOMETHING_NEW')).toBe('not measured — not classified yet');
   });
 });
 

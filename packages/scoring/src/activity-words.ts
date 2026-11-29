@@ -248,3 +248,19 @@ export const activityStatusLabel = (status: string): string => activityChipWords
 export function projectActivityWords(project: ActivityReadFacts): { label: string; help: string } {
   return activityPresentation(project.activityStatus, unknownActivityReason(project));
 }
+
+/**
+ * A code week's verdict in words (2026-09-27, founder ruling G1; one table since 2026-11-30, state-machine words): the
+ * Terminal's "What changed" and the MCP's code lines each kept their own copy ("Not fully read", "substance not fully
+ * read"). Keyed by the stored `code_substance` verdict; a verdict this build does not know reads as not fully read.
+ */
+export const CODE_WEEK_VERDICT_WORDS: Readonly<Record<'SUBSTANTIVE' | 'LOW_INFORMATION' | 'UNKNOWN', string>> = {
+  SUBSTANTIVE: 'Changed code',
+  LOW_INFORMATION: 'Documentation or maintenance only',
+  UNKNOWN: 'Not fully read',
+};
+
+/** A stored verdict's words; anything else reads "Not fully read", never more than HEY read. */
+export function codeWeekVerdictWords(verdict: string | null | undefined): string {
+  return CODE_WEEK_VERDICT_WORDS[verdict as keyof typeof CODE_WEEK_VERDICT_WORDS] ?? CODE_WEEK_VERDICT_WORDS.UNKNOWN;
+}

@@ -6,6 +6,17 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 
 ## Unreleased
 
+### Added (2026-11-30)
+
+- Known-value lists for the rest of the public state vocabularies: `HEY_RESEARCH_LEVELS`, `HEY_SHIP_ENTRY_LINK_KINDS`,
+  `HEY_BUILD_MOMENTUM_WITHHELD_REASONS`, `HEY_CHAIN_STANDINGS`, `HEY_CONTRACT_CONTROL_EVENT_KINDS`,
+  `HEY_CONTRACT_CONTROL_COUNTERPARTY_KINDS` and `HEY_CONTRACT_CONTROL_TARGET_KINDS`. Every vocabulary HEY publishes now
+  has a list here. They are open, like the others: read a value you do not know as unknown. No response type changes.
+- `shows_verified_builder` on the scan card (`HeyScanCard`, found) and the builder card (`HeyBuilderCard`), and
+  `showsVerifiedBuilder` on each `HeyCompare` project: whether the project page draws the Verified Builder badge now
+  (the catalogue and the scored research level both say so). `verified_builder` and `verifiedBuilder` keep their
+  meaning, the catalogue's fact.
+
 ### Added (2026-11-26)
 
 - `deploymentContextReason` on a v4 hook list item (`HeyV4Hook`, optional) and on a hook's `tie` (`HeyV4HookDetail`,

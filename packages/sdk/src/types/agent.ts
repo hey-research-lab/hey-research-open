@@ -99,6 +99,8 @@ export type HeyAgentChange = {
   countsAsBuilding: boolean;
   /** A ship's verification state (2026-09-30, additive): SELF_REPORTED stays distinct from verified. */
   verification?: string;
+  /** A changelog or feed entry's checkable links in words (2026-11-30, additive): "Links a commit", "Project’s own word". Absent is not read. */
+  entryEvidence?: string;
   project: { slug: string; url: string };
   evidence: HeyAgentEvidenceRef[];
   source: string;
@@ -353,7 +355,19 @@ type HeyAgentBase = {
   citation: { kind: 'hey_agent_answer'; capability: HeyAgentCapability; schemaVersion: '1'; url: string; asOf: string; project?: string; scoringVersion?: string; text: string } | null;
   boundaries: { notAdvice: true; notProvided: string[]; marketIsContextOnly: true; disclaimer: HeyAgentText };
   /** `candidates` (2026-10-14, additive, code `ambiguous`): the published projects a `q` could mean, in the matcher's order; HEY picks none. */
-  error?: { code: string; message: HeyAgentText; movedTo?: string; candidates?: HeyAgentCandidate[]; candidatesTotal?: { count: number; atLeast: boolean } };
+  error?: {
+    code: string;
+    message: HeyAgentText;
+    movedTo?: string;
+    candidates?: HeyAgentCandidate[];
+    candidatesTotal?: { count: number; atLeast: boolean };
+    /** A `not_found` for a page the website publishes only on another chain (2026-11-30, additive): the agent contract reads Robinhood Chain only for now. */
+    reason?: 'published_on_another_chain';
+    /** With that reason: each chain the page is published on and its standing there ("Verified Builder on Base"). */
+    publishedOn?: { chainId: number; chain: string; standing: string }[];
+    /** With that reason: the project's page on HEY's website. */
+    pageUrl?: string;
+  };
   /** With `status: ambiguous` (2026-11-08, additive): the published projects a `q` could mean, the same list as `error.candidates`; HEY picks none. */
   candidates?: HeyAgentCandidate[];
   /** With `candidates` (2026-11-08, additive): how many matched; `atLeast` when there may be more. */

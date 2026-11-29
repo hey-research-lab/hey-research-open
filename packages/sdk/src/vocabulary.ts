@@ -107,3 +107,41 @@ export const HEY_STILL_BUILDING_WITHHELD_REASONS: readonly string[] = [
 
 /** Why HEY prints no live link to a project's official X account (`HeyOfficialX.linkHeld`). */
 export const HEY_OFFICIAL_X_LINK_HOLDS: readonly string[] = ['handle_reassigned', 'links_other_project', 'not_the_project', 'copied_pair', 'account_of_another_page'];
+
+/*
+ * Added 2026-11-30 (additive): every public state machine now has its list, so a client reads them all from here.
+ */
+
+/** How far HEY's research on a project went (`HeyProject.researchLevel`); public pages draw only the Verified Builder badge. */
+export const HEY_RESEARCH_LEVELS: readonly string[] = ['INDEXED', 'RESEARCHED', 'VERIFIED_BUILDER'];
+
+/** What HEY read a week of a repository's commits to be (`codeWeek.verdict`); `UNKNOWN` is not fully read, never a zero. */
+export const HEY_CODE_WEEK_VERDICTS: readonly string[] = ['SUBSTANTIVE', 'LOW_INFORMATION', 'UNKNOWN'];
+
+/**
+ * The kinds of checkable evidence a changelog or feed entry links to (`HeyShip.entryLinks.links[].kind`). Three states:
+ * no `entryLinks` is "not read", `links: []` is the project's own word, otherwise these kinds.
+ */
+export const HEY_SHIP_ENTRY_LINK_KINDS: readonly string[] = ['commit', 'pull_request', 'release', 'package', 'transaction', 'address'];
+
+/** Why a project has no Build Momentum figure (`score.buildMomentumWithheld`): not measured, never zero. */
+export const HEY_BUILD_MOMENTUM_WITHHELD_REASONS: readonly string[] = ['activity_unknown', 'builder_sources_unavailable', 'not_researched', 'not_scored'];
+
+/** A project's standing on one chain, held per chain ("Verified Builder on Base"); one chain never lends the badge on another. */
+export const HEY_CHAIN_STANDINGS: readonly string[] = ['HIDDEN_CANDIDATE', 'QUALIFIED', 'VERIFIED_BUILDER'];
+
+/** What a contract control log is (a `ctrl:` receipt; the `contract.*` changes): ownership, proxy admin, timelock. */
+export const HEY_CONTRACT_CONTROL_EVENT_KINDS: readonly string[] = [
+  'OWNERSHIP_TRANSFERRED',
+  'OWNERSHIP_TRANSFER_STARTED',
+  'ADMIN_CHANGED',
+  'TIMELOCK_SCHEDULED',
+  'TIMELOCK_EXECUTED',
+  'TIMELOCK_CANCELLED',
+];
+
+/** What a new owner or proxy admin is, by kind, never an account (a `ctrl:` receipt's `metadata.toKind`); `UNREAD` is not read. */
+export const HEY_CONTRACT_CONTROL_COUNTERPARTY_KINDS: readonly string[] = ['ZERO', 'PROJECT_CONTRACT', 'CONTRACT', 'NO_CODE', 'UNREAD'];
+
+/** What a timelock operation calls into, by kind (a `ctrl:` receipt's `metadata.targetKind`). */
+export const HEY_CONTRACT_CONTROL_TARGET_KINDS: readonly string[] = ['PROJECT_CONTRACT', 'OTHER', 'UNREAD'];

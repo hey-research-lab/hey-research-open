@@ -104,7 +104,16 @@ export type HeyChangeRetract = { id: string; revision: number; op: 'retract'; re
  * only when that differs from the stored `summary` — a frozen "this week" signal title dated, a running code week
  * by absolute days. Never in a webhook payload or an alert, which carry the ledger's event only.
  */
-export type HeyChangeUpsertRead = HeyChangeUpsert & { summaryCurrent?: string };
+export type HeyChangeUpsertRead = HeyChangeUpsert & {
+  summaryCurrent?: string;
+  /**
+   * The summary in the words HEY's own pages and bot print (additive, 2026-11-30): "Token check: now “Project names
+   * this contract” (was “Not named by the project”)" for a stored "Token verification moved from Unverified to
+   * Verified", a market move in the market labels. Present when it differs from `summary`, or beside `summaryCurrent`.
+   * Print `readerSummary ?? summaryCurrent ?? summary`; key a mirror on `summary`. Never in a webhook payload.
+   */
+  readerSummary?: string;
+};
 
 export type HeyChangeEvent = HeyChangeUpsertRead | HeyChangeRetract;
 

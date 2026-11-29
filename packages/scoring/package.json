@@ -19,6 +19,8 @@
     "./verification-words": "./src/verification-words.ts",
     "./x-account-words": "./src/x-account-words.ts",
     "./launch-origin-words": "./src/launch-origin-words.ts",
+    "./chain-words": "./src/chain-words.ts",
+    "./control-words": "./src/control-words.ts",
     "./state-vocabulary": "./src/state-vocabulary.ts"
   },
   "scripts": {

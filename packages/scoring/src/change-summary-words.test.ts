@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { changeSummaryWords } from './verification-words';
+import { ACTIVITY_STATUS_WORDS } from './activity-words';
+import { TOKEN_MARKET_LABELS } from './market-status-words';
+import { changeSummaryWords, LEDGER_ACTIVITY_UNKNOWN_WORDS, LEDGER_MARKET_WORDS } from './verification-words';
 
 /** The ledger's own stored sentences (`transitionSentence`, `claimCandidates`, `abiCandidates` in @hey/domain). */
 describe('changeSummaryWords (2026-10-30 UI audit, R2)', () => {
@@ -46,5 +48,25 @@ describe('changeSummaryWords (2026-10-30 UI audit, R2)', () => {
       'Contract 0x1 no longer shown as verified on the explorer',
     ];
     for (const summary of stored) expect(changeSummaryWords(summary).replace(/Verified Builders?/g, '')).not.toMatch(/verif/i);
+  });
+});
+
+describe('the ledger’s stored market and unknown-status words read as every other surface’s (2026-11-30)', () => {
+  it('maps every stored market word to the canonical market label', () => {
+    const codeAsWords = (code: string) => `${code.charAt(0)}${code.slice(1).toLowerCase().replace(/_/g, ' ')}`;
+    for (const [code, label] of Object.entries(TOKEN_MARKET_LABELS)) expect(LEDGER_MARKET_WORDS[codeAsWords(code)], code).toBe(label);
+    expect(Object.keys(LEDGER_MARKET_WORDS)).toHaveLength(Object.keys(TOKEN_MARKET_LABELS).length);
+    expect(LEDGER_ACTIVITY_UNKNOWN_WORDS).toBe(ACTIVITY_STATUS_WORDS.UNKNOWN.label);
+  });
+
+  it('rewrites a stored market move and an unknown status, and leaves other moves as stored', () => {
+    expect(changeSummaryWords('Token market moved from Market abandoned to Liquidity removed')).toBe('Token market moved from Market not detected to Liquidity no longer detected');
+    expect(changeSummaryWords('Token market moved from Insufficient data to Launch pool only')).toBe('Token market moved from Market data insufficient to Launch pool only');
+    expect(changeSummaryWords('Token market: Insufficient data')).toBe('Token market: Market data insufficient');
+    expect(changeSummaryWords('Activity status moved from Activity unknown to Shipping')).toBe('Activity status moved from Not measured — activity unknown to Shipping');
+    expect(changeSummaryWords('Activity status moved from Quiet to Activity unknown')).toBe('Activity status moved from Quiet to Not measured — activity unknown');
+    expect(changeSummaryWords('Token market moved from Low liquidity to Active market')).toBe('Token market moved from Low liquidity to Active market');
+    // Already canonical: unchanged.
+    expect(changeSummaryWords('Token market moved from Market not detected to Liquidity no longer detected')).toBe('Token market moved from Market not detected to Liquidity no longer detected');
   });
 });

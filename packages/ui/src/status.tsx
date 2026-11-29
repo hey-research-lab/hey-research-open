@@ -26,6 +26,7 @@ import {
   isLaunchPoolReason,
   isUnconfirmedMarketReason,
   LAUNCH_POOL_ONLY_LABEL,
+  NOT_CLASSIFIED_YET_LABEL,
   NOT_FUNGIBLE_LABEL,
   READING_NOT_CURRENT_LABEL,
   READINGS_NOT_CONFIRMED_LABEL,
@@ -34,7 +35,7 @@ import {
   type UnconfirmedMarketReason,
 } from '@hey/scoring/market-status-words';
 import { RESEARCH_LEVEL_WORDS, researchLevelWordsFor } from '@hey/scoring/research-level-words';
-import { TOKEN_VERIFICATION_WORDS, tokenVerificationLabelFor } from '@hey/scoring/verification-words';
+import { TOKEN_VERIFICATION_WORDS, tokenVerificationHelpFor, tokenVerificationLabelFor } from '@hey/scoring/verification-words';
 
 import type { TokenMarketStatusValue as StoredTokenMarketStatus } from '@hey/scoring';
 
@@ -435,8 +436,20 @@ const LIQUIDITY_NOT_CURRENT_PRESENTATION = {
  * kept a literal copy that named only `liquidity_not_current` "Readings not confirmed", so the chip said "Market data
  * insufficient" beside a summary saying "Readings not confirmed". An unconfirmed reason's title is its own sentence.
  */
-const marketPresentation = (status: TokenMarketStatusValue, reason?: string | null): { label: string; help: string; tone: MarketTone } => {
+/*
+ * A token no evaluation stamped (2026-11-30, state-machine words): one label on every surface, the scoring package's
+ * `NOT_CLASSIFIED_YET_LABEL` ("Not measured — not classified yet"), as the API's `tokenMarketLabelOrNotClassified` says
+ * it — never "Market data insufficient", the stored default the classifier never wrote.
+ */
+const NOT_CLASSIFIED_PRESENTATION = {
+  label: NOT_CLASSIFIED_YET_LABEL,
+  help: 'HEY has not classified this token’s market yet, so no market status is claimed. It is not a reading of an empty or thin market.',
+  tone: 'muted' as MarketTone,
+};
+
+const marketPresentation = (status: TokenMarketStatusValue, reason?: string | null, classified?: boolean | null): { label: string; help: string; tone: MarketTone } => {
   if (status === 'TOKEN_NOT_LAUNCHED') return TOKEN_MARKET_PRESENTATION.TOKEN_NOT_LAUNCHED;
+  if (classified === false || !Object.hasOwn(TOKEN_MARKET_PRESENTATION, status)) return NOT_CLASSIFIED_PRESENTATION;
   const base =
     reason === 'not_a_fungible_token'
       ? NOT_FUNGIBLE_PRESENTATION
@@ -451,8 +464,9 @@ const marketPresentation = (status: TokenMarketStatusValue, reason?: string | nu
   return { ...base, label: tokenMarketStatusLabel(status, reason), help: unconfirmed ?? base.help };
 };
 
-export function TokenMarketChip({ status, reason, className }: { status: TokenMarketStatusValue; reason?: string | null; className?: string }) {
-  const presentation = marketPresentation(status, reason);
+/** `classified: false` (a token no evaluation stamped, `marketStatusClassified`) reads "Not measured — not classified yet". */
+export function TokenMarketChip({ status, reason, classified, className }: { status: TokenMarketStatusValue; reason?: string | null; classified?: boolean | null | undefined; className?: string }) {
+  const presentation = marketPresentation(status, reason, classified);
   return (
     <span className={cn('inline-flex items-center gap-1.5 text-sm font-medium', TONE[presentation.tone], className)} title={presentation.help} data-testid="token-market-chip">
       {presentation.label}
@@ -460,8 +474,8 @@ export function TokenMarketChip({ status, reason, className }: { status: TokenMa
   );
 }
 
-export function tokenMarketLabel(status: TokenMarketStatusValue, reason?: string | null): string {
-  return marketPresentation(status, reason).label;
+export function tokenMarketLabel(status: TokenMarketStatusValue, reason?: string | null, classified?: boolean | null): string {
+  return marketPresentation(status, reason, classified).label;
 }
 
 /*
@@ -488,7 +502,8 @@ const TOKEN_MARKET_REASON_HELP: Readonly<Record<UnconfirmedMarketReason, string>
     'The latest reading finds almost no liquidity, but HEY has not measured a drain: the pool that held the market has not been read empty on two days, or a later reading still found it. HEY claims neither a live market nor a removal until it has.',
 };
 
-export function tokenMarketHelp(status: TokenMarketStatusValue, reason?: string | null): string {
+export function tokenMarketHelp(status: TokenMarketStatusValue, reason?: string | null, classified?: boolean | null): string {
+  if (classified === false) return NOT_CLASSIFIED_PRESENTATION.help;
   const exact = reason ? (TOKEN_MARKET_REASON_HELP as Readonly<Record<string, string>>)[reason] : undefined;
   if (exact) return exact;
   return marketPresentation(status, reason).help;
@@ -511,10 +526,15 @@ const TOKEN_VERIFICATION_PRESENTATION: Record<TokenVerificationValue, { label: s
 };
 
 /** With its reason, where the reason decides the words (`tokenVerificationLabelFor`, R2 2026-10-28). */
+/** A check that never ran (`not_checked`, 2026-11-30) reads "Not checked yet", muted, never "Not named by the project". */
 export function TokenVerificationChip({ verification, reason, className }: { verification: TokenVerificationValue; reason?: string | null | undefined; className?: string }) {
   const presentation = TOKEN_VERIFICATION_PRESENTATION[verification] ?? TOKEN_VERIFICATION_PRESENTATION.UNVERIFIED;
   return (
-    <span className={cn('inline-flex items-center gap-1.5 text-sm font-medium', TONE[presentation.tone], className)} title={presentation.help} data-testid="token-verification-chip">
+    <span
+      className={cn('inline-flex items-center gap-1.5 text-sm font-medium', TONE[presentation.tone], className)}
+      title={tokenVerificationHelpFor(verification, reason)}
+      data-testid="token-verification-chip"
+    >
       {reason ? tokenVerificationLabelFor(verification, reason) : presentation.label}
     </span>
   );
@@ -523,12 +543,13 @@ export function TokenVerificationChip({ verification, reason, className }: { ver
 /** The label for one token's check with its reason (R2, 2026-10-28): the scoring package's `tokenVerificationLabelFor`. */
 export { tokenVerificationLabelFor };
 
-export function tokenVerificationLabel(verification: TokenVerificationValue): string {
-  return (TOKEN_VERIFICATION_PRESENTATION[verification] ?? TOKEN_VERIFICATION_PRESENTATION.UNVERIFIED).label;
+/** With its reason where one is known (`tokenVerificationLabelFor`): a check that never ran reads "Not checked yet" (2026-11-30). */
+export function tokenVerificationLabel(verification: TokenVerificationValue, reason?: string | null): string {
+  return reason ? tokenVerificationLabelFor(verification, reason) : (TOKEN_VERIFICATION_PRESENTATION[verification] ?? TOKEN_VERIFICATION_PRESENTATION.UNVERIFIED).label;
 }
 
-export function tokenVerificationHelp(verification: TokenVerificationValue): string {
-  return (TOKEN_VERIFICATION_PRESENTATION[verification] ?? TOKEN_VERIFICATION_PRESENTATION.UNVERIFIED).help;
+export function tokenVerificationHelp(verification: TokenVerificationValue, reason?: string | null): string {
+  return reason ? tokenVerificationHelpFor(verification, reason) : (TOKEN_VERIFICATION_PRESENTATION[verification] ?? TOKEN_VERIFICATION_PRESENTATION.UNVERIFIED).help;
 }
 
 /** Where a launch stands (Market Lens, 2026-09-12): plain words for the page. */

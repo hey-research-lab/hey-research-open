@@ -1,6 +1,8 @@
 import { DERIVED_TEXT_MAX, derivedText, isValuationNotPlausible, quoteExternal, quoteForTransport, recordTag, summaryIsSourceText, tokenNotTheProjectsWords, valuationWithheldClause } from '@hey/agent-provider-core';
 import { activityPresentation, unknownActivityReason } from '@hey/scoring/activity-words';
-import { TOKEN_MARKET_LABELS, tokenMarketStatusLabel } from '@hey/scoring/market-status-words';
+import { codeWeekVerdictWords } from '@hey/scoring/activity-words';
+import { tokenMarketLabelOrNotClassified } from '@hey/scoring/market-status-words';
+import { entryLinksLabel } from '@hey/scoring/verification-words';
 import { showsVerifiedBuilderFlag } from '@hey/scoring/research-level-words';
 import { tokenVerificationLabelFor } from '@hey/scoring/verification-words';
 import { isOfficialXLinkHeld, OFFICIAL_X_LINK_HOLD_WORDS } from '@hey/scoring/x-account-words';
@@ -250,11 +252,14 @@ export function stillBuildingEvidence(project: Pick<HeyProject, 'stillBuildingEv
  * observation, not a verdict on why; a status this build does not know reads as
  * its own words, never as another status.
  */
-export function tokenMarketWords(status: string, reason?: string | null, label?: string | null): string {
+export function tokenMarketWords(status: string, reason?: string | null, label?: string | null, classified?: boolean | null): string {
   if (label) return label.toLowerCase();
   if (status === 'TOKEN_NOT_LAUNCHED') return 'no token';
-  if (!(status in TOKEN_MARKET_LABELS)) return status.toLowerCase().replace(/_/g, ' ');
-  return tokenMarketStatusLabel(status as keyof typeof TOKEN_MARKET_LABELS, reason).toLowerCase();
+  /*
+   * A token no evaluation stamped, or a status this build has no words for, reads the one label every surface prints
+   * (2026-11-30, state-machine words): "not measured — not classified yet", never the raw code lower-cased.
+   */
+  return tokenMarketLabelOrNotClassified(status, reason, classified).toLowerCase();
 }
 
 /**
@@ -341,7 +346,7 @@ export function projectLine(project: HeyProject, now?: Date): string {
   if (project.primaryNarrative) parts.push(quoteExternal(project.primaryNarrative.name, 'narrative'));
   if (project.launchedVia) parts.push(`via ${quoteExternal(project.launchedVia.name, 'launchpad')}`);
   // The market's state before its figures: it is why a dead market prints no valuation (2026-09-25).
-  if (project.tokenMarket) parts.push(`market: ${tokenMarketWords(project.tokenMarket.status, project.tokenMarket.reason, project.tokenMarket.label)}`);
+  if (project.tokenMarket) parts.push(`market: ${tokenMarketWords(project.tokenMarket.status, project.tokenMarket.reason, project.tokenMarket.label, project.tokenMarket.classified)}`);
   // Context, and only ever with the provider that reported it; an unknown kind is a valuation, never a market cap.
   if (project.marketCap && notTheProjects)
     parts.push(`DERIVED the tracked token's ${valuationWord(project.marketCap.kind)} ${money(project.marketCap.usd)} (${project.marketCap.source}), not the project's valuation: ${notTheProjects}`);
@@ -500,7 +505,7 @@ export function renderTokenMarket(market: HeyTokenMarket, now: Date): string {
   const lines: string[] = [
     `# ${quotedName(market.name, notTheProjects ? undefined : market.symbol)} — market, from HEY's own daily index`,
     `Contract ${market.token.contractAddress} on chain ${market.token.chainId}.`,
-    `DERIVED market status: ${tokenMarketWords(market.marketStatus, market.marketStatusReason, market.marketStatusLabel)}${market.marketStatusReason ? ` (${market.marketStatusReason.replace(/_/g, ' ')})` : ''}. A reading of the market, not of the team.`,
+    `DERIVED market status: ${tokenMarketWords(market.marketStatus, market.marketStatusReason, market.marketStatusLabel, market.marketStatusClassified)}${market.marketStatusReason ? ` (${market.marketStatusReason.replace(/_/g, ' ')})` : ''}. A reading of the market, not of the team.`,
     // The page's words for the check (R2, 2026-10-28), the field's value beside them.
     `${market.verification === 'UNVERIFIED' ? 'UNKNOWN' : 'FACT'} token check: ${tokenVerificationLabelFor(market.verification, market.verificationReason ?? null).toLowerCase()} (verification ${market.verification}).`,
   ];
@@ -982,8 +987,18 @@ export function renderUnlocks(page: HeyUnlocks): string {
  */
 export function codeSubstanceLine(substance: { verdict: string; classifierVersion: string; summary: string } | undefined): string {
   if (!substance) return '';
-  const verdict = substance.verdict === 'LOW_INFORMATION' ? 'documentation or maintenance only' : substance.verdict === 'SUBSTANTIVE' ? 'changed code' : 'substance not fully read';
+  // The one table the Terminal reads too (`codeWeekVerdictWords`, 2026-11-30).
+  const verdict = codeWeekVerdictWords(substance.verdict).toLowerCase();
   return `\n  DERIVED what changed (${substance.classifierVersion}): ${verdict}. ${substance.summary}`;
+}
+
+/**
+ * A changelog or feed entry's checkable links in the page's words (2026-11-30, `entryLinksLabel`): " · links a commit",
+ * " · project’s own word"; nothing with no reading (unknown is never "own word").
+ */
+export function entryWords(entryLinks: { links: readonly { kind: string }[] } | undefined): string {
+  const label = entryLinksLabel(entryLinks);
+  return label ? ` · ${label.charAt(0).toLowerCase()}${label.slice(1)}` : '';
 }
 
 /**
@@ -999,7 +1014,7 @@ export function renderTimelineParts(timeline: HeyTimeline, limit = 30): Rendered
   const shown = timeline.items.slice(0, limit);
   const lines = shown.map(
     (item) =>
-      `- ${recordTag(item.id)} ${item.precision} ${atPrecision(item.at, item.precision)} · ${item.kind.replace(/_/g, ' ')} · ${sourceWords(item.displayTitle ?? item.title, 'release_title')}${item.countsAsBuilding ? ' · counts as building' : ''}${item.discoveryLagHours !== undefined ? ` (recorded ${Math.round(item.discoveryLagHours)}h later)` : ''}${item.source ? ` — ${item.source}` : ''}${codeSubstanceLine(item.codeSubstance)}`,
+      `- ${recordTag(item.id)} ${item.precision} ${atPrecision(item.at, item.precision)} · ${item.kind.replace(/_/g, ' ')} · ${sourceWords(item.displayTitle ?? item.title, 'release_title')}${item.countsAsBuilding ? ' · counts as building' : ''}${entryWords(item.entryLinks)}${item.discoveryLagHours !== undefined ? ` (recorded ${Math.round(item.discoveryLagHours)}h later)` : ''}${item.source ? ` — ${item.source}` : ''}${codeSubstanceLine(item.codeSubstance)}`,
   );
   /*
    * Shown of the whole, and the parameter that reads on (2026-09-26, M2 G3).
@@ -1066,11 +1081,11 @@ export function renderChangesParts(page: HeyChangesPage): RenderedParts {
       item.type !== 'market.status_changed' && (item.before !== undefined || item.after !== undefined)
         ? ` (${moveValue(item.before, item.facts?.['unit'])} → ${moveValue(item.after, item.facts?.['unit'])}${moveUnitSuffix(item.before, item.after, item.facts?.['unit'])})`
         : '';
-    lines.push(`- ${recordTag(item.id)} ${when} · ${item.type} · ${quotedName(item.project.name)} (${item.project.slug}): ${summaryWords(item.id, item.summaryCurrent ?? item.summary, item.type)}${move}`);
+    lines.push(`- ${recordTag(item.id)} ${when} · ${item.type} · ${quotedName(item.project.name)} (${item.project.slug}): ${summaryWords(item.id, item.readerSummary ?? item.summaryCurrent ?? item.summary, item.type)}${move}`);
     lines.push(`  id ${item.id} · revision ${item.revision}${item.origin === 'live' ? '' : ` · ${item.origin}`} · detected ${item.detectedAt.slice(0, 10)}${item.countsAsBuilding ? ' · counts as building' : ''}`);
     const substance = item.facts?.['codeSubstance'];
     if (typeof substance === 'string') {
-      const verdict = substance === 'LOW_INFORMATION' ? 'documentation or maintenance only — not counted as building' : substance === 'SUBSTANTIVE' ? 'changed code' : 'substance not fully read';
+      const verdict = `${codeWeekVerdictWords(substance).toLowerCase()}${substance === 'LOW_INFORMATION' ? ' — not counted as building' : ''}`;
       const version = item.facts?.['codeSubstanceVersion'];
       lines.push(`  DERIVED what changed${typeof version === 'string' ? ` (${version})` : ''}: ${verdict}${typeof item.facts?.['commitsRead'] === 'number' ? `; FACT ${String(item.facts['commitsRead'])} commits read` : ''}`);
     }

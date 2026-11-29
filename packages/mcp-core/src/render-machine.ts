@@ -27,7 +27,8 @@ import type {
 } from '@hey-research-lab/sdk';
 
 import { evidenceBackingWords, looksLikeEvidenceId, quoteExternal, stillBuildingStateOf, summaryIsSourceText, tokenNotTheProjectsWords, valuationWithheldClause } from '@hey/agent-provider-core';
-import { DISCOVERY_GAP_WITHHELD_WORDS, STILL_BUILDING_WITHHELD_WORDS as SCORING_STILL_BUILDING_WITHHELD_WORDS } from '@hey/scoring/withheld-words';
+import { UNKNOWN_HEADS } from '@hey/scoring/market-status-words';
+import { DISCOVERY_GAP_WITHHELD_WORDS, STILL_BUILDING_WITHHELD_WORDS as SCORING_STILL_BUILDING_WITHHELD_WORDS, withheldMarketWords } from '@hey/scoring/withheld-words';
 import { tokenVerificationLabelFor } from '@hey/scoring/verification-words';
 import { INTEGRATION_RECORD_SENTENCE, showsVerifiedBuilder } from '@hey/scoring/research-level-words';
 
@@ -63,9 +64,9 @@ export const STILL_BUILDING_WITHHELD_WORDS: Readonly<Record<HeyStillBuildingWith
  * measured", never a crash or "undefined".
  */
 function withheldWords(words: Readonly<Record<string, string>>, code: string, marketStatus?: string): string {
-  // A market HEY confirmed no reading for is "market readings not confirmed", never "too thin" (2026-10-24 INV-9; label only, the code stands).
-  if (code === 'market_too_thin' && marketStatus === 'INSUFFICIENT_DATA') return 'not measured — market readings not confirmed';
-  return (words[code] ?? 'Not measured').replace(/^Not measured/, 'not measured');
+  // A market HEY confirmed no reading for is "market readings not confirmed", never "too thin" (2026-10-24 INV-9; label
+  // only, the code stands): the scoring word module's one rule (`withheldMarketWords`, 2026-11-30), as the explain engine reads it.
+  return withheldMarketWords(words[code] ?? UNKNOWN_HEADS.notMeasured, code, marketStatus).replace(/^Not measured/, 'not measured');
 }
 
 /**
@@ -268,7 +269,7 @@ export function renderSnapshot(s: HeyProjectSnapshot, now?: Date): string {
   const m = s.market;
   if (!m) lines.push('- NOT APPLICABLE: no tracked token, so no market.');
   else {
-    if (m.tokenMarket) lines.push(`- DERIVED token market: ${tokenMarketWords(m.tokenMarket.status, m.tokenMarket.reason, m.tokenMarket.label)}${m.tokenMarket.reason ? ` (${pretty(m.tokenMarket.reason)})` : ''}. A reading of the market, not of the team.`);
+    if (m.tokenMarket) lines.push(`- DERIVED token market: ${tokenMarketWords(m.tokenMarket.status, m.tokenMarket.reason, m.tokenMarket.label, m.tokenMarket.classified)}${m.tokenMarket.reason ? ` (${pretty(m.tokenMarket.reason)})` : ''}. A reading of the market, not of the team.`);
     // Sources that disagree are not FACT (2026-10-09 red-team F2): the API's own `sourcesDisagree`, never a stronger claim.
     if (m.marketCap && notTheProjects)
       lines.push(`- DERIVED the tracked token's ${valuationWord(m.marketCap.kind)} ${money(m.marketCap.usd)} (${m.marketCap.source}${m.marketCap.observedAt ? `, ${m.marketCap.observedAt.slice(0, 10)}` : ''}) — not the project's valuation: ${notTheProjects}`);
@@ -364,7 +365,7 @@ export function renderSnapshot(s: HeyProjectSnapshot, now?: Date): string {
       else {
         // An event id is not an evidence id (machine rule 5): get_evidence opens the event's first typed evidence id, the one its receipt link names.
         const evidenceId = c.evidence.map((entry) => entry.id).find(looksLikeEvidenceId);
-        lines.push(`- ${c.precision} ${atPrecision(c.occurredAt, c.precision, c.detectedAt)} · ${c.type}: ${summaryWords(c.id, c.summaryCurrent ?? c.summary, c.type)} (event ${c.id}; ${evidenceId ? `evidence ${evidenceId}` : 'no evidence id to open'})`);
+        lines.push(`- ${c.precision} ${atPrecision(c.occurredAt, c.precision, c.detectedAt)} · ${c.type}: ${summaryWords(c.id, c.readerSummary ?? c.summaryCurrent ?? c.summary, c.type)} (event ${c.id}; ${evidenceId ? `evidence ${evidenceId}` : 'no evidence id to open'})`);
       }
     }
     lines.push(`  Open an evidence id with get_evidence id=<evidence id>; an event id is not one. More: get_changes with project=${i.slug}, or ${s.latestChanges.url}`);
@@ -870,7 +871,8 @@ export function usageLines(u: HeyUsageSummary): string[] {
   // The API's caveat, by share (2026-10-18): ERC-20 transfers and approvals are what trading alone produces, never product use.
   const tradingCaveat = (u.erc20Calls ?? 0) > 0 ? ' ERC-20 transfers and approvals are what trading alone produces; by themselves they are not use of the product.' : '';
   lines.push(
-    `- FACT ${contracts}${n(u.calls)} calls${span} (${u.window.from} to ${u.window.to}); ${n(u.erc20Calls ?? 0)} of them the ERC-20 surface, ${n(u.otherCalls ?? 0)} the contracts' own functions.${tradingCaveat}${u.state === 'STALE' ? ' STALE: the rollup is behind.' : ''}`,
+    // A split the API did not send is not read, never 0 (2026-11-30, machine rule 4).
+    `- FACT ${contracts}${n(u.calls)} calls${span} (${u.window.from} to ${u.window.to}); ${u.erc20Calls === undefined ? 'the ERC-20 surface not read' : `${n(u.erc20Calls)} of them the ERC-20 surface`}, ${u.otherCalls === undefined ? "the contracts' own functions not read" : `${n(u.otherCalls)} the contracts' own functions`}.${tradingCaveat}${u.state === 'STALE' ? ' STALE: the rollup is behind.' : ''}`,
   );
   const callers = u.callerAddresses;
   if (callers) {

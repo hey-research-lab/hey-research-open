@@ -84,7 +84,7 @@ describe('stillBuildingState', () => {
     expect(STILL_BUILDING_WITHHELD_REASONS.at(-1)).toBe('builder_sources_unavailable');
     expect(stillBuildingState(false, { stillBuildingWithheld: 'builder_sources_unavailable' }, SCORING_VERSION)).toBe('NOT_MEASURED');
     expect(stillBuildingWithheldOf(false, { stillBuildingWithheld: 'builder_sources_unavailable' }, SCORING_VERSION)).toBe('builder_sources_unavailable');
-    expect(STILL_BUILDING_WITHHELD_WORDS.builder_sources_unavailable).toBe('Not measured — builder sources unavailable');
+    expect(STILL_BUILDING_WITHHELD_WORDS.builder_sources_unavailable).toBe('Not measured — builder sources stopped answering');
   });
 });
 

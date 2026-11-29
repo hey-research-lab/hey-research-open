@@ -191,6 +191,12 @@ const change = z
      * verified stay visibly distinct (product rule 10). Absent on other events.
      */
     verification: code.optional(),
+    /**
+     * A changelog or feed entry's checkable links in words (2026-11-30, additive): "Links a commit", "Project’s own
+     * word" — the words the project page prints beside the backing. Present only where the event carries the entry's
+     * links; absent is not read, never "own word".
+     */
+    entryEvidence: z.string().min(1).max(120).optional(),
     project: z.object({ slug, url }).strict(),
     evidence: z.array(agentEvidenceRefSchema).max(AGENT_LIMITS.evidencePerClaim),
     source: z.string().max(120),
@@ -558,6 +564,18 @@ const errorSchema = z
      * lists the first: `atLeast` when the matcher's read was full, so there may be more.
      */
     candidatesTotal: z.object({ count: z.number().int().min(0), atLeast: z.boolean() }).strict().optional(),
+    /**
+     * Why a `not_found` is not a statement about HEY's index (2026-11-30, additive): `published_on_another_chain` — the
+     * website publishes the page on another chain (Base), and the agent contract reads Robinhood Chain only for now.
+     */
+    reason: z.literal('published_on_another_chain').optional(),
+    /** With that reason: each chain the page is published on and its standing there ("Verified Builder on Base"). */
+    publishedOn: z
+      .array(z.object({ chainId: z.number().int().positive(), chain: z.string().min(1).max(60), standing: z.string().min(1).max(120) }).strict())
+      .max(8)
+      .optional(),
+    /** With that reason: the project's page on HEY's website. */
+    pageUrl: z.string().url().max(600).optional(),
   })
   .strict();
 

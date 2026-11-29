@@ -1,5 +1,7 @@
 import type { HeyChangeUpsert, HeyPublishedNamesakes } from '@hey-research-lab/sdk';
 import { activityPresentation } from '@hey/scoring/activity-words';
+import { entryLinksLabel } from '@hey/scoring/verification-words';
+import { PUBLISHED_ON_ANOTHER_CHAIN, publishedOnAnotherChainMessage, type ChainPublication } from '@hey/scoring/chain-words';
 
 import type { AgentCapability } from '../capabilities';
 import { MACHINE_TEXT_VERSION, derivedText, externalText, heyText, isSafeUrl, type AgentText } from '../text';
@@ -151,12 +153,16 @@ export function looksLikeEvidenceId(id: string): boolean {
 export type ChangeLike = Pick<HeyChangeUpsert, 'id' | 'revision' | 'occurredAt' | 'detectedAt' | 'recordedAt' | 'summary' | 'evidence' | 'source'> & {
   /** The API's summary in today's words, when it restates the stored one (`HeyChangeUpsertRead`, 2026-10-16). */
   summaryCurrent?: string;
+  /** The API's summary in a reader's words (`HeyChangeUpsertRead.readerSummary`, 2026-11-30): the words HEY's pages print. */
+  readerSummary?: string;
   type: string;
   domain: string;
   precision: string;
   countsAsBuilding?: true;
   /** The ledger's plain facts beside the summary; a ship's `verification` is read from them. */
   facts?: Record<string, string | number | boolean>;
+  /** A changelog or feed entry's checkable links, where the read carries them (2026-11-30, `HeyShipEntryLinks`). */
+  entryLinks?: { links: readonly { kind: string }[] };
 };
 
 /**
@@ -181,8 +187,12 @@ export function agentCodeWeek(week: AgentCodeWeekInput): NonNullable<AgentChange
 /** One ledger event as the agent contract carries it: its summary typed by whose words it holds, its tag by the record rule. */
 export function agentChange(event: ChangeLike, project: { slug: string; url: string }, baseUrl: string, isEvidenceId: (id: string) => boolean = looksLikeEvidenceId, codeWeek?: AgentCodeWeekInput): AgentChange {
   const firstUrl = event.evidence.find((entry) => entry.url)?.url;
-  // The summary in today's words when the API restates it (`summaryCurrent`, 2026-10-16): a frozen "this week" dated, a running week by its days.
-  const words = event.summaryCurrent ?? event.summary;
+  /*
+   * The summary in a reader's words when the API sends them (`readerSummary`, 2026-11-30: a token check in its check
+   * words, a market move in the market labels, never the stored "Unverified to Verified"), else in today's words
+   * (`summaryCurrent`, 2026-10-16), else as stored.
+   */
+  const words = event.readerSummary ?? event.summaryCurrent ?? event.summary;
   const summary: AgentText = summaryIsSourceText(event.id, event.type) ? externalText(words, 'source_title', firstUrl) : derivedText(words);
   // A ship's verification state (2026-09-30, product rule 10): self-reported and verified stay visibly distinct.
   const verification = typeof event.facts?.verification === 'string' && /^[A-Z_]{1,40}$/.test(event.facts.verification) ? event.facts.verification : undefined;
@@ -199,6 +209,8 @@ export function agentChange(event: ChangeLike, project: { slug: string; url: str
     status: recordTag(event.id),
     countsAsBuilding: event.countsAsBuilding === true,
     ...(verification ? { verification } : {}),
+    // The entry words the page prints beside the backing (2026-11-30, `entryLinksLabel`); none without a reading.
+    ...((entry) => (entry ? { entryEvidence: entry } : {}))(entryLinksLabel(event.entryLinks)),
     project: { slug: project.slug, url: project.url },
     evidence: changeEvidence(baseUrl, event.evidence, isEvidenceId),
     source: event.source.slice(0, 120),
@@ -475,6 +487,24 @@ export function notPublishedRefusal<C extends AgentCapability>(
       : 'HEY holds no published project matching that name or ticker. That is a statement about HEY’s index, not about the project.';
   const facts = by === 'address' ? namesakeSentence(namesakes) : undefined;
   return refusal(ctx, capability, 'not_found', NOT_PUBLISHED_CODE, facts ? `${message} ${facts}` : message);
+}
+
+/**
+ * A slug the website publishes only on another chain (2026-11-30, state-machine words; the 2026-11-14 "web first"
+ * ruling): still `not_found` with its code (machine rule 10), but never "HEY holds no published project" — the answer
+ * says where the page is published, its standing there and the page, in the scoring word module's sentence
+ * (`publishedOnAnotherChainMessage`, `MACHINE_SURFACES_HOME_ONLY`), with `error.reason: published_on_another_chain`.
+ */
+export function publishedOnAnotherChainRefusal<C extends AgentCapability>(
+  ctx: AgentComposeContext,
+  capability: C,
+  elsewhere: { publishedOn: readonly ChainPublication[]; pageUrl: string },
+): AgentResponseOf<C> {
+  const base = refusal(ctx, capability, 'not_found', 'not_found', publishedOnAnotherChainMessage(elsewhere.publishedOn, elsewhere.pageUrl));
+  return {
+    ...base,
+    error: { ...base.error!, reason: PUBLISHED_ON_ANOTHER_CHAIN, publishedOn: elsewhere.publishedOn.slice(0, 8).map((entry) => ({ ...entry })), pageUrl: elsewhere.pageUrl },
+  } as AgentResponseOf<C>;
 }
 
 /** The slug-only URL of a project's API resource. */

@@ -410,6 +410,8 @@ export type HeyCompare = {
     verifiedBuilder: boolean;
     /** The scorer's research level (additive, 2026-11-13). HEY draws the badge only where it and `verifiedBuilder` agree. */
     researchLevel: string;
+    /** Additive (2026-11-30): whether the project page draws the Verified Builder badge now — `verifiedBuilder` and `researchLevel` both say so. */
+    showsVerifiedBuilder: boolean;
     sources: { verified: number; total: number };
     tokenMarketStatus?: string;
     /** The valuation the project page prints — a market cap or an FDV; `valuationKind` (and `valuation.kind`) say which. Named so since 2026-09-24. */
@@ -498,6 +500,8 @@ export type HeyBuilderCard = {
   /* The Partner Card (2026-09-30, additive; heyresearch.xyz/developers/partners). */
   /** HEY's catalogue marks the project a verified builder (the scan card's `verified_builder`). */
   verified_builder: boolean;
+  /** Additive (2026-11-30): whether the project page draws the Verified Builder badge now (the catalogue and `research_level` both say so). False when the activity facts were not read. */
+  shows_verified_builder: boolean;
   /** The newest ship HEY counts as building evidence now, with its typed evidence id; null when HEY holds none. */
   latest_meaningful_ship: HeyPartnerShip | null;
   /** Meaningful ships in thirty days by the rule behind the status; null — never 0 — when HEY did not measure building and holds none. */

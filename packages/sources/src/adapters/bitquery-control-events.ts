@@ -49,6 +49,8 @@ export const BITQUERY_CONTROL_BATCH = 1_200;
 /** The document's row limit; an answer this long may be cut, and the caller halves the batch. */
 export const BITQUERY_CONTROL_ROW_LIMIT = 5_000;
 
+// Owned by `@hey/scoring/control-words` (2026-11-30); restated for the decoder and held equal by `@hey/domain`
+// `contracts/control-kinds-parity.test.ts`.
 export const CONTROL_EVENT_KINDS = [
   'OWNERSHIP_TRANSFERRED',
   'OWNERSHIP_TRANSFER_STARTED',

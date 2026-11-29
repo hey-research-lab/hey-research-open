@@ -51,7 +51,8 @@ function changeLine(change: AgentChange): string {
   const evidence = change.evidence.length > 0 ? ` · evidence ${change.evidence.map((ref) => ref.id).join(', ')}` : '';
   // R2 (2026-10-31): "verified" only in "Verified Builder"; self-reported stays visibly distinct (product rule 10).
   const verification = change.verification === 'SELF_REPORTED' ? ' · self-reported by the project, not checked by HEY' : change.verification === 'DISPUTED' ? ' · disputed' : '';
-  return `- ${when} ${change.status} ${change.type} — ${change.project.slug}: ${q(change.summary)}${codeWords(change)}${change.countsAsBuilding ? ' · counts as building' : ''}${verification}${evidence}`;
+  const entry = change.entryEvidence ? ` · ${change.entryEvidence.charAt(0).toLowerCase()}${change.entryEvidence.slice(1)}` : '';
+  return `- ${when} ${change.status} ${change.type} — ${change.project.slug}: ${q(change.summary)}${codeWords(change)}${change.countsAsBuilding ? ' · counts as building' : ''}${verification}${entry}${evidence}`;
 }
 
 /** A token check in the page's words, its stored value bracketed: "token check Not named by the project [UNVERIFIED] (self_reported)". */
