@@ -955,10 +955,9 @@ export function TerminalChartInteractive({
       if (families) setSelected(new Set(families));
       if (savedLens) setLens(savedLens);
       if (families || savedLens) {
-        announceChoice(
-          families ?? familyOrder.filter((key) => selected.has(key)),
-          savedLens ?? lens,
-        );
+        // Written to the URL as well (2026-11-30 state-machine audit): a link copied now draws the chart on screen,
+        // not the defaults the server drew before this session's choice came back.
+        persist(new Set(families ?? familyOrder.filter((key) => selected.has(key))), savedLens ?? lens);
       }
     } catch {
       /* storage unavailable: the URL and the defaults still apply */

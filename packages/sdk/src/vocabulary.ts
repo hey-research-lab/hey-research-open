@@ -49,6 +49,8 @@ export const HEY_TOKEN_MARKET_REASONS: readonly string[] = [
   'volume_unknown',
   'liquidity_not_current',
   'liquidity_quote_side_thin',
+  // 2026-11-30: never written by the classifier; the builder card's market on a chain HEY reads no market on yet.
+  'not_measured_on_chain',
 ];
 
 /** Whether the project names its tracked token (`HeyProject.tokenVerification.status`). */
@@ -145,3 +147,224 @@ export const HEY_CONTRACT_CONTROL_COUNTERPARTY_KINDS: readonly string[] = ['ZERO
 
 /** What a timelock operation calls into, by kind (a `ctrl:` receipt's `metadata.targetKind`). */
 export const HEY_CONTRACT_CONTROL_TARGET_KINDS: readonly string[] = ['PROJECT_CONTRACT', 'OTHER', 'UNREAD'];
+
+/*
+ * Added 2026-11-30, second pass (additive; state-machine audits of the machine surfaces and the schema): every list below
+ * was a closed `enum` in the OpenAPI document, a literal union in these types, or a sentence. Open, as every list here.
+ */
+
+/** How an agent claim or answer line is tagged (`HeyAgentResponse.claims[].status`, `answerStatus`). */
+export const HEY_AGENT_CLAIM_STATUSES: readonly string[] = ['FACT', 'DERIVED', 'UNKNOWN'];
+
+/** How old the reading behind an agent claim is (`claims[].freshness`, `freshness[].freshnessStatus`). `unknown` is never read. */
+export const HEY_AGENT_FRESHNESS_STATUSES: readonly string[] = ['live', 'recent', 'daily', 'weekly', 'stale', 'unknown'];
+
+/** What kind of gap an agent unknown is (`unknowns[].category`): never negative evidence. */
+export const HEY_AGENT_UNKNOWN_CATEGORIES: readonly string[] = ['UNKNOWN', 'NOT_MEASURED', 'NOT_VERIFIED', 'STALE', 'INSUFFICIENT_EVIDENCE'];
+
+/** What an agent claim rests on (`claims[].evidenceKind`). */
+export const HEY_AGENT_EVIDENCE_KINDS: readonly string[] = ['evidence_record', 'rule_output', 'ledger_count', 'coverage_state', 'market_reading', 'usage_reading', 'registry_record', 'canonical_read', 'not_held'];
+
+/** A data family's freshness on the coverage read (`HeyProjectCoverage.freshness[].state`) and the explain engine's lineage. */
+export const HEY_SOURCE_FRESHNESS_STATES: readonly string[] = ['fresh', 'stale', 'unknown'];
+
+/** Still Building as three states (`stillBuildingState`). */
+export const HEY_STILL_BUILDING_STATES: readonly string[] = ['HELD', 'NOT_HELD', 'NOT_MEASURED'];
+
+/** Under the Radar as three states (`underTheRadar.state`). */
+export const HEY_UNDER_THE_RADAR_STATES: readonly string[] = ['HELD', 'NOT_HELD', 'NOT_MEASURED'];
+
+/** Why Under the Radar is not measured (`underTheRadar.reason`): the Discovery Gap's withheld reasons and `not_in_cohort`. */
+export const HEY_UNDER_THE_RADAR_REASONS: readonly string[] = [...HEY_DISCOVERY_GAP_WITHHELD_REASONS, 'not_in_cohort'];
+
+/** Why a page that ships is not a Verified Builder (`verifiedBuilderWithheld`). */
+export const HEY_VERIFIED_BUILDER_WITHHELD_REASONS: readonly string[] = ['integration_record', 'activity_not_measured'];
+
+/** What HEY's last read of an official X account found (`HeyOfficialX.status`); null is no read, with `statusReason`. */
+export const HEY_OFFICIAL_X_STATUSES: readonly string[] = ['ACTIVE', 'SUSPENDED', 'UNAVAILABLE', 'NOT_FOUND'];
+
+/** Why `HeyOfficialX.status` is null (`statusReason`). */
+export const HEY_OFFICIAL_X_STATUS_REASONS: readonly string[] = ['not_read', 'read_failed'];
+
+/** What corroborates an X account as the project's own (`HeyOfficialX.corroboration`). */
+export const HEY_OFFICIAL_X_CORROBORATIONS: readonly string[] = ['mutual_site_link'];
+
+/** Where a token's launch stands (`launchStage`). */
+export const HEY_LAUNCH_STAGES: readonly string[] = ['CURVE', 'GRADUATED', 'DEX'];
+
+/** How much of a time HEY knows: machine rule 2's one precision vocabulary (ships, changes, agent claims, Market Integrity's `precisionCode`). */
+export const HEY_PRECISIONS: readonly string[] = ['EXACT', 'DATE', 'WEEK', 'WINDOW', 'OBSERVED', 'SCHEDULED'];
+
+/** What a `LOW_INFORMATION` code week rests on (`codeSubstance.basis`). */
+export const HEY_CODE_SUBSTANCE_BASES: readonly string[] = ['all_read', 'burst_sample', 'automated_only'];
+
+/** Why a page on another chain carries no activity status (`activityStatusWithheld`, `status_withheld`, `hey_status_withheld`). */
+export const HEY_CHAIN_ACTIVITY_WITHHELD_REASONS: readonly string[] = ['not_scored_on_chain'];
+
+/** The scan card's `status`: the activity status in lower case. Not the builder card's `status`. */
+export const HEY_PARTNER_ACTIVITY_STATUSES: readonly string[] = ['shipping', 'active', 'quiet', 'dormant', 'resumed', 'unknown'];
+
+/** The builder card's `status`: a bucket over the activity status (`active` = SHIPPING, ACTIVE or RESUMED). Read `hey_status` for the status. */
+export const HEY_PARTNER_BUILDER_STATUSES: readonly string[] = ['active', 'stale', 'dormant', 'unknown'];
+
+/** Why the scan card found no project (`reason` beside `found: false`). */
+export const HEY_SCAN_CARD_REASONS: readonly string[] = ['chain', 'not_a_token', 'issuer_token'];
+
+/** What HEY holds for an unpublished token (`research_state` on the not-found scan card). */
+export const HEY_SCAN_RESEARCH_STATES: readonly string[] = ['not_researched', 'not_published', 'not_indexed'];
+
+/** Whether the scan card's counts are measurements (`coverage`). */
+export const HEY_PARTNER_COVERAGE_STATES: readonly string[] = ['measured', 'no_source', 'not_researched', 'not_read'];
+
+/** Whether a token lookup found a published project (`HeyTokenLookup.status`). */
+export const HEY_TOKEN_LOOKUP_STATUSES: readonly string[] = ['published', 'unknown'];
+
+/** Which case an error answers (`HeyApiError`'s `reason` beside the `error` code). */
+export const HEY_API_ERROR_REASONS: readonly string[] = [
+  'key_suspended',
+  'account_suspended',
+  'account_blocked',
+  'partner_suspended',
+  'partner_blocked',
+  'route_not_permitted',
+  'not_terminal_account',
+  'published_on_another_chain',
+  'missing_url',
+  'host_not_allowed',
+  'bad_size',
+];
+
+/** Why a webhook subscription is DISABLED (`HeyWebhookSubscription.disabledCause`). */
+export const HEY_WEBHOOK_DISABLED_CAUSES: readonly string[] = ['owner', 'delivery_failures', 'key_revoked'];
+
+/** Why HEY's live scan did not answer (`unavailableReason` on `POST /api/scan`): never a statement about the address. */
+export const HEY_SCAN_UNAVAILABLE_REASONS: readonly string[] = ['caller_allowance', 'budget', 'address_daily_limit', 'not_configured', 'chain_refused', 'chain_timeout'];
+
+/** What ties a Proof of Ship payout address (`ties[].kind`). */
+export const HEY_PROOF_OF_SHIP_TIE_KINDS: readonly string[] = ['wallet_claim', 'token_deployer'];
+
+/** Why Proof of Ship lists no payout address (`reason` on the tie route). */
+export const HEY_PROOF_OF_SHIP_TIE_REASONS: readonly string[] = ['no_token', 'token_not_verified', 'issuer_token', 'site_disclaims_contract', 'site_names_another_contract', 'contested', 'no_tie'];
+
+/** Why the token deployer ties nothing (`deployerTie` beside `reason: no_tie`). */
+export const HEY_PROOF_OF_SHIP_DEPLOYER_TIE_GAPS: readonly string[] = ['not_measured', 'serial_launcher', 'shared', 'other_token', 'none_recorded'];
+
+/** Whether HEY signs Proof of Ship attestations now (`attestation` on the tie route). */
+export const HEY_PROOF_OF_SHIP_ATTESTATION_STATES: readonly string[] = ['signing', 'paused', 'not_configured'];
+
+/** Why a Proof of Ship window is not measured (`reason` beside a null `ships`). */
+export const HEY_PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS: readonly string[] = ['window_before_hey_read', 'activity_not_measured'];
+
+/** How far the tracked token market fell (`HeyMarketIntegrity.marketIntegrity.collapse`). */
+export const HEY_MARKET_INTEGRITY_COLLAPSE_LEVELS: readonly string[] = ['NONE', 'DECLINE', 'COLLAPSE', 'SEVERE'];
+
+/** The token's lock as Market Integrity read it (`marketIntegrity.lockState`). */
+export const HEY_MARKET_INTEGRITY_LOCK_STATES: readonly string[] = ['NONE', 'ACTIVE', 'EXPIRED', 'WITHDRAWN'];
+
+/** What a Market Integrity event is (`events[].kind`, `conflicts[].type`). */
+export const HEY_MARKET_INTEGRITY_EVENT_KINDS: readonly string[] = [
+  'LIQUIDITY_COLLAPSE',
+  'MARKET_ACTIVITY_COLLAPSE',
+  'TRADING_STOPPED',
+  'MIGRATION_DETECTED',
+  'LOCK_EXPIRED',
+  'LOCK_WITHDRAWN',
+  'MARKET_DATA_CONFLICT',
+  'BUILDER_ACTIVE_MARKET_GONE',
+  'RECENT_SHIP_AFTER_LIQUIDITY_REMOVAL',
+  'RECENT_RELEASE_AFTER_MARKET_ABANDONED',
+  'BUILDING_WITH_LOW_LIQUIDITY',
+  'BUILDER_DORMANT_MARKET_ACTIVE',
+  'MARKET_ACTIVITY_WITHOUT_RECENT_BUILDING',
+  'BUILDER_RESUMED_AFTER_MARKET_COLLAPSE',
+];
+
+/**
+ * Why a project's source is context only (`HeyProjectDetail.sources[].contextReason`, beside `contextOnly: true`;
+ * `contextWords` is the sentence). A gap in what ties the source to the project, never a verdict on it.
+ */
+export const HEY_SOURCE_CONTEXT_REASONS: readonly string[] = [
+  'site_feed_not_corroborated',
+  'repo_not_corroborated',
+  'owner_identity_not_corroborated',
+  'owner_declared_untied',
+  'site_link_without_owner_tie',
+  'audit_report_repository',
+  'repo_shared_with_published',
+  'contract_shared_with_published',
+  'third_party_contract',
+  'contract_on_two_pages',
+  'not_a_docs_page',
+  'owner_disowned',
+  'source_disputed',
+  'source_retracted',
+  'package_registry',
+  'robinhood_brand_account',
+  'site_links_other_account',
+  'issuer_token_listing',
+  'not_a_project_website',
+  'not_a_telegram_link',
+  'awaiting_quality_gate',
+  'famous_non_project_host',
+  'not_a_release_feed',
+  'data_feed',
+];
+
+/**
+ * Why a recorded ship is not counted (`contextReason` on the held timeline lens and a ship's receipt). A value behind
+ * `source:` is the reason of the source the ship was read from (`source:context_only` when none was named).
+ */
+export const HEY_SHIP_CONTEXT_REASONS: readonly string[] = [
+  'held_by_another_project',
+  'shared_deployer',
+  'serial_launcher_deployer',
+  'launch_window',
+  'token_mismatch',
+  'deployer_not_held',
+  'deployer_not_tied',
+  'rolling_tag',
+  'not_a_release_feed',
+  'data_feed',
+  'not_a_release_entry',
+  'republished_entry',
+  'renamed_repository_week',
+  'repository_source_gone',
+  'template_not_own_source',
+  'explorer_matched_not_own_source',
+  'base_contract_refused',
+  'token_link_not_proven',
+  'declared_contract_not_tied',
+  'blog_article',
+  'other_chain_entry',
+  'governance_entry',
+  'renamed_repository_release',
+  'release_also_on_github',
+  'changelog_feed_duplicate',
+  'renamed_entry',
+  'legacy_unrecorded',
+  'source:site_feed_not_corroborated',
+  'source:repo_not_corroborated',
+  'source:owner_identity_not_corroborated',
+  'source:owner_declared_untied',
+  'source:site_link_without_owner_tie',
+  'source:audit_report_repository',
+  'source:repo_shared_with_published',
+  'source:contract_shared_with_published',
+  'source:third_party_contract',
+  'source:contract_on_two_pages',
+  'source:not_a_docs_page',
+  'source:owner_disowned',
+  'source:source_disputed',
+  'source:source_retracted',
+  'source:package_registry',
+  'source:robinhood_brand_account',
+  'source:site_links_other_account',
+  'source:issuer_token_listing',
+  'source:not_a_project_website',
+  'source:not_a_telegram_link',
+  'source:awaiting_quality_gate',
+  'source:famous_non_project_host',
+  'source:not_a_release_feed',
+  'source:data_feed',
+  'source:context_only',
+];

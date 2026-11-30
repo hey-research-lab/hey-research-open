@@ -13,6 +13,62 @@ own. Changes before 2026-10-16 are dated where they happened, in the reference.
 
 The TypeScript SDK keeps its own changelog in its package; its entries are summarised here.
 
+## 2026-12-01 — Every state field open, with its known values; the reason beside a token check; renamed pages answer on the bot
+
+### Added
+
+- The partner cards carry `token_verification_reason` (a `token-verification-reason` code, `not_checked` for a check
+  that never ran, null when none is held) and `token_verification_label` (the page's words, "Not checked yet" for a check
+  that never ran) beside `token_verification`, which keeps its meaning: read `UNVERIFIED` beside `not_checked` as not
+  checked, never as "not named". `/api/v1/builder` adds `hey_status_withheld` (`not_scored_on_chain` on a page another
+  chain lists that the scorer has not judged yet, else null); `/api/v1/scan` adds `activity_facts_read` and the coverage
+  value `not_read` (HEY could not read the project's activity facts for the answer — never a measured `no_source`).
+- `/api/v1/builder`'s `market_status.reason` names `not_measured_on_chain` among its known values (a token on a chain
+  HEY reads no market on yet); no classifier writes it and it is never stored.
+- `GET /api/projects/{slug}/market-integrity`: each event carries `precisionCode`, the same precision in machine rule
+  2's vocabulary (`EXACT`, `DATE`, `WINDOW`, `OBSERVED`) as the change ledger and the receipt carry it. `precision`
+  keeps its words (`exact`, `day`, `window`, `observed`).
+- `POST /api/scan`: `unavailableReason` (`caller_allowance`, `budget`, `address_daily_limit`, `not_configured`,
+  `chain_refused`, `chain_timeout`) and, where HEY knows it, `resumesAt` beside `status: unavailable`; its cross-site and
+  non-JSON refusals answer the error envelope (`forbidden`, `bad_request`) instead of a sentence in `error`.
+- Webhook subscriptions carry `disabledCause` (`owner`, `delivery_failures`, `key_revoked`) beside the sentence
+  `disabledReason` on a DISABLED subscription; absent otherwise, or when HEY cannot tell from the stored sentence.
+- `/api/projects?chain=8453`: a scored row carries `activityStatusLabel` and `activityStatusHelp`, the page's words,
+  beside `activityStatus`.
+- The machine identity's `chains[]` names `servedSurfaces`: which machine surfaces answer for the chain when a call names
+  it (Base: the listing, changes, chain, the scan and builder cards, the MCP and webhooks; never a project answer, the
+  agent contract, A2A or Proof of Ship). `servedByApi` keeps its meaning.
+- A2A: `metadata.status` lists four known values. The plain-text and subject-skill paths have sent `ambiguous` for a
+  name several projects share since 2026-10-14; the contract path folds it into `not_found` as before, and
+  `metadata.contractStatus` stays the precise status. `compare_projects` switched off adds `data.status: unavailable`
+  and `data.reason: switched_off` beside the unchanged `data.error`.
+- The error envelope documents `reason` (`api-error-reason`: a held key or partner, `route_not_permitted` with `group`,
+  `not_terminal_account` with `terminalAccess`, `published_on_another_chain` with `publishedOn` and `pageUrl`, the logo
+  route's refusals) and the known `error` codes.
+- The public state registry declares 34 more machines, each with its words and an SDK list: the agent contract's
+  statuses, claim tags, freshness, unknown categories and evidence kinds; the coverage read's freshness; Still Building
+  and Under the Radar as three states and Under the Radar's reason (`not_in_cohort` included); `verifiedBuilderWithheld`;
+  the official X status, its reason and corroboration; launch stage; machine rule 2's precision; the code-substance
+  basis; `not_scored_on_chain`; the scan card's status, reason, research state and coverage; the builder card's status
+  bucket; the token lookup's status; the error reasons; webhook disabled causes; live-scan unavailable reasons; Proof of
+  Ship's tie kinds, tie reasons, deployer gaps, attestation state and window reasons; Market Integrity's collapse, lock
+  state and public event kinds.
+
+### Changed
+
+- Every state field of the OpenAPI document lists its values as `x-hey-known-values`, never a closed `enum` (machine
+  rule 10): the agent contract's status, capability, claim and freshness tags, `StillBuildingState`, `UnderTheRadar`,
+  `verifiedBuilderWithheld`, `OfficialX`, `launchStage`, `Ship.precision` (the four a ship carries, of the six),
+  `CodeSubstance`, `ChainProject.standing`, the scan card, the token lookup, Proof of Ship's tie and restatement (now the
+  `ProofOfShipTie` and `ProofOfShipShips` components) and Market Integrity (a `MarketIntegrity` component). Four EIP-712
+  protocol constants of the security review signer stay closed. No value changes; a strict client that validated the
+  old enums now accepts a value HEY adds later.
+- MCP: `research_answer`'s output schema types `status`, `capability` and each claim's `status` as strings, so an
+  installed stdio server passes a status the API adds later instead of failing the call with an output validation error.
+- The Telegram bot answers a button, link or watch prompt carrying a renamed page's old slug with the current page's
+  card and one line, "Now at /project/<slug>", as the web's 308 and the agent contract's `moved` do; it answered "no
+  published project" before.
+
 ## 2026-11-30 — Base, opt-in on the machine surfaces; a changelog entry's checkable links on receipts and the token lookup
 
 ### Added

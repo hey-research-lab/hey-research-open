@@ -1,3 +1,4 @@
+import { BANKR_LAUNCH_CONTRACTS, BANKR_LAUNCH_SDK_SOURCE } from './bankr';
 import { PONS_V2_LIFECYCLE_TOPICS } from './pons-lifecycle';
 
 /**
@@ -68,6 +69,13 @@ export type LaunchFactoryConfig = {
   lifecycleStartBlock?: number;
   /** Creator-supplied strings the event carries, when it carries any. */
   eventStrings?: LaunchEventStrings;
+  /**
+   * The one v4 hook every launch of this factory uses, when the launchpad's own record names it (2026-12-01, Bankr):
+   * each launch log is a claim that the hook is the launch protocol's (`LaunchHookClaim`), marked only on a hook HEY has
+   * already read in an `Initialize` log. The protocol is the factory id lower-cased, so the hook page names the
+   * launchpad (`v4HookLaunchProtocolName`).
+   */
+  launchHook?: { protocol: string; hook: `0x${string}` };
   enabled: boolean;
   /** How the address and event were confirmed. */
   verification: string;
@@ -1158,6 +1166,33 @@ export const LAUNCH_FACTORIES: readonly LaunchFactoryConfig[] = [
       'verified LaunchFactory deployed at block 88,360,332; its feeMultisig() 0x047829087f9ac81fdb05f7b750458afe3d72415f has the owners and threshold (2 of 4) of Standard Reserve\'s Safe 0x5c19f925e1e0d54e34681a6cb70d55c90b12a68c, which owns its reserve contracts; 2,210 launches 88,527,856–112,006,462; PACT (0x7775c5ae…) answers symbol() (census 2026-11-13)',
     sourceUrl: 'https://www.standardreserve.xyz/',
   },
+  /**
+   * Bankr (bankr.bot), added 2026-12-01 (founder, "ok tambah bankr dalam list launchpad base"): Bankr's Launch SDK (MIT,
+   * github.com/BankrBot/launch-sdk) lets anyone run a launchpad on Bankr's Uniswap v4 hook suite, and its record names
+   * this factory on Robinhood Chain (`bankr.ts`). Not the `BANKR` entry above, which is Long.xyz's and keeps its id; this
+   * launchpad's key is `bankr-launch` and its id never starts with `BANKR`. `TokenLaunched(address indexed token, address
+   * indexed launcher, address indexed quote, bytes32 poolId, int24 startTick, string metadataUri, uint64 launchpadId)`
+   * (the SDK's `bankrLaunchFactoryAbi`): the token in `topics[1]`, the launcher in `topics[2]`, the quote in `topics[3]`,
+   * the metadata URI's offset in data word 2. Every launch's pool uses Bankr's hook, so each launch log names it as the
+   * launch protocol's hook.
+   */
+  {
+    id: 'BNKR_V4',
+    name: 'Bankr',
+    launchpad: 'bankr-launch',
+    version: 'v4',
+    chainId: 4663,
+    factoryAddress: BANKR_LAUNCH_CONTRACTS[4663].factory,
+    startBlock: BANKR_LAUNCH_CONTRACTS[4663].deployedAtBlock,
+    eventTopic0: '0xdeee67612e926c9a195e5a3c0bbf361b37c223e998db4bed9ac5e7a0ed7f0d0c',
+    tokenTopicIndex: 1,
+    eventStrings: { metadataUri: 2 },
+    launchHook: { protocol: 'bnkr_v4', hook: BANKR_LAUNCH_CONTRACTS[4663].hook },
+    enabled: true,
+    verification:
+      "the Launch SDK's record names this BankrLaunchFactory for Robinhood Chain (src/addresses.ts, contracts commit a24a73f4…, deployed at block 118,608,550); Sourcify exact match for src/BankrLaunchFactory.sol:BankrLaunchFactory, 16,882 bytes of code; keccak256 of the SDK ABI's TokenLaunched equals the topic of its live logs; 4 launches 119,282,272–126,183,362 (census 2026-12-01): two Bankr Canary tokens (CNRY, 0x065ea930…, 0xbcb3cd89…) and green (0x9037d6c7…, tx 0xd1c34539…) and skill (0xda1c54a9…), each answering symbol(); the Initialize in green's launch transaction uses hook 0xf8df392d…78cc; the logs are saved as fixtures/bankr-launch.json",
+    sourceUrl: BANKR_LAUNCH_SDK_SOURCE,
+  },
 ];
 
 
@@ -1276,6 +1311,20 @@ export const LAUNCH_FACTORY_LABELS: readonly LaunchFactoryLabel[] = [
     verification:
       "Virtuals' contract-address page names this the Base Chain bonding curve (launchpad); 1,167 bytes of code on 8453 (eth_getCode, block 56,432,556, 2026-11-12)",
     sourceUrl: 'https://whitepaper.virtuals.io/info-hub/important-links-and-resources/virtuals-protocol-contract-addresses',
+  },
+  {
+    // Bankr's Launch SDK record for Base (founder, 2026-12-01; `bankr.ts`). A label, never scanned (D6).
+    id: 'BASE_BANKR_V4',
+    name: 'Bankr',
+    launchpad: 'bankr-launch',
+    version: 'v4',
+    chainId: 8453,
+    factoryAddress: BANKR_LAUNCH_CONTRACTS[8453].factory,
+    labelOnly: true,
+    enabled: false,
+    verification:
+      "the Launch SDK's record names this BankrLaunchFactory for Base (src/addresses.ts, contracts commit 5bffed4e…, deployed at block 57,978,620); Sourcify exact match for src/BankrLaunchFactory.sol:BankrLaunchFactory; 16,882 bytes of code on 8453 (eth_getCode, block 64,364,841, 2026-12-01)",
+    sourceUrl: BANKR_LAUNCH_SDK_SOURCE,
   },
 ];
 

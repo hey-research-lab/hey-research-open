@@ -302,3 +302,39 @@ describe("HEY's own token", () => {
     }
   });
 });
+
+/*
+ * State-machine audit #1 (2026-11-30): the MCP SDK fails a call whose `structuredContent` breaks the declared output
+ * schema, and an installed stdio copy reads the hosted API. A state value the API adds later must pass through an older
+ * install's schema, so no declared output schema closes a state field; only the protocol constants stay literal.
+ */
+describe('output schemas are open on every state field (state-machine audit #1)', () => {
+  const PROTOCOL_CONSTANTS = new Set(['schema', 'schemaVersion']);
+  const closedPaths = (node: unknown, path: string, out: string[]): string[] => {
+    if (node === null || typeof node !== 'object') return out;
+    const record = node as Record<string, unknown>;
+    const field = path.split('.').pop() ?? '';
+    if (('enum' in record || 'const' in record) && !PROTOCOL_CONSTANTS.has(field)) out.push(path);
+    for (const [key, value] of Object.entries(record)) closedPaths(value, `${path}.${key}`, out);
+    return out;
+  };
+
+  it('declares no enum or const outside the protocol constants', async () => {
+    const { client } = await connect({ profile: 'full', marketIntegrity: true, holder: true });
+    const { tools } = await client.listTools();
+    for (const tool of tools) expect(closedPaths(tool.outputSchema, tool.name, []), tool.name).toEqual([]);
+  });
+
+  // The capability is the one the call named (the input stays an enum), so only a status and a claim tag can be new.
+  it('passes an agent answer with a status and a claim tag this build does not know', async () => {
+    const future = { ...agentAnswer, status: 'a_status_added_later', claims: agentAnswer.claims.map((claim) => ({ ...claim, status: 'A_TAG_ADDED_LATER' })) };
+    const fetchImpl = async (input: string) => ({ ok: true, status: 200, headers: new Headers(), json: async () => (new URL(input).pathname.startsWith('/api/agent/') ? future : routeFixture(new URL(input).pathname)) }) as Response;
+    const server = createHeyMcpServer(new HeyClient({ baseUrl: BASE, fetchImpl }), () => NOW);
+    const client = new Client({ name: 'test', version: '0' });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(b), client.connect(a)]);
+    const result = await client.callTool({ name: 'research_answer', arguments: { capability: 'research_project', project: 'agentos' } });
+    expect(result.isError, textOf(result)).toBeFalsy();
+    expect((result.structuredContent as { status: string }).status).toBe('a_status_added_later');
+  });
+});

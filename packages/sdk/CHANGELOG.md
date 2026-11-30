@@ -8,6 +8,36 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 
 ### Added
 
+- Known-value lists for 33 more public state machines (2026-11-30, the state registry): `HEY_AGENT_CLAIM_STATUSES`,
+  `HEY_AGENT_FRESHNESS_STATUSES`, `HEY_AGENT_UNKNOWN_CATEGORIES`, `HEY_AGENT_EVIDENCE_KINDS`, `HEY_SOURCE_FRESHNESS_STATES`,
+  `HEY_STILL_BUILDING_STATES`, `HEY_UNDER_THE_RADAR_STATES`, `HEY_UNDER_THE_RADAR_REASONS`,
+  `HEY_VERIFIED_BUILDER_WITHHELD_REASONS`, `HEY_OFFICIAL_X_STATUSES`, `HEY_OFFICIAL_X_STATUS_REASONS`,
+  `HEY_OFFICIAL_X_CORROBORATIONS`, `HEY_LAUNCH_STAGES`, `HEY_PRECISIONS`, `HEY_CODE_SUBSTANCE_BASES`,
+  `HEY_CHAIN_ACTIVITY_WITHHELD_REASONS`, `HEY_PARTNER_ACTIVITY_STATUSES`, `HEY_PARTNER_BUILDER_STATUSES`,
+  `HEY_SCAN_CARD_REASONS`, `HEY_SCAN_RESEARCH_STATES`, `HEY_PARTNER_COVERAGE_STATES`, `HEY_TOKEN_LOOKUP_STATUSES`,
+  `HEY_API_ERROR_REASONS`, `HEY_WEBHOOK_DISABLED_CAUSES`, `HEY_SCAN_UNAVAILABLE_REASONS`, `HEY_PROOF_OF_SHIP_TIE_KINDS`,
+  `HEY_PROOF_OF_SHIP_TIE_REASONS`, `HEY_PROOF_OF_SHIP_DEPLOYER_TIE_GAPS`, `HEY_PROOF_OF_SHIP_ATTESTATION_STATES`,
+  `HEY_PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS`, `HEY_MARKET_INTEGRITY_COLLAPSE_LEVELS`, `HEY_MARKET_INTEGRITY_LOCK_STATES`,
+  `HEY_MARKET_INTEGRITY_EVENT_KINDS`. `HEY_TOKEN_MARKET_REASONS` adds `not_measured_on_chain`.
+- `HeyBuilderCard.token_verification_reason`, `token_verification_label` and `hey_status_withheld`;
+  `HeyScanCard` (found) `token_verification_reason`, `token_verification_label` and `activity_facts_read`;
+  `HeyMarketIntegrity.events[].precisionCode`; `HeyWebhookSubscription.disabledCause`; `HeyApiErrorBody.reason`;
+  `HeyAgentKnownStatus`, `HeyCoverageStateKnown`, `HeyAgentUnknownCategoryKnown`.
+
+### Changed
+
+- Response state fields read open, `Known | (string & {})` (machine rule 10): `HeyActivityStatus`, `HeyStillBuildingState`,
+  `HeyOfficialXStatus`, `HeyOfficialXLinkHeld`, `HeyVerifiedBuilderWithheld`, `HeyBuildMomentumWithheld`,
+  `HeyCoverageState`, the agent tags and precisions, the partner cards' statuses and checks, Market Integrity's collapse
+  and precision, a v4 hook's attribution, webhook and delivery statuses, and more. Autocomplete keeps the known values;
+  a value HEY adds later now type-checks instead of being impossible. This compiles more loosely for a consumer that
+  switched over a union exhaustively: add a default branch that reads an unknown value as unknown. Record keys keep their
+  known types (`HeyProjectCoverage.states`, the agent unknowns' `counts`).
+- `HEY_SOURCE_CONTEXT_REASONS` and `HEY_SHIP_CONTEXT_REASONS` (2026-11-30, additive): the known values of a source's
+  `contextReason` and a held ship's `contextReason` (the timeline's `lens=held`, a ship receipt). Open lists: the
+  fields stay `string`, and a value an older SDK does not list is read as unknown. A ship reason behind `source:` is the
+  reason of the source it was read from.
+
 - `HeyChainProject.buildMomentum` and `buildMomentumWithheld` (2026-11-30, additive): a page published on another chain
   carries its Build Momentum where HEY measures it, else the reason (`HeyBuildMomentumWithheld`), never 0. A page
   published only on that chain now carries its `activityStatus` once HEY has scored it; `activityStatusWithheld:

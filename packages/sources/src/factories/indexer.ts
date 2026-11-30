@@ -34,10 +34,15 @@ export type ScannableFactory = Pick<
    * Where a launch protocol's creation event names the contracts that may be
    * a v4 hook (2026-10-01): Doppler's Airlock `Create(address asset, address
    * indexed numeraire, address initializer, address poolOrHook)` — asset word
-   * 0, initializer word 1, poolOrHook word 2.
+   * 0, initializer word 1, poolOrHook word 2. Or (2026-12-01, Bankr) the one hook a launchpad's record names for every
+   * launch of its factory (`LaunchFactoryConfig.launchHook`): each launch is then a claim on that hook, its token the
+   * launch's own.
    */
-  launchHook?: { protocol: string; assetWord: number; initializerWord: number; poolOrHookWord: number };
+  launchHook?: LaunchHookWords | LaunchFactoryConfig['launchHook'];
 };
+
+/** Where Doppler's `Create` names its asset, initializer and pool-or-hook (data words). */
+export type LaunchHookWords = { protocol: string; assetWord: number; initializerWord: number; poolOrHookWord: number };
 
 /**
  * One Uniswap v4 `Initialize` log (2026-10-01): the pool id, both currencies
@@ -302,7 +307,15 @@ export function decodeV4PoolInit(
 export function decodeLaunchHookClaim(
   log: { data?: string | undefined; blockNumber: string; transactionHash: string },
   launchHook: NonNullable<ScannableFactory['launchHook']>,
+  /** The launch's token, read from its topic: the asset of a fixed-hook claim (2026-12-01). */
+  token?: string,
 ): LaunchHookClaim | undefined {
+  if ('hook' in launchHook) {
+    const hook = launchHook.hook.toLowerCase();
+    const blockNumber = Number.parseInt(log.blockNumber, 16);
+    if (!token || !/^0x[a-f0-9]{40}$/.test(hook) || hook === ZERO_ADDRESS || !Number.isSafeInteger(blockNumber)) return undefined;
+    return { protocol: launchHook.protocol, hook, asset: token, blockNumber, txHash: log.transactionHash.toLowerCase() };
+  }
   const asset = dataWordAddress(log.data, launchHook.assetWord);
   const initializer = dataWordAddress(log.data, launchHook.initializerWord);
   const poolOrHook = dataWordAddress(log.data, launchHook.poolOrHookWord);
@@ -544,7 +557,8 @@ export async function scanFactory(
         if (init) poolInits.push(init);
       }
       if (factory.launchHook) {
-        const claim = decodeLaunchHookClaim(log, factory.launchHook);
+        const tokenTopic = factory.pairTokenTopics ? undefined : factory.tokenTopicIndex === 'data' ? dataWord(log.data, factory.tokenDataWord) : log.topics[factory.tokenTopicIndex];
+        const claim = decodeLaunchHookClaim(log, factory.launchHook, tokenTopic ? ADDRESS_FROM_TOPIC(tokenTopic) : undefined);
         if (claim) launchHookClaims.push(claim);
       }
       const topics = factory.pairTokenTopics

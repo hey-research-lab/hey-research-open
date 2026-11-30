@@ -1,5 +1,5 @@
 import { DERIVED_TEXT_MAX, derivedText, isValuationNotPlausible, QUOTED_TEXT_LEGEND, quoteExternal, quoteForTransport, recordTag, summaryIsSourceText, tokenNotTheProjectsWords, valuationWithheldClause } from '@hey/agent-provider-core';
-import { activityPresentation, unknownActivityReason } from '@hey/scoring/activity-words';
+import { activityPresentation, knownUnknownActivityReason, unknownActivityReason } from '@hey/scoring/activity-words';
 import { codeWeekVerdictWords } from '@hey/scoring/activity-words';
 import { tokenMarketLabelOrNotClassified } from '@hey/scoring/market-status-words';
 import { entryLinksLabel } from '@hey/scoring/verification-words';
@@ -76,7 +76,7 @@ export const money = (usd: number): string => {
  * unknown kind is a "valuation", never a "market cap": calling an FDV a
  * market cap overstates what circulates.
  */
-export function valuationWord(kind: 'marketCap' | 'fdv' | undefined): string {
+export function valuationWord(kind: string | undefined): string {
   return kind === 'fdv' ? 'FDV' : kind === 'marketCap' ? 'market cap' : 'valuation';
 }
 
@@ -315,7 +315,8 @@ export function officialXWords(officialX: NonNullable<HeyProject['officialX']>):
  * answering". An INDEXED record says HEY has not researched it, whatever its status column holds.
  */
 export function activityClaim(project: HeyProject): string {
-  const reason = project.activity ? project.activity.unknownReason : unknownActivityReason({ ...project, lastMeaningfulShipAt: project.lastShippedAt });
+  // A reason this build does not know reads as no reason (2026-11-30: the SDK reads it open), never a guessed one.
+  const reason = project.activity ? knownUnknownActivityReason(project.activity.unknownReason) : unknownActivityReason({ ...project, lastMeaningfulShipAt: project.lastShippedAt });
   if (project.activityStatus === 'UNKNOWN' && reason) return `UNKNOWN activity: ${lowerFirstWord(activityPresentation('UNKNOWN', reason).label)} (${reason})`;
   if (project.researchLevel === 'INDEXED') return 'UNKNOWN activity: not researched yet';
   if (project.activityStatus === 'UNKNOWN') return `UNKNOWN activity: ${lowerFirstWord(activityPresentation('UNKNOWN').label)} (${lowerFirstWord(activityPresentation('UNKNOWN').help).replace(/\.$/, '')})`;
@@ -357,7 +358,9 @@ export function projectLine(project: HeyProject, now?: Date): string {
   else if (project.valuationWithheld && isValuationNotPlausible(project.valuationWithheld)) parts.push(`valuation not plausible from HEY's readings (${project.valuationWithheld})`);
   if (project.liquidity) parts.push(liquidityWords(project.liquidity, now));
   if (project.volume24h) parts.push(`${money(project.volume24h.usd)} 24h volume${project.volume24h.source ? ` (${project.volume24h.source})` : ''}`);
-  if (project.launchStage) parts.push(STAGE_WORDS[project.launchStage]);
+  // A stage this build does not name reads as nothing (the SDK reads it open since 2026-11-30), never a guess.
+  const stage = project.launchStage ? STAGE_WORDS[project.launchStage as keyof typeof STAGE_WORDS] : undefined;
+  if (stage) parts.push(stage);
   if (project.trades24h) parts.push(`${project.trades24h.buys} buys / ${project.trades24h.sells} sells in 24h${project.trades24h.source ? ` (${project.trades24h.source})` : ''}`);
   if (project.priceChange24hPct !== undefined) parts.push(`${project.priceChange24hPct >= 0 ? '+' : ''}${project.priceChange24hPct.toFixed(1)}% 24h`);
   if (project.venue) parts.push(`trades on ${quoteExternal(project.venue, 'market_provider')}`);
@@ -436,7 +439,8 @@ export function renderChainProjects(page: HeyChainProjectPage, now?: Date): stri
   }
   const lines = page.items.map((project) => {
     const parts = [quotedName(project.name), `FACT ${project.standingLabel}`];
-    parts.push(project.activityStatus ? `activity ${project.activityStatus}` : `${project.activityStatusLabel ?? 'activity status not scored yet'}`);
+    // The status in HEY's words wherever the row carries them (2026-11-30, audit #14), the code beside it: never the bare code.
+    parts.push(project.activityStatus ? `activity: ${project.activityStatusLabel ?? project.activityStatus} (${project.activityStatus})` : `${project.activityStatusLabel ?? 'activity status not scored yet'}`);
     if (project.latestShip) parts.push(`last counted ship ${ago(project.latestShip.publishedAt, now)}: ${quoteExternal(project.latestShip.title, 'ship title')}`);
     const evidence = [
       project.evidence.token ? `token ${project.evidence.token.symbol ? quoteExternal(project.evidence.token.symbol, 'ticker') : project.evidence.token.contractAddress}` : undefined,

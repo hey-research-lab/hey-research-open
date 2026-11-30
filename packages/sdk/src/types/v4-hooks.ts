@@ -57,7 +57,7 @@ export type HeyV4Hook = {
   address: string;
   explorer: string;
   receipt: string;
-  attribution: 'PROJECT_DEPLOYER' | 'PROJECT_DECLARED' | 'PROJECT_LINKED_CREATOR' | 'PROJECT_REVIEWED';
+  attribution: 'PROJECT_DEPLOYER' | 'PROJECT_DECLARED' | 'PROJECT_LINKED_CREATOR' | 'PROJECT_REVIEWED' | (string & {});
   basis: Exclude<HeyV4HookBasis, 'factory'>;
   basisLabel: string;
   reviewedAt?: string;

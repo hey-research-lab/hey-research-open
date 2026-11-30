@@ -188,6 +188,10 @@ export function builderSourcesGoneLine(input: {
 export const UNKNOWN_ACTIVITY_REASONS = ['no_builder_signal', 'held_as_context', 'no_readable_source', 'builder_sources_unavailable'] as const;
 export type UnknownActivityReason = (typeof UNKNOWN_ACTIVITY_REASONS)[number];
 
+/** A reason read from a public answer (open since 2026-11-30): one this build knows, else null — never a guessed reason. */
+export const knownUnknownActivityReason = (value: string | null | undefined): UnknownActivityReason | null =>
+  (UNKNOWN_ACTIVITY_REASONS as readonly string[]).includes(value ?? '') ? (value as UnknownActivityReason) : null;
+
 /**
  * The facts the activity words read, as one type (2026-11-12 state-machine audit, F2): the status, whether HEY reads a
  * builder source (`hasBuilderSource`), whether it holds one only as context (`heldBuilderSource`), the last meaningful
@@ -264,3 +268,16 @@ export const CODE_WEEK_VERDICT_WORDS: Readonly<Record<'SUBSTANTIVE' | 'LOW_INFOR
 export function codeWeekVerdictWords(verdict: string | null | undefined): string {
   return CODE_WEEK_VERDICT_WORDS[verdict as keyof typeof CODE_WEEK_VERDICT_WORDS] ?? CODE_WEEK_VERDICT_WORDS.UNKNOWN;
 }
+
+/**
+ * What a `LOW_INFORMATION` code week rests on (`codeSubstance.basis`, null otherwise): every listed commit read, a sample
+ * of a burst week, or automated commits only (2026-11-30, state-machine audit §2: it was a closed enum).
+ */
+export const CODE_SUBSTANCE_BASES = ['all_read', 'burst_sample', 'automated_only'] as const;
+export type CodeSubstanceBasis = (typeof CODE_SUBSTANCE_BASES)[number];
+
+export const CODE_SUBSTANCE_BASIS_WORDS: Readonly<Record<CodeSubstanceBasis, string>> = {
+  all_read: 'Every commit HEY listed was read',
+  burst_sample: 'A sample of a burst week was read',
+  automated_only: 'Automated commits only',
+};

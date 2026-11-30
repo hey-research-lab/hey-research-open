@@ -19,12 +19,14 @@ export type HeyApiErrorBody = {
   requestId?: string;
   retryable: boolean;
   retryAfterSeconds?: number;
+  /** Which case the `error` code answers (documented 2026-11-30; `HEY_API_ERROR_REASONS`): absent on most errors. */
+  reason?: string;
 };
 
 /* ------------------------------------------------------------- contracts */
 
 /** Whether HEY measured a section: an unread proxy is never "not a proxy". */
-export type HeyMeasureState = 'MEASURED' | 'NOT_READ' | 'ERROR' | 'NO_SOURCE';
+export type HeyMeasureState = 'MEASURED' | 'NOT_READ' | 'ERROR' | 'NO_SOURCE' | (string & {});
 
 /**
  * Calls per method over the last seven complete UTC days HEY read (2026-09-27).
@@ -154,7 +156,7 @@ export type HeyContractV4Hook = {
   permissions: string[];
   capabilities: string;
   permissionsBasis: string;
-  attribution: 'LISTED' | 'TIED_NOT_LISTED' | 'LAUNCH_INSTANCE' | 'NOT_TIED' | 'NOT_READ';
+  attribution: 'LISTED' | 'TIED_NOT_LISTED' | 'LAUNCH_INSTANCE' | 'NOT_TIED' | 'NOT_READ' | (string & {});
   attributionWords: string;
   attributionDetail: string | null;
   project: { slug: string; name: string; url: string } | null;
@@ -191,7 +193,7 @@ export type HeyProjectContracts = {
 
 /* --------------------------------------------------------------- history */
 
-export type HeyHistoryBasis = 'knowledge' | 'observed' | 'reconstructed_from_chain';
+export type HeyHistoryBasis = 'knowledge' | 'observed' | 'reconstructed_from_chain' | (string & {});
 export type HeyHistorySeriesName =
   | 'status'
   | 'momentum'

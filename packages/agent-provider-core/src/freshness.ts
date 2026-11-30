@@ -1,3 +1,5 @@
+import type { AgentFreshnessStatusCode } from '@hey/scoring/agent-words';
+
 import { heyText, type AgentText } from './text';
 
 /**
@@ -41,8 +43,9 @@ export const AGENT_FRESHNESS_VERSION = 'agent-freshness-v2' as const;
 /** A limit is at least this many cadences: on schedule is never stale, one missed refresh is. */
 export const AGENT_STALE_MARGIN = 1.5;
 
-export const AGENT_FRESHNESS_STATUSES = ['live', 'recent', 'daily', 'weekly', 'stale', 'unknown'] as const;
-export type AgentFreshnessStatus = (typeof AGENT_FRESHNESS_STATUSES)[number];
+// The one list lives in `@hey/scoring/agent-words` (2026-11-30, the state registry), re-exported unchanged.
+export { AGENT_FRESHNESS_STATUSES } from '@hey/scoring/agent-words';
+export type AgentFreshnessStatus = AgentFreshnessStatusCode;
 
 export const AGENT_DATA_FAMILIES = ['builder_sources', 'activity_score', 'change_ledger', 'market', 'contracts', 'locks', 'usage', 'peers', 'protocol_economics'] as const;
 export type AgentDataFamily = (typeof AGENT_DATA_FAMILIES)[number];

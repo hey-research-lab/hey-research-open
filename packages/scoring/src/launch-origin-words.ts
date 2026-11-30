@@ -11,6 +11,7 @@
  *
  * A word module: it imports nothing at run time (`word-modules.test.ts`).
  */
+import type { LaunchStage } from '@hey/db';
 
 /** The placeholder names `launchedViaFrom` writes, as stored in JSON (never renamed). */
 export const LAUNCH_ORIGIN_NOT_OBSERVED_NAME = 'Unknown';
@@ -66,3 +67,13 @@ export function launchOriginWords(origin: LaunchOrigin): LaunchOriginWords {
 
 /** The launchpad's name for a stored launch name, or undefined for a placeholder: the readers that print only a launchpad. */
 export const launchpadNameOf = (via: { name: string } | string | null | undefined): string | undefined => launchOriginWords(launchOriginOf(via)).launchpad ?? undefined;
+
+/**
+ * Where a token's launch stands (`launchStage`), owned by `@hey/db`'s `LAUNCH_STAGES`; this table is keyed by its type,
+ * so a stage added there fails here until it has words (2026-11-30, state-machine audit §2). Absent is unknown.
+ */
+export const LAUNCH_STAGE_WORDS: Readonly<Record<LaunchStage, string>> = {
+  CURVE: 'On the launch curve',
+  GRADUATED: 'Graduated from its launch curve',
+  DEX: 'Trading in a DEX pool',
+};

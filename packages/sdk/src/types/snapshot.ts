@@ -17,21 +17,24 @@ import type { HeyChangePrecision, HeyChangeType } from './changes';
  * `NOT_APPLICABLE`, `NOT_RESEARCHED`, `ERROR`, `WITHHELD` (measured and not
  * published on this surface). Treat a state you do not know as a gap, never as a finding.
  */
-export type HeyCoverageState = 'MEASURED' | 'NO_SOURCE' | 'NOT_ENOUGH_YET' | 'STALE' | 'SOURCE_UNAVAILABLE' | 'NOT_APPLICABLE' | 'NOT_RESEARCHED' | 'ERROR' | 'WITHHELD';
+/** The coverage states this SDK names (2026-11-30): the keys of `HeyProjectCoverage.states`. */
+export type HeyCoverageStateKnown = 'MEASURED' | 'NO_SOURCE' | 'NOT_ENOUGH_YET' | 'STALE' | 'SOURCE_UNAVAILABLE' | 'NOT_APPLICABLE' | 'NOT_RESEARCHED' | 'ERROR' | 'WITHHELD';
+/** Open since 2026-11-30 (machine rule 10): a state HEY adds later is read as a gap, never a failure. */
+export type HeyCoverageState = HeyCoverageStateKnown | (string & {});
 
 /**
  * The finer state behind a coverage `state` (2026-10-09, additive): `PARTIAL` under `MEASURED` (part of it
  * measured) and `MAPPING_BLOCKED` under `NO_SOURCE` (HEY holds a candidate nothing yet ties to the project).
  * `state` keeps its meaning; this only says more.
  */
-export type HeyCoverageStateDetail = 'PARTIAL' | 'MAPPING_BLOCKED';
+export type HeyCoverageStateDetail = 'PARTIAL' | 'MAPPING_BLOCKED' | (string & {});
 
 /**
  * Whose side a failed or deferred read is on (2026-10-09): the project's own
  * site, repository or feed; the third-party index HEY reads; or HEY's own
  * budget or pace.
  */
-export type HeyCoverageCause = 'own_source_unreachable' | 'provider_unavailable' | 'budget_deferred';
+export type HeyCoverageCause = 'own_source_unreachable' | 'provider_unavailable' | 'budget_deferred' | (string & {});
 
 export type HeyCoverageDimension =
   | 'identity'
@@ -80,7 +83,7 @@ export type HeyCoverageEntry = {
 export type HeySourceFreshness = {
   source: 'code' | 'market' | 'contracts' | 'locks' | 'score';
   label: string;
-  state: 'fresh' | 'stale' | 'unknown';
+  state: 'fresh' | 'stale' | 'unknown' | (string & {});
   /** Absent when HEY has never read it. */
   observedAt?: string;
   staleAfterHours: number;
@@ -93,7 +96,7 @@ export type HeyProjectCoverage = {
   freshness: HeySourceFreshness[];
   computedAt: string;
   /** What each state means. */
-  states: Record<HeyCoverageState, string>;
+  states: Record<HeyCoverageStateKnown, string>;
   disclaimer: string;
 };
 
@@ -122,7 +125,7 @@ export type HeyExplainedFact = {
   /** The published value, exactly as the API sends it; null when not published (see `classification`). */
   value: HeyExplainInputValue;
   /** FACT: a recorded value. DERIVED: a rule HEY applied. UNKNOWN: HEY does not hold enough to say. */
-  state: 'FACT' | 'DERIVED' | 'UNKNOWN';
+  state: 'FACT' | 'DERIVED' | 'UNKNOWN' | (string & {});
   classification: string;
   canonicalRule: { id: string; version: string; text: string };
   source: string | null;
@@ -157,10 +160,10 @@ export type HeyChangeStage =
   | 'hey_reading';
 
 /** Who reported a change: the team's own unchecked word, the team's own source, a record HEY read itself, or HEY. */
-export type HeyChangeReporter = 'team_self_report' | 'team_source' | 'chain_record' | 'explorer_record' | 'third_party_record' | 'hey_reading';
+export type HeyChangeReporter = 'team_self_report' | 'team_source' | 'chain_record' | 'explorer_record' | 'third_party_record' | 'hey_reading' | (string & {});
 
 /** Activity on a contract tied to a change; never a zero standing in for unknown. */
-export type HeyChangeActivityState = 'MEASURED' | 'PARTIAL' | 'STALE' | 'NOT_WATCHED' | 'SHARED_INFRASTRUCTURE' | 'NOT_APPLICABLE' | 'NOT_READ';
+export type HeyChangeActivityState = 'MEASURED' | 'PARTIAL' | 'STALE' | 'NOT_WATCHED' | 'SHARED_INFRASTRUCTURE' | 'NOT_APPLICABLE' | 'NOT_READ' | (string & {});
 
 /**
  * One change, explained (2026-10-20, `change-explain-v1`): what changed, what the team's words name, the stage HEY
@@ -429,11 +432,11 @@ export type HeyDeveloperFootprint = {
 export type HeySummaryDimension = 'build' | 'usage' | 'market' | 'contract' | 'fundamentals' | 'security' | 'latestChange' | 'unknown';
 
 /** FACT: a record HEY holds. DERIVED: HEY's own reading of records. UNKNOWN: HEY does not know, and `reason` says why — never a zero. */
-export type HeySummaryTag = 'FACT' | 'DERIVED' | 'UNKNOWN';
+export type HeySummaryTag = 'FACT' | 'DERIVED' | 'UNKNOWN' | (string & {});
 
-export type HeySummaryFreshness = 'fresh' | 'stale' | 'unknown' | 'not_applicable';
+export type HeySummaryFreshness = 'fresh' | 'stale' | 'unknown' | 'not_applicable' | (string & {});
 
-export type HeySummaryBasis = 'evidence_record' | 'market_reading' | 'usage_reading' | 'registry_record' | 'canonical_read' | 'ledger_count' | 'coverage_state' | 'rule_output' | 'not_held';
+export type HeySummaryBasis = 'evidence_record' | 'market_reading' | 'usage_reading' | 'registry_record' | 'canonical_read' | 'ledger_count' | 'coverage_state' | 'rule_output' | 'not_held' | (string & {});
 
 /** One answer-first line: the same line the Terminal, the project page and the MCP print. */
 export type HeySummaryLine = {

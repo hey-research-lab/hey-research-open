@@ -8,7 +8,7 @@
 export type HeyRelationshipFilter = 'identity' | 'code' | 'contracts' | 'protocol' | 'integrations' | 'security';
 
 /** How firmly an edge holds: HEY or the owner confirmed it, the project published it, someone declared it, kept as context, or read from the chain, a registry or a third party's own host (an auditor's report, a bounty platform's program page). */
-export type HeyRelationshipState = 'verified' | 'official' | 'claimed' | 'context_only' | 'observed';
+export type HeyRelationshipState = 'verified' | 'official' | 'claimed' | 'context_only' | 'observed' | (string & {});
 
 export type HeyRelationshipNode = {
   /** Graph-local key (`contract:4663:0x…`, `repo:github.com/o/r`), not an evidence id. */

@@ -7,7 +7,7 @@
 import type { HeyProjectSnapshot } from './snapshot';
 
 /** LIVE on this deployment now, PLANNED (built but not open, or not built), RETIRED, or UNKNOWN (a setting HEY could not read). */
-export type HeyTokenUtilityStatus = 'LIVE' | 'PLANNED' | 'RETIRED' | 'UNKNOWN';
+export type HeyTokenUtilityStatus = 'LIVE' | 'PLANNED' | 'RETIRED' | 'UNKNOWN' | (string & {});
 
 export type HeyTokenUtility = {
   id: string;

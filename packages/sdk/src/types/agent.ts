@@ -15,7 +15,7 @@
 export type HeyAgentCapability = 'research_project' | 'what_changed' | 'builder_status' | 'verify_project' | 'compare_builders' | 'unknowns' | 'chain_brief';
 
 /** `hey`: HEY's own words. `derived`: a sentence HEY composed from its records. `external_source`: a source's words, passed on as data. */
-export type HeyAgentContentOrigin = 'hey' | 'derived' | 'external_source';
+export type HeyAgentContentOrigin = 'hey' | 'derived' | 'external_source' | (string & {});
 
 export type HeyAgentText = {
   text: string;
@@ -28,20 +28,23 @@ export type HeyAgentText = {
 };
 
 export type HeyAgentEvidenceRef = { id: string; receiptUrl: string; sourceUrl?: string };
-export type HeyAgentClaimStatus = 'FACT' | 'DERIVED' | 'UNKNOWN';
-export type HeyAgentPrecision = 'EXACT' | 'DATE' | 'WEEK' | 'WINDOW' | 'OBSERVED' | 'SCHEDULED';
+export type HeyAgentClaimStatus = 'FACT' | 'DERIVED' | 'UNKNOWN' | (string & {});
+export type HeyAgentPrecision = 'EXACT' | 'DATE' | 'WEEK' | 'WINDOW' | 'OBSERVED' | 'SCHEDULED' | (string & {});
 /** Age buckets of HEY's newest reading: live ≤15 min, recent ≤6 h, daily ≤36 h, weekly older; stale past the family's limit; unknown when never read. */
-export type HeyAgentFreshnessStatus = 'live' | 'recent' | 'daily' | 'weekly' | 'stale' | 'unknown';
-export type HeyAgentSourceType = 'hey_rule' | 'hey_record' | 'builder_source' | 'chain' | 'market_provider' | 'registry' | 'project_site';
-export type HeyAgentUnknownCategory = 'UNKNOWN' | 'NOT_MEASURED' | 'NOT_VERIFIED' | 'STALE' | 'INSUFFICIENT_EVIDENCE';
+export type HeyAgentFreshnessStatus = 'live' | 'recent' | 'daily' | 'weekly' | 'stale' | 'unknown' | (string & {});
+export type HeyAgentSourceType = 'hey_rule' | 'hey_record' | 'builder_source' | 'chain' | 'market_provider' | 'registry' | 'project_site' | (string & {});
+/** The unknown categories this SDK names (2026-11-30): the keys of `counts`. */
+export type HeyAgentUnknownCategoryKnown = 'UNKNOWN' | 'NOT_MEASURED' | 'NOT_VERIFIED' | 'STALE' | 'INSUFFICIENT_EVIDENCE';
+/** Open since 2026-11-30 (machine rule 10): a category added later is still a gap, never negative evidence. */
+export type HeyAgentUnknownCategory = HeyAgentUnknownCategoryKnown | (string & {});
 /**
  * What a claim rests on (round 4, 2026-09-30, additive). A typed evidence id
  * is cited only where a canonical record exists; the rest say what they are.
  */
-export type HeyAgentEvidenceKind = 'evidence_record' | 'rule_output' | 'ledger_count' | 'coverage_state' | 'market_reading' | 'usage_reading' | 'registry_record' | 'canonical_read' | 'not_held';
+export type HeyAgentEvidenceKind = 'evidence_record' | 'rule_output' | 'ledger_count' | 'coverage_state' | 'market_reading' | 'usage_reading' | 'registry_record' | 'canonical_read' | 'not_held' | (string & {});
 /** Round 4 (2026-09-30, additive): what `stillBuilding: false` cannot say — measured and not met, or not measured. */
-export type HeyAgentStillBuildingState = 'HELD' | 'NOT_HELD' | 'NOT_MEASURED';
-export type HeyAgentDataFamily = 'builder_sources' | 'activity_score' | 'change_ledger' | 'market' | 'contracts' | 'locks' | 'usage' | 'peers' | 'protocol_economics';
+export type HeyAgentStillBuildingState = 'HELD' | 'NOT_HELD' | 'NOT_MEASURED' | (string & {});
+export type HeyAgentDataFamily = 'builder_sources' | 'activity_score' | 'change_ledger' | 'market' | 'contracts' | 'locks' | 'usage' | 'peers' | 'protocol_economics' | (string & {});
 
 export type HeyAgentClaim = {
   id: string;
@@ -82,7 +85,7 @@ export type HeyAgentFreshness = {
   staleAfterHours: number;
   refresh: { job: string; everyMinutes: number; slowestMinutes: number; basis: HeyAgentText };
   nextExpectedRefresh: string | null;
-  nextExpectedRefreshReason?: 'overdue' | 'variable_cadence' | 'never_read';
+  nextExpectedRefreshReason?: 'overdue' | 'variable_cadence' | 'never_read' | (string & {});
 };
 
 export type HeyAgentChange = {
@@ -251,7 +254,7 @@ export type HeyAgentBuilderStatusData = {
 export type HeyAgentVerifyData = {
   chainId: number;
   address: string;
-  verdict: 'VERIFIED' | 'UNVERIFIED' | 'CONTRACT_MISMATCH' | 'UNKNOWN';
+  verdict: 'VERIFIED' | 'UNVERIFIED' | 'CONTRACT_MISMATCH' | 'UNKNOWN' | (string & {});
   reasonCode: string;
   reasons: HeyAgentText[];
   recordedProject: { slug: string; url: string; role: 'token' | 'declared' | 'followup' | null } | null;
@@ -300,7 +303,7 @@ export type HeyAgentCompareData = {
 };
 
 export type HeyAgentUnknownsData = {
-  counts: Record<HeyAgentUnknownCategory, number>;
+  counts: Record<HeyAgentUnknownCategoryKnown, number>;
   measured: string[];
   notApplicable: string[];
   withheld: string[];
@@ -323,7 +326,7 @@ type HeyAgentBase = {
   schema: 'hey.agent-intelligence-response';
   schemaVersion: '1';
   /** `ambiguous` (2026-11-08): several published projects match a `q`; `candidates` lists them and HEY picks none (HTTP 200; `invalid_request` 400 before). */
-  status: 'ok' | 'ambiguous' | 'not_found' | 'moved' | 'invalid_request' | 'unavailable';
+  status: 'ok' | 'ambiguous' | 'not_found' | 'moved' | 'invalid_request' | 'unavailable' | (string & {});
   query: { chainId: number; project?: string; projects?: string[]; address?: string; q?: string; days?: number; types?: string[]; limit?: number; building?: 'only'; ignoredParameters?: string[] };
   chain: { chainId: number; name: string };
   subject: {

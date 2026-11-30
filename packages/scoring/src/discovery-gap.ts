@@ -11,7 +11,7 @@ import {
 import { marketAttention, type MarketAttention } from './intelligence';
 import { clampScore, percentileRank, renormalizeWeights } from './math';
 import { SCORING_VERSION } from './version';
-import { stillBuildingWithheldReason, type StillBuildingWithheldReason } from './withheld-words';
+import { stillBuildingWithheldReason, type StillBuildingStateCode, type StillBuildingWithheldReason } from './withheld-words';
 
 /**
  * Discovery Gap and Still Building (PRD V4 section 13).
@@ -127,8 +127,9 @@ export function discoveryGapScore(
  * one) is not measured until it is rescored: the cohort rebuild has already
  * withdrawn the badge it held, so its false is not a finding.
  */
-export const STILL_BUILDING_STATES = ['HELD', 'NOT_HELD', 'NOT_MEASURED'] as const;
-export type StillBuildingState = (typeof STILL_BUILDING_STATES)[number];
+// The one list lives in `withheld-words.ts` (2026-11-30, the state registry), re-exported unchanged.
+export { STILL_BUILDING_STATES } from './withheld-words';
+export type StillBuildingState = StillBuildingStateCode;
 
 /**
  * The state from what the scorer persisted: the badge (`undefined`/`null`

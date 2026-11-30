@@ -115,3 +115,16 @@ export function verifiedBuilderScopeWords(input: { researchLevel: string | null 
  */
 export const INTEGRATION_RECORD_SENTENCE =
   'Integration record: HEY holds no Robinhood Chain evidence for this project (no token, contract or registry listing on the chain), so its ships are recorded here but it is not a Verified Builder.';
+
+/**
+ * Why the gate withholds the Verified Builder badge from a page that ships (`verifiedBuilderWithheld`, additive,
+ * 2026-11-12 identity audit M8): an integration record first (R3), then building HEY does not measure. Moved here from
+ * the quality gate (2026-11-30, state-machine audit #5) so the registry declares it; the gate re-exports this list.
+ */
+export const VERIFIED_BUILDER_WITHHELD_REASONS = ['integration_record', 'activity_not_measured'] as const;
+export type VerifiedBuilderWithheldCode = (typeof VERIFIED_BUILDER_WITHHELD_REASONS)[number];
+
+export const VERIFIED_BUILDER_WITHHELD_WORDS: Readonly<Record<VerifiedBuilderWithheldCode, string>> = {
+  integration_record: 'Not a Verified Builder — integration record: no Robinhood Chain evidence',
+  activity_not_measured: 'Not a Verified Builder — HEY does not measure its building now',
+};

@@ -13,13 +13,15 @@ import type { HeyAgentCandidate, HeyAgentResponse } from './types/agent';
  */
 export type HeyAgentStatus = HeyAgentResponse['status'];
 
-/** Every status an agent answer can carry, in the API's order. */
+/**
+ * Every status an agent answer can carry today, in the API's order. Open since 2026-11-30 (state-machine audit #1): the
+ * `status` field also admits a status a later API adds, so a `switch` over this list needs a default branch that reads
+ * the value as unknown.
+ */
 export const HEY_AGENT_STATUSES = ['ok', 'ambiguous', 'not_found', 'moved', 'invalid_request', 'unavailable'] as const satisfies readonly HeyAgentStatus[];
 
-/** Fails the build when `HeyAgentResponse['status']` gains a status this list does not name. */
-type MissingStatus = Exclude<HeyAgentStatus, (typeof HEY_AGENT_STATUSES)[number]>;
-const everyStatusListed: [MissingStatus] extends [never] ? true : MissingStatus = true;
-void everyStatusListed;
+/** The statuses this SDK knows by name. */
+export type HeyAgentKnownStatus = (typeof HEY_AGENT_STATUSES)[number];
 
 type Citation = NonNullable<HeyAgentResponse['citation']>;
 

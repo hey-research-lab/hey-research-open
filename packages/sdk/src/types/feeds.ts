@@ -257,7 +257,7 @@ export type HeyMarketIntegrity = {
     state: string;
     marketActive: boolean;
     established: boolean;
-    collapse: 'NONE' | 'DECLINE' | 'COLLAPSE' | 'SEVERE';
+    collapse: 'NONE' | 'DECLINE' | 'COLLAPSE' | 'SEVERE' | (string & {});
     liquidityPeakUsd: number | null;
     liquidityPeakDay: string | null;
     /** The source behind that level (`dexscreener`, `geckoterminal`, `onchain`, …); null when unknown. */
@@ -287,7 +287,13 @@ export type HeyMarketIntegrity = {
     source: string;
     /** When it happened; null for a state HEY observed. */
     at: string | null;
-    precision: 'exact' | 'day' | 'window' | 'observed';
+    /** The engine's own words, kept as they were (machine rule 10). Read `precisionCode`. */
+    precision: 'exact' | 'day' | 'window' | 'observed' | (string & {});
+    /**
+     * Additive (2026-11-30): the same precision in machine rule 2's one vocabulary (`HEY_PRECISIONS`: `EXACT`, `DATE`,
+     * `WINDOW`, `OBSERVED`), as the change ledger and the evidence receipt carry it for this event. Read this one.
+     */
+    precisionCode: string;
     until: string | null;
     /** When HEY first saw it, under any rules version. */
     detectedAt: string;
@@ -345,7 +351,7 @@ export type HeyTimelineEntry = {
   kind: string;
   at: string;
   /** How exactly the entry is dated; `WINDOW` only on a market-integrity window. */
-  precision: 'EXACT' | 'DATE' | 'WEEK' | 'WINDOW' | 'OBSERVED' | 'SCHEDULED';
+  precision: 'EXACT' | 'DATE' | 'WEEK' | 'WINDOW' | 'OBSERVED' | 'SCHEDULED' | (string & {});
   title: string;
   /** The title as of the response, only when it differs from `title` (2026-10-16): a running code week reads "Code changes, week starting 2026-10-12 (to 2026-10-16)". */
   displayTitle?: string;
@@ -355,7 +361,7 @@ export type HeyTimelineEntry = {
   eventType?: string;
   verification?: string;
   countsAsBuilding: boolean;
-  /** `lens=held` only (2026-10-18): why HEY keeps the record as context — the stored reason, and in words. */
+  /** `lens=held` only (2026-10-18): why HEY keeps the record as context — the stored reason (known values: `HEY_SHIP_CONTEXT_REASONS`), and in words. */
   contextReason?: string;
   contextWords?: string;
   /** A code-activity week's substance (2026-09-27); see `HeyCodeSubstance`. */

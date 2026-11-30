@@ -81,11 +81,15 @@ export function mcpIsErrorOf(response: Pick<AgentIntelligenceResponse, 'status'>
 /* ------------------------------------------------------------------- A2A */
 
 /**
- * The A2A message's `metadata.status` for each answer status (2026-11-09, made exhaustive; values unchanged,
- * a partner field, machine rule 10): the skill vocabulary `ok | not_found | unavailable`, so `ambiguous`,
- * `moved` and `invalid_request` fold into `not_found` there. The canonical status always rides beside it as
- * `metadata.contractStatus`; an agent that must tell a malformed request or an ambiguous name from "no such
- * project" reads that.
+ * The A2A message's `metadata.status` for each answer status on the contract path (2026-11-09, made exhaustive; values
+ * unchanged, a partner field, machine rule 10): `ambiguous`, `moved` and `invalid_request` fold into `not_found` there.
+ * The canonical status always rides beside it as `metadata.contractStatus`; an agent that must tell a malformed request
+ * or an ambiguous name from "no such project" reads that.
+ *
+ * The plain-text and subject-skill paths (a name, a ticker or a contract without the contract option) have sent
+ * `metadata.status: ambiguous` for a name several projects share since 2026-10-14 (AG-01); documented 2026-11-30
+ * (state-machine audit #7) and kept, so `metadata.status` has four known values, {@link A2A_METADATA_STATUSES}. Read a
+ * value you do not know as not an answer HEY stands behind.
  */
 export const A2A_METADATA_STATUS: Readonly<Record<AgentResponseStatus, 'ok' | 'not_found' | 'unavailable'>> = {
   ok: 'ok',
@@ -95,6 +99,9 @@ export const A2A_METADATA_STATUS: Readonly<Record<AgentResponseStatus, 'ok' | 'n
   invalid_request: 'not_found',
   unavailable: 'unavailable',
 };
+
+/** Every value `metadata.status` carries (2026-11-30): the contract path's three, and `ambiguous` from the plain-text paths. */
+export const A2A_METADATA_STATUSES = ['ok', 'not_found', 'unavailable', 'ambiguous'] as const;
 
 /** The A2A skill a capability arrives through, when a message asks for this contract. */
 export const A2A_CONTRACT_OPTION = 'agent-intelligence-v1' as const;

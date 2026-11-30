@@ -217,6 +217,11 @@ curl -sS -X POST -H "authorization: Bearer $KEY" https://heyresearch.xyz/api/web
 curl -sS -H "authorization: Bearer $KEY" "https://heyresearch.xyz/api/webhooks/$ID/deliveries?status=DEAD&limit=20"
 ```
 
+A DISABLED subscription says why in two ways: `disabledReason`, a sentence, and since 2026-12-01 `disabledCause`, a
+code — `owner` (you disabled it: re-enable it), `delivery_failures` (ten deliveries in a row ran out of attempts: fix the
+endpoint, then re-enable it) or `key_revoked` (the account's last API key was revoked: issue a new key, then re-enable
+it). `disabledCause` is absent on a live subscription, and on a disabled one whose sentence names none of the three.
+
 | Code | Status | Meaning |
 |---|---|---|
 | `key_required` | 401 | no key, or keys are closed on this deployment |

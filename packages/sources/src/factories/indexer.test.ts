@@ -534,3 +534,34 @@ describe('clank.trade (2026-11-26)', () => {
     expect(body.params[0]?.topics).toEqual([clank.eventTopic0]);
   });
 });
+
+describe('Bankr (2026-12-01)', () => {
+  it('decodes saved live logs from Bankr’s Launch SDK factory: the token, its metadata URI, and Bankr’s hook as the launch protocol’s', async () => {
+    const bankr = factoryById('BNKR_V4')!;
+    const stub = stubFetch({ status: 200, body: readFixture('bankr-launch.json') });
+    const result = await scanFactory(
+      bankr,
+      { rpcUrl: 'https://rpc.example', fromBlock: 124_500_000, toBlock: 126_183_362, sleep: noSleep },
+      testContext({ fetchImpl: stub.fetchImpl }),
+    );
+    // topics[2] is the launcher, topics[3] the quote (USDG on the first canary, wrapped ether after): never a launch.
+    expect(result.launches.map((launch) => [launch.contractAddress, launch.blockNumber, launch.metadataUri])).toEqual([
+      ['0x065ea930a784592eb27fe133d0fdb690be185ba3', 119_282_272, 'ipfs://canary'],
+      ['0xbcb3cd89456165f3057b50998ac96e8053e6dba3', 119_282_583, 'ipfs://canary'],
+      ['0x9037d6c7dd4f3dcc27d583805be8c991b36c1cff', 125_975_898, 'https://weallmfers.com/token-metadata/green.json'],
+      ['0xda1c54a94d7a2ab80a58233206d0c9f89c0eee36', 126_183_362, 'https://weallmfers.com/api/token-metadata/d093310f9865d5f5770508c9a6b65dac.json'],
+    ]);
+    for (const launch of result.launches) {
+      expect(launch).toMatchObject({ sourceId: 'BNKR_V4', chainId: 4663, factoryAddress: '0x2f2fdede5b61d9b624462fb9e138913fd2620427', version: 'v4' });
+    }
+    expect(result.launches[2]?.txHash).toBe('0xd1c345397122ed1c4a1e9a7703ee28f87d0cef351298be01616d74f348fc0a6d');
+    // One claim per launch, each on Bankr's one hook, its asset the launch's token.
+    expect(result.launchHookClaims).toHaveLength(4);
+    for (const [index, claim] of result.launchHookClaims.entries()) {
+      expect(claim).toMatchObject({ protocol: 'bnkr_v4', hook: '0xf8df392d399af9c1235b02e5df8c56fedb7978cc', asset: result.launches[index]!.contractAddress });
+    }
+    const body = JSON.parse(String(stub.requests[0]?.init?.body)) as { params: { address: string; topics: string[] }[] };
+    expect(body.params[0]?.address).toBe('0x2F2FDedE5b61D9B624462FB9e138913fD2620427');
+    expect(body.params[0]?.topics).toEqual([bankr.eventTopic0]);
+  });
+});

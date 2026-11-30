@@ -15,7 +15,7 @@ export type HeyTerminalEvidence = { id: string; label: string; url: string };
 export type HeyTerminalDeepResearchAllowance = { dailyQuota: number; remaining: number; repeated: boolean; resetsAt: string; sharedWith: string };
 
 export type HeyTerminalDeepResearchLine = {
-  tag: 'FACT' | 'DERIVED' | 'UNKNOWN';
+  tag: 'FACT' | 'DERIVED' | 'UNKNOWN' | (string & {});
   text: string;
   project: { slug: string; name: string } | null;
   at: string | null;

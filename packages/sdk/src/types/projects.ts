@@ -28,13 +28,13 @@ import type { HeyBuilderRadarDay } from './misc';
 /* ------------------------------------------------------------------ enums */
 
 /** What HEY claims about a project's activity. */
-export type HeyActivityStatus = 'SHIPPING' | 'ACTIVE' | 'QUIET' | 'DORMANT' | 'RESUMED' | 'UNKNOWN';
+export type HeyActivityStatus = 'SHIPPING' | 'ACTIVE' | 'QUIET' | 'DORMANT' | 'RESUMED' | 'UNKNOWN' | (string & {});
 
 /**
  * Why HEY cannot measure a project's building, when its status is `UNKNOWN` (2026-11-13, additive). The known values
  * are `HEY_UNKNOWN_ACTIVITY_REASONS`; the list may grow, so read a value you do not know as unknown.
  */
-export type HeyUnknownActivityReason = 'no_builder_signal' | 'held_as_context' | 'no_readable_source' | 'builder_sources_unavailable';
+export type HeyUnknownActivityReason = 'no_builder_signal' | 'held_as_context' | 'no_readable_source' | 'builder_sources_unavailable' | (string & {});
 
 /**
  * The activity status in HEY's own words (2026-11-13, additive): `label` and `help` are what every HEY page prints for
@@ -53,10 +53,10 @@ export type HeyToken = { chainId: number; contractAddress: string };
  * use; `launch_inventory` is a launch pool's own supply at its last price,
  * which the project page prints as "Not a market reading".
  */
-export type HeyLiquidityKind = 'market' | 'launch_inventory';
+export type HeyLiquidityKind = 'market' | 'launch_inventory' | (string & {});
 
 /** What HEY's last read of a project's official X account found (2026-10-18, additive). */
-export type HeyOfficialXStatus = 'ACTIVE' | 'SUSPENDED' | 'UNAVAILABLE' | 'NOT_FOUND';
+export type HeyOfficialXStatus = 'ACTIVE' | 'SUSPENDED' | 'UNAVAILABLE' | 'NOT_FOUND' | (string & {});
 
 /** A project's official X account, with HEY's last read of it beside the unchanged `handle` and `url`. */
 /**
@@ -64,16 +64,16 @@ export type HeyOfficialXStatus = 'ACTIVE' | 'SUSPENDED' | 'UNAVAILABLE' | 'NOT_F
  * list as `@hey/scoring`'s `OFFICIAL_X_LINK_HOLDS`, held to it by `apps/web/src/lib/official-x-holds-parity.test.ts`.
  */
 /** Why HEY withholds the Verified Builder badge (`HeyProject.verifiedBuilderWithheld`); additive, never renamed. */
-export type HeyVerifiedBuilderWithheld = 'integration_record' | 'activity_not_measured';
+export type HeyVerifiedBuilderWithheld = 'integration_record' | 'activity_not_measured' | (string & {});
 
-export type HeyOfficialXLinkHeld = 'handle_reassigned' | 'links_other_project' | 'not_the_project' | 'copied_pair' | 'account_of_another_page';
+export type HeyOfficialXLinkHeld = 'handle_reassigned' | 'links_other_project' | 'not_the_project' | 'copied_pair' | 'account_of_another_page' | (string & {});
 
 export type HeyOfficialX = {
   handle: string;
   url: string;
   /** Null when HEY holds no read of this handle; `statusReason` says why. */
   status: HeyOfficialXStatus | null;
-  statusReason?: 'not_read' | 'read_failed';
+  statusReason?: 'not_read' | 'read_failed' | (string & {});
   /** ISO 8601; null when no read answered. */
   checkedAt: string | null;
   /**
@@ -107,7 +107,7 @@ export type HeyOfficialX = {
 };
 
 /** Which measure a valuation is, by HEY's one rule (2026-09-26): `fdv` for a fully diluted valuation, never called a market cap. */
-export type HeyValuationKind = 'marketCap' | 'fdv';
+export type HeyValuationKind = 'marketCap' | 'fdv' | (string & {});
 
 /**
  * What HEY's latest attempt to read a token's distribution found.
@@ -115,7 +115,7 @@ export type HeyValuationKind = 'marketCap' | 'fdv';
  * moved in about the last nine days, and none of this token's did — not "no
  * holders".
  */
-export type HeyDistributionReadOutcome = 'mapped' | 'no_balance_change_in_window' | 'no_supply' | 'read_failed';
+export type HeyDistributionReadOutcome = 'mapped' | 'no_balance_change_in_window' | 'no_supply' | 'read_failed' | (string & {});
 
 export type HeyProject = {
   slug: string;
@@ -215,7 +215,7 @@ export type HeyProject = {
   liquidity?: { usd: number; source?: string; observedAt?: string; kind: HeyLiquidityKind };
   volume24h?: { usd: number; source?: string; observedAt?: string };
   /** Where the launch stands: on its curve, graduated, or trading in a DEX pool. */
-  launchStage?: 'CURVE' | 'GRADUATED' | 'DEX';
+  launchStage?: 'CURVE' | 'GRADUATED' | 'DEX' | (string & {});
   /**
    * The tracked token's market state, as the card shows it: `ACTIVE_MARKET`,
    * `LOW_LIQUIDITY`, `NO_LIQUIDITY`, `TRADING_INACTIVE`, `LIQUIDITY_REMOVED`,
@@ -257,7 +257,7 @@ export type HeyProject = {
  * yet) counts as before.
  */
 export type HeyCodeSubstance = {
-  verdict: 'SUBSTANTIVE' | 'LOW_INFORMATION' | 'UNKNOWN';
+  verdict: 'SUBSTANTIVE' | 'LOW_INFORMATION' | 'UNKNOWN' | (string & {});
   classifierVersion: string;
   countsAsBuilding: boolean;
   /** Human, non-merge commits of the week HEY holds. */
@@ -278,7 +278,7 @@ export type HeyCodeSubstance = {
   /** The verdict rests on a sample of a burst week (additive, 2026-10-02). */
   sampled: boolean;
   /** What a LOW_INFORMATION verdict rests on: every commit read, a burst sample, or automation only; null otherwise (additive, 2026-10-02). */
-  basis: 'all_read' | 'burst_sample' | 'automated_only' | null;
+  basis: 'all_read' | 'burst_sample' | 'automated_only' | (string & {}) | null;
   /** One plain sentence, as the page says it. */
   summary: string;
 };
@@ -298,7 +298,7 @@ export type HeyShip = {
    */
   detectedAt: string;
   /** How much of `publishedAt` HEY knows (2026-09-26): `EXACT`, `DATE` (date-only), `WEEK` (a week of code activity) or `OBSERVED` (HEY's scan clock). */
-  precision: 'EXACT' | 'DATE' | 'WEEK' | 'OBSERVED';
+  precision: 'EXACT' | 'DATE' | 'WEEK' | 'OBSERVED' | (string & {});
   /** The typed evidence id, `ship:<uuid>`, that resolves at `/api/evidence/{id}` (2026-09-26). */
   evidenceId: string;
   /** How the claim is backed; self-reported and verified are different states. */
@@ -439,7 +439,7 @@ export type HeyChainProject = {
   primaryNarrative?: { slug: string; name: string };
   chainId: number;
   chain: string;
-  standing: 'QUALIFIED' | 'VERIFIED_BUILDER';
+  standing: 'QUALIFIED' | 'VERIFIED_BUILDER' | (string & {});
   /** "Verified Builder on Base", "Published on Base". */
   standingLabel: string;
   verifiedBuilderOnChain: boolean;
@@ -448,7 +448,7 @@ export type HeyChainProject = {
   alsoOnRobinhoodChain: boolean;
   /** The project's activity status where HEY scores it (beside `alsoOnRobinhoodChain`, or once a page published only on this chain is scored); null before its first score, with the reason. */
   activityStatus: string | null;
-  activityStatusWithheld?: 'not_scored_on_chain';
+  activityStatusWithheld?: 'not_scored_on_chain' | (string & {});
   activityStatusLabel?: string;
   activityStatusHelp?: string;
   /** Additive (2026-11-30): Build Momentum where HEY measures it; absent with `buildMomentumWithheld` otherwise, never 0. */
@@ -463,7 +463,7 @@ export type HeyChainProject = {
   latestShip: { title: string; url: string | null; publishedAt: string; eventType: string } | null;
   websiteUrl?: string;
   githubUrls: string[];
-  notMeasured: { reason: 'not_measured_on_chain'; fields: readonly string[]; message: string };
+  notMeasured: { reason: 'not_measured_on_chain' | (string & {}); fields: readonly string[]; message: string };
 };
 
 /** The catalogue of a listing about another chain: that chain's own figures; the strict states are not measured there. */
@@ -474,7 +474,7 @@ export type HeyChainCatalogue = {
   verifiedBuilders: number;
   stillBuilding: null;
   underTheRadar: null;
-  notMeasured: { reason: 'not_measured_on_chain'; fields: readonly ['stillBuilding', 'underTheRadar']; message: string };
+  notMeasured: { reason: 'not_measured_on_chain' | (string & {}); fields: readonly ['stillBuilding', 'underTheRadar']; message: string };
   asOf: string;
   listScope: 'published_on_chain';
   definitions: string;
@@ -899,7 +899,7 @@ export type HeyTokenLookupProject = {
 export type HeyTokenLookup = {
   chainId: number;
   contractAddress: string;
-  status: 'published' | 'unknown';
+  status: 'published' | 'unknown' | (string & {});
   project?: HeyTokenLookupProject;
   /** Where a reader can ask the chain directly about an address HEY has no page for. */
   scanUrl: string;
@@ -943,7 +943,7 @@ export type HeyScanCard =
        * `chain` for a chain HEY does not index; `not_a_token` for the zero address (2026-09-27), not metered;
        * `issuer_token` for an issuer's own token — a Robinhood stock token (2026-10-02) — never a project on HEY.
        */
-      reason?: 'chain' | 'not_a_token' | 'issuer_token';
+      reason?: 'chain' | 'not_a_token' | 'issuer_token' | (string & {});
       message?: string;
       /**
        * Additive (0.4.0, multichain WP3.3), beside `reason: 'chain'` only: the chain asked about (null when it was not a
@@ -959,7 +959,7 @@ export type HeyScanCard =
        * when the launch record knows it. Never a verdict on the token.
        */
       indexed?: boolean;
-      research_state?: 'not_researched' | 'not_published' | 'not_indexed';
+      research_state?: 'not_researched' | 'not_published' | 'not_indexed' | (string & {});
       launched_via?: string;
       /** Additive (2026-10-18), beside `scan_url` only: published projects carrying this token's name or ticker on another contract. */
       publishedNamesakes?: HeyPublishedNamesakes;
@@ -976,17 +976,23 @@ export type HeyScanCard =
       /** Additive (2026-11-30): whether the project page draws the Verified Builder badge now — the catalogue (`verified_builder`, unchanged) and `research_level` both say so. On another chain it equals `verified_builder`, that chain's verdict. */
       shows_verified_builder: boolean;
       /** Additive (0.4.0, multichain WP3.3): `not_scored_on_chain` on a card about another chain for a page HEY publishes only there that it has not scored yet; `status` is then `unknown`. */
-      status_withheld?: 'not_scored_on_chain';
+      status_withheld?: 'not_scored_on_chain' | (string & {});
       /** Whether the project itself names this contract (2026-09-25). On `MISMATCH`, do not print the activity as this token's. */
-      token_verification: 'VERIFIED' | 'UNVERIFIED' | 'MISMATCH';
+      token_verification: 'VERIFIED' | 'UNVERIFIED' | 'MISMATCH' | (string & {});
+      /** Additive (2026-11-30): the reason the token check was written with; `not_checked` is "not checked", never "not named". Null when none is held. */
+      token_verification_reason: string | null;
+      /** Additive (2026-11-30): the token check in the page's words. Print this. */
+      token_verification_label: string;
       /** False exactly on `MISMATCH` (2026-09-27, additive): do not print the activity as this token's; the card then has no `cta`. */
       activity_applies_to_token: boolean;
       /** `INDEXED`, `RESEARCHED` or `VERIFIED_BUILDER` (2026-09-26). */
       research_level: string;
       /** Whether the counts below are measurements (2026-09-26, additive): false means `ships_30d: 0` is not a finding. */
       activity_measured: boolean;
-      /** Why `activity_measured` is what it is. */
-      coverage: 'measured' | 'no_source' | 'not_researched';
+      /** Why `activity_measured` is what it is; `not_read` (2026-11-30) when HEY could not read the activity facts for this answer. */
+      coverage: 'measured' | 'no_source' | 'not_researched' | 'not_read' | (string & {});
+      /** Additive (2026-11-30): whether HEY read the project's activity facts for this answer. */
+      activity_facts_read: boolean;
       /** When the project was last scored (2026-09-26). */
       as_of?: string;
       activity: {
@@ -1038,7 +1044,7 @@ export type HeyDevelopmentIntelligence = {
     current: number | null;
     previous: number | null;
     changePct: number | null;
-    state: 'ACCELERATING' | 'STABLE' | 'SLOWING' | 'NEW' | 'NO_RECENT_ACTIVITY' | 'NOT_MEASURED';
+    state: 'ACCELERATING' | 'STABLE' | 'SLOWING' | 'NEW' | 'NO_RECENT_ACTIVITY' | 'NOT_MEASURED' | (string & {});
   };
   /** Days between release days over the last 365; needs three release days. */
   cadence:
@@ -1243,7 +1249,7 @@ export type HeyDiscoveryGapWithheld =
  * stopped answering; `not_researched`: a stored zero on a project whose activity research never ran; `not_scored`: no
  * score under the current rules.
  */
-export type HeyBuildMomentumWithheld = 'activity_unknown' | 'builder_sources_unavailable' | 'not_researched' | 'not_scored';
+export type HeyBuildMomentumWithheld = 'activity_unknown' | 'builder_sources_unavailable' | 'not_researched' | 'not_scored' | (string & {});
 
 /**
  * Why Still Building was not measured (2026-09-30), sent beside
@@ -1284,7 +1290,7 @@ export type HeyStillBuildingWithheld =
  * with no tracked token, no current market reading or building HEY cannot read
  * is `NOT_MEASURED`, as the state always meant; it read `NOT_HELD` for a day.
  */
-export type HeyStillBuildingState = 'HELD' | 'NOT_HELD' | 'NOT_MEASURED';
+export type HeyStillBuildingState = 'HELD' | 'NOT_HELD' | 'NOT_MEASURED' | (string & {});
 
 /** Which lockers HEY reads a pair lock from (2026-09-30): HoodLock only today. A new locker is a new value, never a new meaning of `pairLocked`. */
-export type HeyPairLockScope = 'hoodlock_only';
+export type HeyPairLockScope = 'hoodlock_only' | (string & {});

@@ -48,7 +48,6 @@ import {
   AGENT_CAPABILITIES,
   AGENT_Q_MAX,
   AGENT_Q_MIN,
-  AGENT_RESPONSE_STATUSES,
   AGENT_SCHEMA,
   MCP_IS_ERROR,
   mcpIsErrorOf,
@@ -357,14 +356,22 @@ export const MAX_STRUCTURED_BYTES = 64 * 1024;
  */
 const apiAnswerOutput = z.object({ schema: z.literal(MCP_API_ANSWER_SCHEMA), api: z.string(), data: z.unknown().optional() }).passthrough();
 
+/*
+ * The state fields are open strings (2026-11-30, state-machine audit #1): the MCP SDK validates `structuredContent`
+ * against this schema and fails the call on a value it does not list, and an installed stdio copy reads the hosted
+ * API's answers. A status, capability or claim tag the API adds must reach an older install as a value it does not know
+ * (machine rule 10), never as a protocol error. The server-side composer (`agent-provider-core/src/schema.ts`) keeps
+ * the strictness; `server-output-schema.test.ts` fails on a closed enum here. `schema` and `schemaVersion` are protocol
+ * constants and stay literals.
+ */
 const agentAnswerOutput = z
   .object({
     schema: z.literal(AGENT_SCHEMA),
     schemaVersion: z.literal(AGENT_SCHEMA_VERSION),
-    capability: z.enum(AGENT_CAPABILITIES),
-    status: z.enum(AGENT_RESPONSE_STATUSES),
+    capability: z.string(),
+    status: z.string(),
     answer: z.object({ text: z.string() }).passthrough(),
-    claims: z.array(z.object({ id: z.string(), status: z.enum(['FACT', 'DERIVED', 'UNKNOWN']) }).passthrough()),
+    claims: z.array(z.object({ id: z.string(), status: z.string() }).passthrough()),
     evidence: z.array(z.object({ id: z.string() }).passthrough()),
     // Absent only under `detail: "compact"` (2026-10-18, PB-24), which says so in `dataOmitted`; whole otherwise.
     data: z.object({}).passthrough().nullable().optional(),

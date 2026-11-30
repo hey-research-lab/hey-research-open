@@ -15,7 +15,7 @@ export type HeyUsageCallerFigure = { day: string; count: number; basis: 'EXACT' 
 export type HeyUsageSummary = {
   dimension: 'usage';
   /** `MEASURED`, `PARTIAL` (some days of the window), `STALE`, `NOT_WATCHED`, `NOT_APPLICABLE` (no contract) or `NOT_READ`. */
-  state: 'MEASURED' | 'PARTIAL' | 'STALE' | 'NOT_WATCHED' | 'NOT_APPLICABLE' | 'NOT_READ';
+  state: 'MEASURED' | 'PARTIAL' | 'STALE' | 'NOT_WATCHED' | 'NOT_APPLICABLE' | 'NOT_READ' | (string & {});
   /** A machine code for the state (`measured`, `collection_started_in_window`, `contract_not_in_method_watch`, `no_contract`, `rollup_not_run`, …). */
   reason: string;
   source: 'decoded_calls';

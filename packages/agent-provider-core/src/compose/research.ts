@@ -1,4 +1,5 @@
 import type { HeyProjectSnapshot, HeySummaryLine } from '@hey-research-lab/sdk';
+import { agentClaimStatusOf } from '@hey/scoring/agent-words';
 import type { DiscoveryGapWithheldReason, StillBuildingWithheldReason } from '@hey/scoring/withheld-words';
 import { INTEGRATION_RECORD_SENTENCE } from '@hey/scoring/research-level-words';
 import { tokenReasonSentence } from '@hey/scoring/verification-words';
@@ -8,7 +9,7 @@ import type { AgentChange, AgentClaim, AgentFreshness, AgentResponseOf, AgentSou
 import { derivedText, externalText, heyText, looksLikeInstruction } from '../text';
 import { buildAnswerLead, buildLineFigures, countOf, leadName, STILL_BUILDING_MEANING_SENTENCE, tokenNotTheProjectsWords, valuationWithheldSentence, WORD_MEANINGFUL_BUILDING_EVENT, WORD_MEANINGFUL_EVENT, WORD_THING } from '../words';
 import { stillBuildingStateOf } from '../disclosures';
-import type { AgentEvidenceKind } from '../evidence-kinds';
+import { AGENT_EVIDENCE_KINDS, type AgentEvidenceKind } from '../evidence-kinds';
 import { agentChange, envelope, evidenceRef, isContextChange, looksLikeEvidenceId, projectApi, type AgentCodeWeeks, type AgentComposeContext } from './common';
 import { projectUnknowns, TOKEN_REASON_WORDS, type CanonicalGap } from './gaps';
 import { unknownCategorySummary } from '../unknowns';
@@ -129,7 +130,7 @@ export function summaryClaim(line: HeySummaryLine, ctx: AgentComposeContext, isE
   const event = changes.find((change) => lineIds.has(change.id) || change.evidence.some((ref) => lineIds.has(ref.id)));
   const quotesSource = event !== undefined && event.summary.contentOrigin === 'external_source' && event.summary.text.length > 0 && line.text.includes(event.summary.text);
   const context = source.context === true || (event !== undefined && isContextChange(event));
-  const tag = event && line.tag === 'FACT' && event.status === 'DERIVED' ? 'DERIVED' : line.tag;
+  const tag = event && line.tag === 'FACT' && event.status === 'DERIVED' ? 'DERIVED' : agentClaimStatusOf(line.tag);
   return {
     id: `summary.${line.dimension}`,
     dimension: line.dimension,
@@ -146,8 +147,9 @@ export function summaryClaim(line: HeySummaryLine, ctx: AgentComposeContext, isE
     ...(line.reason ? { reason: line.reason } : {}),
     ...(context ? { contextOnly: true as const } : {}),
     // The line's own basis first (2026-10-01): the summary names what an uncited FACT rests on, in this contract's words.
-    ...(tag !== 'UNKNOWN' && evidence.length === 0 && line.basis && line.basis !== 'evidence_record' && line.basis !== 'not_held'
-      ? { evidenceKind: line.basis }
+    // A basis this build does not know (the SDK reads it open since 2026-11-30) falls to the line's own kind, never passed on.
+    ...(tag !== 'UNKNOWN' && evidence.length === 0 && line.basis && line.basis !== 'evidence_record' && line.basis !== 'not_held' && (AGENT_EVIDENCE_KINDS as readonly string[]).includes(line.basis)
+      ? { evidenceKind: line.basis as AgentEvidenceKind }
       : tag !== 'UNKNOWN' && evidence.length === 0 && LINE_KIND[line.dimension]
         ? { evidenceKind: LINE_KIND[line.dimension] }
         : {}),

@@ -9,9 +9,9 @@
  */
 
 /** How much of an event's time HEY knows; one vocabulary on every surface. */
-export type HeyChangePrecision = 'EXACT' | 'DATE' | 'WEEK' | 'WINDOW' | 'OBSERVED' | 'SCHEDULED';
+export type HeyChangePrecision = 'EXACT' | 'DATE' | 'WEEK' | 'WINDOW' | 'OBSERVED' | 'SCHEDULED' | (string & {});
 
-export type HeyChangeDomain = 'build' | 'contract' | 'market' | 'token' | 'research' | 'lock' | 'market_integrity';
+export type HeyChangeDomain = 'build' | 'contract' | 'market' | 'token' | 'research' | 'lock' | 'market_integrity' | (string & {});
 
 export type HeyChangeType =
   | 'build.release'

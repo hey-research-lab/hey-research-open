@@ -164,3 +164,42 @@ export const BUILD_MOMENTUM_WITHHELD_WORDS: Readonly<Record<BuildMomentumWithhel
 export function buildMomentumWithheldReason(value: unknown): BuildMomentumWithheldReason | undefined {
   return typeof value === 'string' && (BUILD_MOMENTUM_WITHHELD_REASONS as readonly string[]).includes(value) ? (value as BuildMomentumWithheldReason) : undefined;
 }
+
+/**
+ * Still Building as three states (2026-09-30, additive), sent beside `stillBuilding` — which keeps its v1 meaning — as
+ * `stillBuildingState`. Moved here from `discovery-gap.ts` (2026-11-30, state-machine audit #5) so the registry declares
+ * it; `discovery-gap.ts` and the agent contract re-export this one list.
+ */
+export const STILL_BUILDING_STATES = ['HELD', 'NOT_HELD', 'NOT_MEASURED'] as const;
+export type StillBuildingStateCode = (typeof STILL_BUILDING_STATES)[number];
+
+export const STILL_BUILDING_STATE_WORDS: Readonly<Record<StillBuildingStateCode, string>> = {
+  HELD: 'Still Building',
+  NOT_HELD: 'Not held — measured, and not met',
+  NOT_MEASURED: 'Not measured',
+};
+
+/**
+ * Under the Radar as three states (2026-10-18, PA-6), the API's `underTheRadar.state`: the same three words as Still
+ * Building's (2026-11-30, audit #5).
+ */
+export const UNDER_THE_RADAR_STATES = ['HELD', 'NOT_HELD', 'NOT_MEASURED'] as const;
+export type UnderTheRadarStateCode = (typeof UNDER_THE_RADAR_STATES)[number];
+
+export const UNDER_THE_RADAR_STATE_WORDS: Readonly<Record<UnderTheRadarStateCode, string>> = {
+  HELD: 'Under the Radar',
+  NOT_HELD: 'Not held — measured, and not met',
+  NOT_MEASURED: 'Not measured',
+};
+
+/** Why Under the Radar is not measured when the project sits in no cohort: the explain engine's `NOT_IN_COHORT`. */
+export const UNDER_THE_RADAR_NOT_IN_COHORT = 'not_in_cohort';
+
+/**
+ * Why Under the Radar is not measured (`underTheRadar.reason`, beside `state: NOT_MEASURED`): the Discovery Gap's withheld
+ * reasons, and `not_in_cohort` when the project sits in no cohort (2026-11-30, audit #5: it was documented as free text).
+ */
+export const UNDER_THE_RADAR_REASON_WORDS: Readonly<Record<DiscoveryGapWithheldReason | typeof UNDER_THE_RADAR_NOT_IN_COHORT, string>> = {
+  ...DISCOVERY_GAP_WITHHELD_WORDS,
+  not_in_cohort: 'Not measured — no comparable projects to rank against',
+};

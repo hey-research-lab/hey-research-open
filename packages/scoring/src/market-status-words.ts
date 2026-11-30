@@ -224,6 +224,18 @@ export const TOKEN_MARKET_REASON_WORDS: Readonly<Record<(typeof TOKEN_MARKET_REA
   liquidity_quote_side_thin: 'the pool’s reported liquidity is almost all the token itself: HEY’s chain index finds the other side worth less than a ten-thousandth of its valuation',
 };
 
+/**
+ * The market reasons a public answer may carry: the classifier's own (`TOKEN_MARKET_REASON_WORDS`) and
+ * `not_measured_on_chain`, which no classifier writes — the builder card sends it for a token on another chain, where HEY
+ * reads no market yet (D7 unruled). It is never stored, so the database's check on the classifier's reasons is unchanged
+ * (2026-11-30, state-machine audit #6).
+ */
+export const NOT_MEASURED_ON_CHAIN_REASON = 'not_measured_on_chain';
+export const TOKEN_MARKET_PUBLIC_REASON_WORDS: Readonly<Record<(typeof TOKEN_MARKET_REASONS)[number] | typeof NOT_MEASURED_ON_CHAIN_REASON, string>> = {
+  ...TOKEN_MARKET_REASON_WORDS,
+  not_measured_on_chain: 'HEY reads no market on this chain yet',
+};
+
 /** "Active market: the pool holds liquidity and the token traded in the last day." `marketWords`' sentence. */
 export function tokenMarketReasonSentence(status: TokenMarketStatusValue, reason: string | null | undefined): string {
   return marketWords(status, reason).sentence;

@@ -12,6 +12,7 @@
  * A word module: it imports nothing at run time (`word-modules.test.ts`), so the MCP and the agent contract read it
  * without carrying the scorer.
  */
+import type { XAccountState } from '@hey/db';
 
 /** Every reason a card holds the account's link (the API's `officialX.linkHeld`); additive, never renamed. */
 export const OFFICIAL_X_LINK_HOLDS = ['handle_reassigned', 'links_other_project', 'not_the_project', 'copied_pair', 'account_of_another_page'] as const;
@@ -71,4 +72,33 @@ export const OFFICIAL_X_LINK_HOLD_WORDS: Readonly<Record<OfficialXLinkHeld, Offi
     machine: (handle, checked) => `X account @${handle} is another HEY page's account, not this one's; link held${checked}`,
     operatorNote: 'Held by HEY: another published page shows this account and stands behind it (automatic hold, recomputed after every X read). Nothing to press here.',
   },
+};
+
+/**
+ * What HEY's last read of an official X account found (`officialX.status`, additive 2026-10-18), owned by `@hey/db`'s
+ * `X_ACCOUNT_STATES` (this table is keyed by its type, so a state added there fails here until it has words). Null is
+ * not a state: HEY holds no read, and `statusReason` says why (2026-11-30, state-machine audit §2).
+ */
+export const OFFICIAL_X_STATUS_WORDS: Readonly<Record<XAccountState, string>> = {
+  ACTIVE: 'Active',
+  SUSPENDED: 'Suspended',
+  UNAVAILABLE: 'Unavailable when HEY read it',
+  NOT_FOUND: 'Not found',
+};
+
+/** Why `officialX.status` is null: HEY has not read the account yet, or its read failed. Never a state of the account. */
+export const OFFICIAL_X_STATUS_REASONS = ['not_read', 'read_failed'] as const;
+export type OfficialXStatusReason = (typeof OFFICIAL_X_STATUS_REASONS)[number];
+
+export const OFFICIAL_X_STATUS_REASON_WORDS: Readonly<Record<OfficialXStatusReason, string>> = {
+  not_read: 'Not read yet',
+  read_failed: 'Not read — the read failed',
+};
+
+/** What corroborates an X account as the project's own (`officialX.corroboration`): the account's profile links the project's site. */
+export const OFFICIAL_X_CORROBORATIONS = ['mutual_site_link'] as const;
+export type OfficialXCorroboration = (typeof OFFICIAL_X_CORROBORATIONS)[number];
+
+export const OFFICIAL_X_CORROBORATION_WORDS: Readonly<Record<OfficialXCorroboration, string>> = {
+  mutual_site_link: 'The account’s profile links the project’s own site',
 };

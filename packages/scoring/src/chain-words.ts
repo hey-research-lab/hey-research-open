@@ -55,9 +55,13 @@ export const verifiedBuilderNotYetOnChain = (chain: string): string => `Verified
 /** "Not measured on Base yet": the market, the Discovery Gap, Under the Radar and Still Building on another chain. */
 export const notMeasuredOnChainNamed = (chain: string): string => `Not measured on ${chain} yet`;
 
-/** Why another chain's market figures are absent (D7 unruled): one sentence, said once. */
+/**
+ * Why another chain's market states are absent (D7: the chain's own lines are not ruled yet): one sentence, said once.
+ * Since 2026-11-30 (Base phase 4a) HEY reads Base's markets as context, so the sentence says what is not measured, not
+ * that nothing is read.
+ */
 export const notMeasuredOnChainHelpNamed = (chain: string): string =>
-  `HEY reads no market on ${chain} yet, so no price, valuation, Discovery Gap, Under the Radar or Still Building is measured there.`;
+  `HEY has not set ${chain}’s own market lines yet, so no market status, Discovery Gap, Under the Radar or Still Building is measured there.`;
 
 /** The beta's one line on the machine surfaces (the 2026-11-14 ruling: web first; reworded with WP3.3, 2026-11-30: Base is opt-in on the API and MCP). */
 export const MACHINE_SURFACES_HOME_ONLY = 'Base on HEY is in beta. The API and MCP read Base only where a call names chain 8453; every default, each project answer and the agent contract read Robinhood Chain for now.';
@@ -99,3 +103,15 @@ export function publishedOnAnotherChainMessage(publishedOn: readonly ChainPublic
   const standings = publishedOn.map((entry) => entry.standing).join('; ');
   return `${standings || 'Published on another chain'}. ${MACHINE_SURFACES_HOME_ONLY} The page is ${pageUrl}.`;
 }
+
+/**
+ * Why a page on another chain carries no activity status (`activityStatusWithheld` on `/api/projects?chain=`,
+ * `status_withheld` on the scan card, `hey_status_withheld` on the builder card): the scorer has not judged it yet
+ * (2026-11-30, state-machine audit #5 and #6). Read as unknown, never as a status.
+ */
+export const CHAIN_ACTIVITY_WITHHELD_REASONS = ['not_scored_on_chain'] as const;
+export type ChainActivityWithheldReason = (typeof CHAIN_ACTIVITY_WITHHELD_REASONS)[number];
+
+export const CHAIN_ACTIVITY_WITHHELD_WORDS: Readonly<Record<ChainActivityWithheldReason, string>> = {
+  not_scored_on_chain: ACTIVITY_NOT_SCORED_ON_CHAIN,
+};

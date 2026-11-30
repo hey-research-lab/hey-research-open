@@ -1,5 +1,6 @@
 import type { HeyExplainedFact } from '@hey-research-lab/sdk';
 import { ACTIVITY_STATUS_WORDS, type ActivityStatusWordsKey } from '@hey/scoring/activity-words';
+import { agentClaimStatusOf } from '@hey/scoring/agent-words';
 import { INTEGRATION_RECORD_SENTENCE } from '@hey/scoring/research-level-words';
 
 import { ageBucket, familyFreshness, type RefreshTier } from '../freshness';
@@ -97,7 +98,7 @@ function factClaim(ctx: AgentComposeContext, id: string, fact: HeyExplainedFact,
     id,
     dimension: 'build',
     statement: derivedText(fact.reason),
-    status: fact.state,
+    status: agentClaimStatusOf(fact.state),
     value: typeof value === 'string' ? value.slice(0, 200) : value,
     source: fact.state === 'UNKNOWN' ? null : { name: fact.source ?? 'hey', type: 'hey_rule' },
     observedAt: fact.observedAt,
@@ -143,7 +144,7 @@ export function composeBuilderStatus(ctx: AgentComposeContext, input: BuilderSta
     status: 'ok',
     subject: { kind: 'project', project: { slug: project.slug, name: externalText(project.name, 'project_record'), url: project.url, ...(project.token ? { token: project.token } : {}) } },
     answer,
-    answerStatus: activity.state,
+    answerStatus: agentClaimStatusOf(activity.state),
     claims,
     unknowns: input.unknowns ?? [],
     freshness: [
@@ -156,7 +157,7 @@ export function composeBuilderStatus(ctx: AgentComposeContext, input: BuilderSta
     data: {
       status,
       statusMeaning: heyText(statusWords(status)),
-      state: activity.state,
+      state: agentClaimStatusOf(activity.state),
       methodology: { ruleId: activity.canonicalRule.id, version, rule: heyText(activity.canonicalRule.text) },
       inputs: activity.inputs.slice(0, 24).map((entry) => ({
         name: entry.name,
@@ -169,10 +170,10 @@ export function composeBuilderStatus(ctx: AgentComposeContext, input: BuilderSta
       excludedContext: EXCLUDED_FROM_BUILDER_STATUS.map((entry) => ({ item: entry.item, statement: heyText(entry.statement) })),
       unknownInputs: activity.unknownInputs.slice(0, 20),
       statusRestsOnCurrentEvidence: activity.state === 'UNKNOWN' ? null : rests ? rests.value !== false : true,
-      buildMomentum: { value: typeof momentum.value === 'number' ? momentum.value : null, state: momentum.state, classification: momentum.classification, explainUrl: `${api}?fact=build.momentum` },
+      buildMomentum: { value: typeof momentum.value === 'number' ? momentum.value : null, state: agentClaimStatusOf(momentum.state), classification: momentum.classification, explainUrl: `${api}?fact=build.momentum` },
       stillBuilding: {
         value: typeof stillBuilding.value === 'boolean' ? stillBuilding.value : null,
-        state: stillBuilding.state,
+        state: agentClaimStatusOf(stillBuilding.state),
         classification: stillBuilding.classification,
         stillBuildingState: stillBuildingStateOfClassification(stillBuilding.classification),
         // The page's words, never "verified activity" (2026-10-31 audit L7-3).

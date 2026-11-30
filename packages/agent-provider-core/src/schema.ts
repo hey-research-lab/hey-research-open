@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { AGENT_CLAIM_STATUSES, AGENT_RESPONSE_STATUSES } from '@hey/scoring/agent-words';
+
 import { AGENT_CAPABILITIES } from './capabilities';
 import { HEY_OWN_TOKEN_DISCLOSURE_CODE, STILL_BUILDING_STATES, UNDER_THE_RADAR_STATES } from './disclosures';
 import { AGENT_EVIDENCE_KINDS } from './evidence-kinds';
@@ -40,8 +42,8 @@ import { AGENT_UNKNOWN_CATEGORIES } from './unknowns';
  */
 export const AGENT_SCHEMA = 'hey.agent-intelligence-response' as const;
 export const AGENT_SCHEMA_VERSION = '1' as const;
-/** How an answer ended (`status`): `ambiguous` added 2026-11-08 (several projects match a `q`; HEY picks none). */
-export const AGENT_RESPONSE_STATUSES = ['ok', 'ambiguous', 'not_found', 'moved', 'invalid_request', 'unavailable'] as const;
+/** How an answer ended (`status`): the one list lives in `@hey/scoring/agent-words` (2026-11-30, the state registry). */
+export { AGENT_RESPONSE_STATUSES } from '@hey/scoring/agent-words';
 
 /** Hard maxima, so an answer's size is bounded whatever the record holds. */
 export const AGENT_LIMITS = {
@@ -89,7 +91,7 @@ export const agentEvidenceRefSchema = z
   })
   .strict();
 
-export const agentClaimStatusSchema = z.enum(['FACT', 'DERIVED', 'UNKNOWN']);
+export const agentClaimStatusSchema = z.enum(AGENT_CLAIM_STATUSES);
 export const agentPrecisionSchema = z.enum(['EXACT', 'DATE', 'WEEK', 'WINDOW', 'OBSERVED', 'SCHEDULED']);
 export const agentFreshnessStatusSchema = z.enum(AGENT_FRESHNESS_STATUSES);
 export const agentSourceTypeSchema = z.enum(['hey_rule', 'hey_record', 'builder_source', 'chain', 'market_provider', 'registry', 'project_site']);

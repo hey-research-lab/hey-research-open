@@ -3,11 +3,17 @@ import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import * as activityWords from './activity-words';
+import * as agentWords from './agent-words';
+import * as apiWords from './api-words';
 import * as chainWords from './chain-words';
+import * as contextReasonWords from './context-reason-words';
 import { CHAIN_NAMES } from './chain-words';
 import * as controlWords from './control-words';
 import * as launchOriginWords from './launch-origin-words';
+import * as marketIntegrityWords from './market-integrity-words';
 import * as marketStatusWords from './market-status-words';
+import * as precisionWords from './precision-words';
+import * as proofOfShipWords from './proof-of-ship-words';
 import * as researchLevelWords from './research-level-words';
 import { STATE_VOCABULARIES, stateVocabulary } from './state-vocabulary';
 import * as verificationWords from './verification-words';
@@ -30,7 +36,8 @@ const DECLARED: Readonly<Record<string, Declared>> = {
   'activity-words.CODE_WEEK_VERDICT_WORDS': { vocabulary: 'code-week-verdict', relation: 'equal' },
   'research-level-words.RESEARCH_LEVEL_WORDS': { vocabulary: 'research-level', relation: 'equal' },
   'market-status-words.TOKEN_MARKET_LABELS': { vocabulary: 'token-market-status', relation: 'equal' },
-  'market-status-words.TOKEN_MARKET_REASON_WORDS': { vocabulary: 'token-market-reason', relation: 'equal' },
+  'market-status-words.TOKEN_MARKET_REASON_WORDS': { vocabulary: 'token-market-reason', relation: 'subset' },
+  'market-status-words.TOKEN_MARKET_PUBLIC_REASON_WORDS': { vocabulary: 'token-market-reason', relation: 'equal' },
   'market-status-words.UNCONFIRMED_MARKET_REASONS': { vocabulary: 'token-market-reason', relation: 'subset' },
   'verification-words.TOKEN_VERIFICATION_WORDS': { vocabulary: 'token-verification', relation: 'equal' },
   'verification-words.TOKEN_VERIFICATION_REASONS': { vocabulary: 'token-verification-reason', relation: 'equal' },
@@ -55,6 +62,78 @@ const DECLARED: Readonly<Record<string, Declared>> = {
   'control-words.CONTROL_COUNTERPARTY_KIND_WORDS': { vocabulary: 'contract-control-counterparty-kind', relation: 'equal' },
   'control-words.CONTROL_TARGET_KINDS': { vocabulary: 'contract-control-target-kind', relation: 'equal' },
   'control-words.CONTROL_TARGET_KIND_WORDS': { vocabulary: 'contract-control-target-kind', relation: 'equal' },
+  // 2026-11-30: the machine surfaces' and the schema audit's machines.
+  'activity-words.CODE_SUBSTANCE_BASES': { vocabulary: 'code-substance-basis', relation: 'equal' },
+  'activity-words.CODE_SUBSTANCE_BASIS_WORDS': { vocabulary: 'code-substance-basis', relation: 'equal' },
+  'agent-words.AGENT_RESPONSE_STATUSES': { vocabulary: 'agent-response-status', relation: 'equal' },
+  'agent-words.AGENT_RESPONSE_STATUS_WORDS': { vocabulary: 'agent-response-status', relation: 'equal' },
+  'agent-words.AGENT_CLAIM_STATUSES': { vocabulary: 'agent-claim-status', relation: 'equal' },
+  'agent-words.AGENT_CLAIM_STATUS_WORDS': { vocabulary: 'agent-claim-status', relation: 'equal' },
+  'agent-words.AGENT_FRESHNESS_STATUSES': { vocabulary: 'agent-freshness-status', relation: 'equal' },
+  'agent-words.AGENT_FRESHNESS_STATUS_WORDS': { vocabulary: 'agent-freshness-status', relation: 'equal' },
+  'agent-words.AGENT_UNKNOWN_CATEGORIES': { vocabulary: 'agent-unknown-category', relation: 'equal' },
+  'agent-words.DO_NOT_CONCLUDE': { vocabulary: 'agent-unknown-category', relation: 'equal' },
+  'agent-words.AGENT_EVIDENCE_KINDS': { vocabulary: 'agent-evidence-kind', relation: 'equal' },
+  'agent-words.AGENT_EVIDENCE_KIND_MEANINGS': { vocabulary: 'agent-evidence-kind', relation: 'equal' },
+  'agent-words.SOURCE_FRESHNESS_STATES': { vocabulary: 'source-freshness', relation: 'equal' },
+  'agent-words.SOURCE_FRESHNESS_WORDS': { vocabulary: 'source-freshness', relation: 'equal' },
+  'api-words.PARTNER_ACTIVITY_STATUSES': { vocabulary: 'partner-activity-status', relation: 'equal' },
+  'api-words.PARTNER_BUILDER_STATUSES': { vocabulary: 'partner-builder-status', relation: 'equal' },
+  'api-words.PARTNER_BUILDER_STATUS_WORDS': { vocabulary: 'partner-builder-status', relation: 'equal' },
+  'api-words.PARTNER_BUILDER_STATUS_OF': { vocabulary: 'activity-status', relation: 'equal' },
+  'api-words.SCAN_CARD_REASONS': { vocabulary: 'scan-card-reason', relation: 'equal' },
+  'api-words.SCAN_CARD_REASON_WORDS': { vocabulary: 'scan-card-reason', relation: 'equal' },
+  'api-words.SCAN_RESEARCH_STATES': { vocabulary: 'scan-research-state', relation: 'equal' },
+  'api-words.SCAN_RESEARCH_STATE_WORDS': { vocabulary: 'scan-research-state', relation: 'equal' },
+  'api-words.PARTNER_COVERAGE_STATES': { vocabulary: 'partner-coverage', relation: 'equal' },
+  'api-words.PARTNER_COVERAGE_WORDS': { vocabulary: 'partner-coverage', relation: 'equal' },
+  'api-words.TOKEN_LOOKUP_STATUSES': { vocabulary: 'token-lookup-status', relation: 'equal' },
+  'api-words.TOKEN_LOOKUP_STATUS_WORDS': { vocabulary: 'token-lookup-status', relation: 'equal' },
+  'api-words.API_ERROR_REASONS': { vocabulary: 'api-error-reason', relation: 'equal' },
+  'api-words.API_ERROR_REASON_WORDS': { vocabulary: 'api-error-reason', relation: 'equal' },
+  'api-words.WEBHOOK_DISABLED_CAUSES': { vocabulary: 'webhook-disabled-cause', relation: 'equal' },
+  'api-words.WEBHOOK_DISABLED_CAUSE_WORDS': { vocabulary: 'webhook-disabled-cause', relation: 'equal' },
+  'api-words.SCAN_UNAVAILABLE_REASONS': { vocabulary: 'scan-unavailable-reason', relation: 'equal' },
+  'api-words.SCAN_UNAVAILABLE_REASON_WORDS': { vocabulary: 'scan-unavailable-reason', relation: 'equal' },
+  'chain-words.CHAIN_ACTIVITY_WITHHELD_REASONS': { vocabulary: 'chain-activity-withheld', relation: 'equal' },
+  'chain-words.CHAIN_ACTIVITY_WITHHELD_WORDS': { vocabulary: 'chain-activity-withheld', relation: 'equal' },
+  'launch-origin-words.LAUNCH_STAGE_WORDS': { vocabulary: 'launch-stage', relation: 'equal' },
+  'market-integrity-words.MARKET_INTEGRITY_COLLAPSE_LEVELS': { vocabulary: 'market-integrity-collapse', relation: 'equal' },
+  'market-integrity-words.MARKET_INTEGRITY_COLLAPSE_WORDS': { vocabulary: 'market-integrity-collapse', relation: 'equal' },
+  'market-integrity-words.MARKET_INTEGRITY_LOCK_STATES': { vocabulary: 'market-integrity-lock-state', relation: 'equal' },
+  'market-integrity-words.MARKET_INTEGRITY_LOCK_STATE_WORDS': { vocabulary: 'market-integrity-lock-state', relation: 'equal' },
+  'market-integrity-words.CONFLICT_COPY': { vocabulary: 'market-integrity-event-kind', relation: 'subset' },
+  'market-integrity-words.MARKET_INTEGRITY_EVENT_KIND_WORDS': { vocabulary: 'market-integrity-event-kind', relation: 'equal' },
+  'precision-words.PRECISIONS': { vocabulary: 'precision', relation: 'equal' },
+  'precision-words.PRECISION_WORDS': { vocabulary: 'precision', relation: 'equal' },
+  'proof-of-ship-words.PROOF_OF_SHIP_TIE_KINDS': { vocabulary: 'proof-of-ship-tie-kind', relation: 'equal' },
+  'proof-of-ship-words.PROOF_OF_SHIP_TIE_KIND_WORDS': { vocabulary: 'proof-of-ship-tie-kind', relation: 'equal' },
+  'proof-of-ship-words.TOKEN_STANDING_WITHHELD_REASONS': { vocabulary: 'proof-of-ship-tie-reason', relation: 'subset' },
+  'proof-of-ship-words.PROOF_OF_SHIP_TIE_REASONS': { vocabulary: 'proof-of-ship-tie-reason', relation: 'equal' },
+  'proof-of-ship-words.PROOF_OF_SHIP_TIE_REASON_WORDS': { vocabulary: 'proof-of-ship-tie-reason', relation: 'equal' },
+  'proof-of-ship-words.PROOF_OF_SHIP_DEPLOYER_TIE_GAPS': { vocabulary: 'proof-of-ship-deployer-tie', relation: 'equal' },
+  'proof-of-ship-words.PROOF_OF_SHIP_DEPLOYER_TIE_GAP_WORDS': { vocabulary: 'proof-of-ship-deployer-tie', relation: 'equal' },
+  'proof-of-ship-words.PROOF_OF_SHIP_ATTESTATION_STATES': { vocabulary: 'proof-of-ship-attestation-state', relation: 'equal' },
+  'proof-of-ship-words.PROOF_OF_SHIP_ATTESTATION_STATE_WORDS': { vocabulary: 'proof-of-ship-attestation-state', relation: 'equal' },
+  'proof-of-ship-words.PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS': { vocabulary: 'proof-of-ship-window-withheld', relation: 'equal' },
+  'proof-of-ship-words.PROOF_OF_SHIP_WINDOW_WITHHELD_SENTENCES': { vocabulary: 'proof-of-ship-window-withheld', relation: 'equal' },
+  'research-level-words.VERIFIED_BUILDER_WITHHELD_REASONS': { vocabulary: 'verified-builder-withheld', relation: 'equal' },
+  'research-level-words.VERIFIED_BUILDER_WITHHELD_WORDS': { vocabulary: 'verified-builder-withheld', relation: 'equal' },
+  'withheld-words.STILL_BUILDING_STATES': { vocabulary: 'still-building-state', relation: 'equal' },
+  'withheld-words.STILL_BUILDING_STATE_WORDS': { vocabulary: 'still-building-state', relation: 'equal' },
+  'withheld-words.UNDER_THE_RADAR_STATES': { vocabulary: 'under-the-radar-state', relation: 'equal' },
+  'withheld-words.UNDER_THE_RADAR_STATE_WORDS': { vocabulary: 'under-the-radar-state', relation: 'equal' },
+  'withheld-words.UNDER_THE_RADAR_REASON_WORDS': { vocabulary: 'under-the-radar-reason', relation: 'equal' },
+  'x-account-words.OFFICIAL_X_STATUS_WORDS': { vocabulary: 'official-x-status', relation: 'equal' },
+  'x-account-words.OFFICIAL_X_STATUS_REASONS': { vocabulary: 'official-x-status-reason', relation: 'equal' },
+  'x-account-words.OFFICIAL_X_STATUS_REASON_WORDS': { vocabulary: 'official-x-status-reason', relation: 'equal' },
+  'x-account-words.OFFICIAL_X_CORROBORATIONS': { vocabulary: 'official-x-corroboration', relation: 'equal' },
+  'x-account-words.OFFICIAL_X_CORROBORATION_WORDS': { vocabulary: 'official-x-corroboration', relation: 'equal' },
+  'context-reason-words.SOURCE_CONTEXT_REASONS': { vocabulary: 'source-context-reason', relation: 'equal' },
+  'context-reason-words.SOURCE_CONTEXT_REASON_WORDS': { vocabulary: 'source-context-reason', relation: 'equal' },
+  'context-reason-words.SHIP_CONTEXT_REASON_CODES': { vocabulary: 'ship-context-reason', relation: 'equal' },
+  'context-reason-words.SHIP_CONTEXT_REASONS': { vocabulary: 'ship-context-reason', relation: 'subset' },
+  'context-reason-words.SHIP_CONTEXT_REASON_WORDS': { vocabulary: 'ship-context-reason', relation: 'subset' },
 };
 
 /** Exports that carry keys but are no public state machine, each with why. */
@@ -63,6 +142,7 @@ const NOT_A_MACHINE: Readonly<Record<string, string>> = {
   'market-status-words.UNKNOWN_HEADS': 'the heads an unknown line opens with ("Not measured", "Not read"); words, not values',
   'verification-words.LEDGER_MARKET_WORDS': 'a rewrite of the change ledger’s stored market words to the canonical labels; the market-status vocabulary owns the states',
   'chain-words.CHAIN_NAMES': 'the chains a machine is read on, by id; the chain-standing vocabulary’s `perChain.chains` (checked below)',
+  'context-reason-words.SHIP_CONTEXT_SOURCE_SUFFIXES': 'the suffixes of the ship-context-reason vocabulary’s `source:` family; its codes spell each one out',
 };
 
 const WORD_PAIR_KEYS = new Set(['label', 'help']);
@@ -70,10 +150,16 @@ const WORD_PAIR_KEYS = new Set(['label', 'help']);
 /** Every word module, by file; the first test fails when a `*-words.ts` file is missing here. */
 const modules: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
   'activity-words': activityWords,
+  'agent-words': agentWords,
+  'api-words': apiWords,
   'chain-words': chainWords,
+  'context-reason-words': contextReasonWords,
   'control-words': controlWords,
   'launch-origin-words': launchOriginWords,
+  'market-integrity-words': marketIntegrityWords,
   'market-status-words': marketStatusWords,
+  'precision-words': precisionWords,
+  'proof-of-ship-words': proofOfShipWords,
   'research-level-words': researchLevelWords,
   'verification-words': verificationWords,
   'withheld-words': withheldWords,

@@ -180,3 +180,28 @@ export type LaunchStage = (typeof LAUNCH_STAGES)[number];
 export const MARKET_CHECK_RESULTS = ['READING', 'NO_POOL', 'PROVIDER_DOWN', 'BUDGET', 'PACED'] as const;
 
 export type MarketCheckResult = (typeof MARKET_CHECK_RESULTS)[number];
+
+export const X_ACCOUNT_STATES = ['ACTIVE', 'SUSPENDED', 'UNAVAILABLE', 'NOT_FOUND'] as const;
+
+export type XAccountState = (typeof X_ACCOUNT_STATES)[number];
+
+export const X_HANDLE_CHANGES = ['renamed', 'reassigned'] as const;
+
+export type XHandleChange = (typeof X_HANDLE_CHANGES)[number];
+
+export const X_AUTOMATIC_HOLDS = ['copied_pair', 'account_of_another_page'] as const;
+
+export type XAutomaticHold = (typeof X_AUTOMATIC_HOLDS)[number];
+
+export const X_SITE_LINK_REASON_VALUES = [
+  'no_official_site',
+  'profile_not_read',
+  'profile_links_site',
+  'profile_does_not_link_site',
+  'account_not_active',
+  'profile_links_other_project',
+] as const;
+
+export const X_ACCOUNT_SEARCH_OUTCOMES = ['found', 'none', 'ambiguous', 'no_site', 'failed'] as const;
+
+export type XAccountSearchOutcome = (typeof X_ACCOUNT_SEARCH_OUTCOMES)[number];

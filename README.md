@@ -2,13 +2,16 @@
 
 # HEY Research Lab
 
-**Find who's actually building on Robinhood Chain.**
+**The public record of building onchain — every ship with its source.**
+
+Robinhood Chain is home; Base is tracked by the same rules, each chain counted on its own.
 
 [![CI](https://github.com/hey-research-lab/hey-research-open/actions/workflows/ci.yml/badge.svg)](https://github.com/hey-research-lab/hey-research-open/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-0a0d12)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-0a0d12)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-0a0d12)](https://www.typescriptlang.org)
-[![Chain](https://img.shields.io/badge/Robinhood%20Chain-4663-c2fb03?labelColor=0a0d12)](https://heyresearch.xyz/pulse)
+[![Chain](https://img.shields.io/badge/Robinhood%20Chain-4663-c2fb03?labelColor=0a0d12)](https://heyresearch.xyz)
+[![Base](https://img.shields.io/badge/Base-8453-0000ff?labelColor=0a0d12)](https://heyresearch.xyz/base)
 [![Site](https://img.shields.io/badge/heyresearch.xyz-live-0a0d12)](https://heyresearch.xyz)
 
 [Site](https://heyresearch.xyz) · [Public API](docs/PUBLIC_API.md) · [MCP server](docs/MCP.md) · [Sources](docs/SOURCE_REGISTRY.md) · [Changelog](CHANGELOG.md)
@@ -112,7 +115,7 @@ Use the packages from npm (published 27 September 2026):
 
 ```bash
 npm i @hey-research-lab/sdk                                   # the typed client
-claude mcp add hey-research -- npx -y @hey-research-lab/mcp@0.3.2   # the MCP server
+claude mcp add hey-research -- npx -y @hey-research-lab/mcp@0.4.0   # the MCP server
 ```
 
 Or build this tree:
@@ -406,7 +409,7 @@ only:
 claude mcp add --transport http hey-research https://heyresearch.xyz/mcp
 
 # or from npm
-npx -y @hey-research-lab/mcp@0.3.2
+npx -y @hey-research-lab/mcp@0.4.0
 
 # or from this repository
 pnpm --filter @hey-research-lab/mcp build
@@ -465,7 +468,7 @@ key, no account, no install for the hosted doors:
 ```bash
 claude mcp add --transport http hey-research https://heyresearch.xyz/mcp        # Claude Code, hosted
 # any MCP client, hosted:  { "mcpServers": { "hey-research": { "type": "http", "url": "https://heyresearch.xyz/mcp" } } }
-# any MCP client, local:   { "mcpServers": { "hey-research": { "command": "npx", "args": ["-y", "@hey-research-lab/mcp@0.3.2"] } } }
+# any MCP client, local:   { "mcpServers": { "hey-research": { "command": "npx", "args": ["-y", "@hey-research-lab/mcp@0.4.0"] } } }
 
 # REST end to end: find a project that shipped this week, read it, open the evidence behind it
 BASE=https://heyresearch.xyz

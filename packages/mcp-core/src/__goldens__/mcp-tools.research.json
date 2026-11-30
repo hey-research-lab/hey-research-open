@@ -101,27 +101,10 @@
           "const": "1"
         },
         "capability": {
-          "type": "string",
-          "enum": [
-            "research_project",
-            "what_changed",
-            "builder_status",
-            "verify_project",
-            "compare_builders",
-            "unknowns",
-            "chain_brief"
-          ]
+          "type": "string"
         },
         "status": {
-          "type": "string",
-          "enum": [
-            "ok",
-            "ambiguous",
-            "not_found",
-            "moved",
-            "invalid_request",
-            "unavailable"
-          ]
+          "type": "string"
         },
         "answer": {
           "type": "object",
@@ -144,12 +127,7 @@
                 "type": "string"
               },
               "status": {
-                "type": "string",
-                "enum": [
-                  "FACT",
-                  "DERIVED",
-                  "UNKNOWN"
-                ]
+                "type": "string"
               }
             },
             "required": [

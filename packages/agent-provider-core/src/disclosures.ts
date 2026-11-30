@@ -1,3 +1,5 @@
+import { STILL_BUILDING_STATES, type StillBuildingStateCode, type UnderTheRadarStateCode } from '@hey/scoring/withheld-words';
+
 /**
  * Two round-4 founder decisions (2026-09-30), as the agent contract carries
  * them. Both are additive: no v1 field changes meaning.
@@ -15,12 +17,11 @@
  * MCP output, the disclosure says so. Rankings stay neutral: no bonus and no
  * demotion (the self-preference rule); the disclosure is the only difference.
  */
-export const STILL_BUILDING_STATES = ['HELD', 'NOT_HELD', 'NOT_MEASURED'] as const;
-export type StillBuildingState = (typeof STILL_BUILDING_STATES)[number];
-
+// One list each, in `@hey/scoring/withheld-words` (2026-11-30, the state registry; audit #5), re-exported unchanged.
+export { STILL_BUILDING_STATES, UNDER_THE_RADAR_STATES } from '@hey/scoring/withheld-words';
+export type StillBuildingState = StillBuildingStateCode;
 /** Under the Radar's three states (2026-10-18, PA-6): the API's `underTheRadar.state`, restated, never derived here. */
-export const UNDER_THE_RADAR_STATES = ['HELD', 'NOT_HELD', 'NOT_MEASURED'] as const;
-export type UnderTheRadarState = (typeof UNDER_THE_RADAR_STATES)[number];
+export type UnderTheRadarState = UnderTheRadarStateCode;
 
 const isState = (value: unknown): value is StillBuildingState => typeof value === 'string' && (STILL_BUILDING_STATES as readonly string[]).includes(value);
 

@@ -69,8 +69,14 @@ export type HeyWebhookSubscription = {
   projects: { slug: string; name: string }[] | null;
   /** 0.4.0 (multichain WP3.3): the chains whose events this subscription receives; `[4663]` unless its owner named others. */
   chains: number[];
-  status: 'PENDING_VERIFICATION' | 'ACTIVE' | 'DISABLED';
+  status: 'PENDING_VERIFICATION' | 'ACTIVE' | 'DISABLED' | (string & {});
   disabledReason: string | null;
+  /**
+   * Additive (2026-11-30): why a DISABLED subscription is disabled (`HEY_WEBHOOK_DISABLED_CAUSES`): `owner` (re-enable
+   * it), `delivery_failures` (fix the endpoint, then re-enable) or `key_revoked` (issue a new API key, then re-enable).
+   * Absent when not DISABLED or when HEY cannot tell.
+   */
+  disabledCause?: string;
   secretVersion: number;
   /** While in the future, deliveries carry a second `v1=` signed with the previous secret. */
   previousSecretValidUntil: string | null;
@@ -102,7 +108,7 @@ export type HeyWebhookDelivery = {
   kind: 'event' | 'ping';
   eventId: string | null;
   eventType: string;
-  status: 'PENDING' | 'RETRYING' | 'SUCCEEDED' | 'DEAD' | 'CANCELLED';
+  status: 'PENDING' | 'RETRYING' | 'SUCCEEDED' | 'DEAD' | 'CANCELLED' | (string & {});
   attempts: number;
   nextAttemptAt: string | null;
   lastAttemptAt: string | null;

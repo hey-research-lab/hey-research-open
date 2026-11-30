@@ -24,13 +24,49 @@
  * why the OpenAPI document lists them as known values and not as a closed `enum`.
  */
 import {
+  AGENT_CLAIM_STATUS_WORDS,
+  AGENT_CLAIM_STATUSES,
+  AGENT_EVIDENCE_KIND_MEANINGS,
+  AGENT_EVIDENCE_KINDS,
+  AGENT_FRESHNESS_STATUS_WORDS,
+  AGENT_FRESHNESS_STATUSES,
+  AGENT_RESPONSE_STATUS_WORDS,
+  AGENT_RESPONSE_STATUSES,
+  AGENT_UNKNOWN_CATEGORIES,
+  DO_NOT_CONCLUDE,
+  SOURCE_FRESHNESS_STATES,
+  SOURCE_FRESHNESS_WORDS,
+} from './agent-words';
+import {
+  API_ERROR_REASON_WORDS,
+  API_ERROR_REASONS,
+  PARTNER_ACTIVITY_STATUSES,
+  PARTNER_BUILDER_STATUS_WORDS,
+  PARTNER_BUILDER_STATUSES,
+  PARTNER_COVERAGE_STATES,
+  PARTNER_COVERAGE_WORDS,
+  SCAN_CARD_REASON_WORDS,
+  SCAN_CARD_REASONS,
+  SCAN_RESEARCH_STATE_WORDS,
+  SCAN_RESEARCH_STATES,
+  SCAN_UNAVAILABLE_REASON_WORDS,
+  SCAN_UNAVAILABLE_REASONS,
+  TOKEN_LOOKUP_STATUS_WORDS,
+  TOKEN_LOOKUP_STATUSES,
+  WEBHOOK_DISABLED_CAUSE_WORDS,
+  WEBHOOK_DISABLED_CAUSES,
+} from './api-words';
+import {
   ACTIVITY_STATUS_WORDS,
+  CODE_SUBSTANCE_BASES,
+  CODE_SUBSTANCE_BASIS_WORDS,
   CODE_WEEK_VERDICT_WORDS,
   UNKNOWN_ACTIVITY_REASON_WORDS,
   UNKNOWN_ACTIVITY_REASONS,
   type ActivityStatusWordsKey,
 } from './activity-words';
-import { CHAIN_NAMES, CHAIN_STANDINGS, chainStandingWordsOn, type ChainStanding } from './chain-words';
+import { CHAIN_ACTIVITY_WITHHELD_REASONS, CHAIN_ACTIVITY_WITHHELD_WORDS, CHAIN_NAMES, CHAIN_STANDINGS, chainStandingWordsOn, type ChainStanding } from './chain-words';
+import { SHIP_CONTEXT_REASON_CODES, shipContextWords, SOURCE_CONTEXT_REASON_WORDS, SOURCE_CONTEXT_REASONS } from './context-reason-words';
 import {
   CONTRACT_CONTROL_EVENT_KINDS,
   CONTROL_COUNTERPARTY_KIND_WORDS,
@@ -39,8 +75,29 @@ import {
   CONTROL_TARGET_KIND_WORDS,
   CONTROL_TARGET_KINDS,
 } from './control-words';
-import { TOKEN_MARKET_LABELS, TOKEN_MARKET_REASON_WORDS } from './market-status-words';
-import { RESEARCH_LEVEL_WORDS, type ResearchLevelWordsKey } from './research-level-words';
+import { LAUNCH_STAGE_WORDS } from './launch-origin-words';
+import {
+  MARKET_INTEGRITY_COLLAPSE_LEVELS,
+  MARKET_INTEGRITY_COLLAPSE_WORDS,
+  MARKET_INTEGRITY_EVENT_KIND_WORDS,
+  MARKET_INTEGRITY_LOCK_STATE_WORDS,
+  MARKET_INTEGRITY_LOCK_STATES,
+} from './market-integrity-words';
+import { TOKEN_MARKET_LABELS, TOKEN_MARKET_PUBLIC_REASON_WORDS } from './market-status-words';
+import { PRECISION_WORDS, PRECISIONS } from './precision-words';
+import {
+  PROOF_OF_SHIP_ATTESTATION_STATE_WORDS,
+  PROOF_OF_SHIP_ATTESTATION_STATES,
+  PROOF_OF_SHIP_DEPLOYER_TIE_GAP_WORDS,
+  PROOF_OF_SHIP_DEPLOYER_TIE_GAPS,
+  PROOF_OF_SHIP_TIE_KIND_WORDS,
+  PROOF_OF_SHIP_TIE_KINDS,
+  PROOF_OF_SHIP_TIE_REASON_WORDS,
+  PROOF_OF_SHIP_TIE_REASONS,
+  PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS,
+  PROOF_OF_SHIP_WINDOW_WITHHELD_SENTENCES,
+} from './proof-of-ship-words';
+import { RESEARCH_LEVEL_WORDS, VERIFIED_BUILDER_WITHHELD_REASONS, VERIFIED_BUILDER_WITHHELD_WORDS, type ResearchLevelWordsKey } from './research-level-words';
 import {
   ENTRY_EVIDENCE_KIND_WORDS,
   ENTRY_OWN_WORD_LABEL,
@@ -55,10 +112,23 @@ import {
   BUILD_MOMENTUM_WITHHELD_WORDS,
   DISCOVERY_GAP_WITHHELD_REASONS,
   DISCOVERY_GAP_WITHHELD_WORDS,
+  STILL_BUILDING_STATE_WORDS,
+  STILL_BUILDING_STATES,
   STILL_BUILDING_WITHHELD_REASONS,
   STILL_BUILDING_WITHHELD_WORDS,
+  UNDER_THE_RADAR_REASON_WORDS,
+  UNDER_THE_RADAR_STATE_WORDS,
+  UNDER_THE_RADAR_STATES,
 } from './withheld-words';
-import { OFFICIAL_X_LINK_HOLD_WORDS, OFFICIAL_X_LINK_HOLDS } from './x-account-words';
+import {
+  OFFICIAL_X_CORROBORATION_WORDS,
+  OFFICIAL_X_CORROBORATIONS,
+  OFFICIAL_X_LINK_HOLD_WORDS,
+  OFFICIAL_X_LINK_HOLDS,
+  OFFICIAL_X_STATUS_REASON_WORDS,
+  OFFICIAL_X_STATUS_REASONS,
+  OFFICIAL_X_STATUS_WORDS,
+} from './x-account-words';
 
 export type StateVocabulary = {
   /** Stable kebab-case id; never renamed (a doc or an agent may cite it). */
@@ -73,7 +143,12 @@ export type StateVocabulary = {
   notKnown: readonly string[];
   /** A value's words, from the table every surface reads. */
   words: (code: string) => string;
-  /** Where the value appears on HEY's public JSON (`Schema.field` in the OpenAPI document). */
+  /**
+   * Where the value appears on HEY's public JSON, as a path into the OpenAPI document's component schemas: `Schema`
+   * (the component itself), `Schema.field`, or deeper (`Schema.field.items.field`), read through `properties`, `items`
+   * and a `oneOf`'s branches (2026-11-30). Empty only for a machine on a route the document gives no schema to; its
+   * `meaning` then names where it is sent.
+   */
   fields: readonly string[];
   /** The SDK's known-value list for this machine, by its export name (`@hey-research-lab/sdk`). */
   sdkList: string;
@@ -99,7 +174,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     codes: keysOf(ACTIVITY_STATUS_WORDS),
     notKnown: ['UNKNOWN'],
     words: (code) => (ACTIVITY_STATUS_WORDS[code as ActivityStatusWordsKey] ?? ACTIVITY_STATUS_WORDS.UNKNOWN).label,
-    fields: ['Project.activityStatus'],
+    fields: ['Project.activityStatus', 'ChainProject.activityStatus', 'TokenLookup.project.activityStatus', 'PartnerBuilderCard.hey_status'],
     sdkList: 'HEY_ACTIVITY_STATUSES',
   },
   {
@@ -119,7 +194,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     codes: keysOf(CODE_WEEK_VERDICT_WORDS),
     notKnown: ['UNKNOWN'],
     words: (code) => CODE_WEEK_VERDICT_WORDS[code as keyof typeof CODE_WEEK_VERDICT_WORDS] ?? CODE_WEEK_VERDICT_WORDS.UNKNOWN,
-    fields: [],
+    fields: ['CodeSubstance.verdict'],
     sdkList: 'HEY_CODE_WEEK_VERDICTS',
   },
   {
@@ -129,7 +204,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     codes: keysOf(RESEARCH_LEVEL_WORDS),
     notKnown: [],
     words: (code) => (RESEARCH_LEVEL_WORDS[code as ResearchLevelWordsKey] ?? RESEARCH_LEVEL_WORDS.INDEXED).label,
-    fields: ['Project.researchLevel'],
+    fields: ['Project.researchLevel', 'ScanCard.research_level', 'PartnerBuilderCard.research_level', 'TokenLookup.project.researchLevel'],
     sdkList: 'HEY_RESEARCH_LEVELS',
   },
   {
@@ -145,10 +220,11 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
   {
     id: 'token-market-reason',
     title: 'Why the market reads as it does',
-    meaning: 'The classifier’s reason behind a token’s market status.',
-    codes: keysOf(TOKEN_MARKET_REASON_WORDS),
-    notKnown: [],
-    words: (code) => TOKEN_MARKET_REASON_WORDS[code as keyof typeof TOKEN_MARKET_REASON_WORDS] ?? '',
+    meaning:
+      'The classifier’s reason behind a token’s market status; and `not_measured_on_chain`, which no classifier writes, on the builder card for a token on a chain HEY reads no market on yet (2026-11-30).',
+    codes: keysOf(TOKEN_MARKET_PUBLIC_REASON_WORDS),
+    notKnown: ['not_measured_on_chain'],
+    words: (code) => TOKEN_MARKET_PUBLIC_REASON_WORDS[code as keyof typeof TOKEN_MARKET_PUBLIC_REASON_WORDS] ?? '',
     fields: ['TokenMarketState.reason', 'TokenMarketDetail.reason'],
     sdkList: 'HEY_TOKEN_MARKET_REASONS',
   },
@@ -159,7 +235,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     codes: keysOf(TOKEN_VERIFICATION_WORDS),
     notKnown: [],
     words: (code) => (TOKEN_VERIFICATION_WORDS[code as TokenVerificationWordsKey] ?? TOKEN_VERIFICATION_WORDS.UNVERIFIED).label,
-    fields: ['TokenVerification.status'],
+    fields: ['TokenVerification.status', 'ScanCard.token_verification', 'PartnerBuilderCard.token_verification'],
     sdkList: 'HEY_TOKEN_VERIFICATION_STATUSES',
   },
   {
@@ -169,7 +245,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     codes: TOKEN_VERIFICATION_REASONS,
     notKnown: ['not_checked'],
     words: (code) => TOKEN_REASON_SENTENCES[code as (typeof TOKEN_VERIFICATION_REASONS)[number]] ?? '',
-    fields: ['TokenVerification.reason'],
+    fields: ['TokenVerification.reason', 'ScanCard.token_verification_reason', 'PartnerBuilderCard.token_verification_reason'],
     sdkList: 'HEY_TOKEN_VERIFICATION_REASONS',
   },
   {
@@ -237,7 +313,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     codes: CHAIN_STANDINGS,
     notKnown: [],
     words: (code) => (CHAIN_STANDINGS as readonly string[]).includes(code) ? chainStandingWordsOn(code as ChainStanding, 'that chain').label : '',
-    fields: [],
+    fields: ['ChainProject.standing'],
     sdkList: 'HEY_CHAIN_STANDINGS',
     perChain: {
       chains: Object.entries(CHAIN_NAMES).map(([id, name]) => ({ id: Number(id), name })),
@@ -288,6 +364,383 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     words: (code) => OFFICIAL_X_LINK_HOLD_WORDS[code as (typeof OFFICIAL_X_LINK_HOLDS)[number]]?.machine('handle', '') ?? '',
     fields: ['OfficialX.linkHeld'],
     sdkList: 'HEY_OFFICIAL_X_LINK_HOLDS',
+  },
+  /*
+   * Added 2026-11-30 (state-machine audits: machine surfaces #1, #4, #5, #8–#11, #15, #18; schema and domain §2, §4).
+   * Each was a closed `enum`, a literal union, a sentence or a list no registry named.
+   */
+  {
+    id: 'agent-response-status',
+    title: 'How an agent answer ended',
+    meaning: 'The agent contract’s `status` (REST, MCP `research_answer`, A2A `contract`): `ambiguous` and `not_found` are answers about HEY’s index, never findings about a project.',
+    codes: AGENT_RESPONSE_STATUSES,
+    notKnown: ['unavailable'],
+    words: (code) => AGENT_RESPONSE_STATUS_WORDS[code as (typeof AGENT_RESPONSE_STATUSES)[number]] ?? '',
+    fields: ['AgentIntelligenceResponse.status'],
+    sdkList: 'HEY_AGENT_STATUSES',
+  },
+  {
+    id: 'agent-claim-status',
+    title: 'How a claim is tagged',
+    meaning: 'Every claim and answer line of the agent contract: recorded with its source, a rule HEY applied, or not held.',
+    codes: AGENT_CLAIM_STATUSES,
+    notKnown: ['UNKNOWN'],
+    words: (code) => AGENT_CLAIM_STATUS_WORDS[code as (typeof AGENT_CLAIM_STATUSES)[number]] ?? '',
+    fields: ['AgentIntelligenceResponse.answerStatus', 'AgentIntelligenceResponse.claims.items.status'],
+    sdkList: 'HEY_AGENT_CLAIM_STATUSES',
+  },
+  {
+    id: 'agent-freshness-status',
+    title: 'How old the reading behind a claim is',
+    meaning: 'The agent contract’s freshness scale, per claim and per data family. A second scale from the coverage read’s `source-freshness`; the two never mix.',
+    codes: AGENT_FRESHNESS_STATUSES,
+    notKnown: ['unknown'],
+    words: (code) => AGENT_FRESHNESS_STATUS_WORDS[code as (typeof AGENT_FRESHNESS_STATUSES)[number]] ?? '',
+    fields: ['AgentIntelligenceResponse.claims.items.freshness', 'AgentIntelligenceResponse.freshness.items.freshnessStatus'],
+    sdkList: 'HEY_AGENT_FRESHNESS_STATUSES',
+  },
+  {
+    id: 'agent-unknown-category',
+    title: 'What kind of gap an unknown is',
+    meaning: 'The five kinds of gap an agent answer lists, each with what not to conclude from it. A gap is never negative evidence.',
+    codes: AGENT_UNKNOWN_CATEGORIES,
+    notKnown: AGENT_UNKNOWN_CATEGORIES,
+    words: (code) => DO_NOT_CONCLUDE[code as (typeof AGENT_UNKNOWN_CATEGORIES)[number]] ?? '',
+    fields: ['AgentIntelligenceResponse.unknowns.items.category'],
+    sdkList: 'HEY_AGENT_UNKNOWN_CATEGORIES',
+  },
+  {
+    id: 'agent-evidence-kind',
+    title: 'What a claim rests on',
+    meaning: 'The kind of basis every agent claim restates, with or without a typed evidence id; it never makes a claim stronger than its tag.',
+    codes: AGENT_EVIDENCE_KINDS,
+    notKnown: ['not_held'],
+    words: (code) => AGENT_EVIDENCE_KIND_MEANINGS[code as (typeof AGENT_EVIDENCE_KINDS)[number]] ?? '',
+    fields: ['AgentIntelligenceResponse.claims.items.evidenceKind'],
+    sdkList: 'HEY_AGENT_EVIDENCE_KINDS',
+  },
+  {
+    id: 'source-freshness',
+    title: 'Whether a data family is fresh',
+    meaning:
+      'A data family’s freshness on the coverage read (`/api/projects/{slug}/coverage`, `freshness[].state`) and the explain engine’s lineage (`freshness.state`): fresh inside its limit, stale past it, unknown when never read. Not the agent contract’s scale.',
+    codes: SOURCE_FRESHNESS_STATES,
+    notKnown: ['unknown'],
+    words: (code) => SOURCE_FRESHNESS_WORDS[code as (typeof SOURCE_FRESHNESS_STATES)[number]] ?? '',
+    fields: [],
+    sdkList: 'HEY_SOURCE_FRESHNESS_STATES',
+  },
+  {
+    id: 'still-building-state',
+    title: 'Still Building as three states',
+    meaning: 'Sent as `stillBuildingState` beside `stillBuilding`, which keeps its v1 meaning: held, measured and not met, or not measured (`stillBuildingWithheld` says why).',
+    codes: STILL_BUILDING_STATES,
+    notKnown: ['NOT_MEASURED'],
+    words: (code) => STILL_BUILDING_STATE_WORDS[code as (typeof STILL_BUILDING_STATES)[number]] ?? '',
+    fields: ['StillBuildingState'],
+    sdkList: 'HEY_STILL_BUILDING_STATES',
+  },
+  {
+    id: 'under-the-radar-state',
+    title: 'Under the Radar as three states',
+    meaning: 'Sent as `underTheRadar.state`: held, measured and not met, or not measured (`underTheRadar.reason` says why).',
+    codes: UNDER_THE_RADAR_STATES,
+    notKnown: ['NOT_MEASURED'],
+    words: (code) => UNDER_THE_RADAR_STATE_WORDS[code as (typeof UNDER_THE_RADAR_STATES)[number]] ?? '',
+    fields: ['UnderTheRadar.state'],
+    sdkList: 'HEY_UNDER_THE_RADAR_STATES',
+  },
+  {
+    id: 'under-the-radar-reason',
+    title: 'Why Under the Radar is not measured',
+    meaning: 'Sent as `underTheRadar.reason` beside `state: NOT_MEASURED`: the Discovery Gap’s withheld reasons, and `not_in_cohort` when the project sits in no cohort.',
+    codes: keysOf(UNDER_THE_RADAR_REASON_WORDS),
+    notKnown: keysOf(UNDER_THE_RADAR_REASON_WORDS),
+    words: (code) => UNDER_THE_RADAR_REASON_WORDS[code as keyof typeof UNDER_THE_RADAR_REASON_WORDS] ?? '',
+    fields: ['UnderTheRadar.reason'],
+    sdkList: 'HEY_UNDER_THE_RADAR_REASONS',
+  },
+  {
+    id: 'verified-builder-withheld',
+    title: 'Why a page that ships is not a Verified Builder',
+    meaning: 'Sent as `verifiedBuilderWithheld`: the gate’s stored reason, an integration record first; null when the badge is not withheld.',
+    codes: VERIFIED_BUILDER_WITHHELD_REASONS,
+    notKnown: ['activity_not_measured'],
+    words: (code) => VERIFIED_BUILDER_WITHHELD_WORDS[code as (typeof VERIFIED_BUILDER_WITHHELD_REASONS)[number]] ?? '',
+    fields: ['Project.verifiedBuilderWithheld', 'ProjectDetail.verifiedBuilderWithheld'],
+    sdkList: 'HEY_VERIFIED_BUILDER_WITHHELD_REASONS',
+  },
+  {
+    id: 'official-x-status',
+    title: 'What HEY’s last read of an X account found',
+    meaning: 'Sent as `officialX.status`; null when HEY holds no read, with `statusReason`. Do not link an account read SUSPENDED or NOT_FOUND.',
+    codes: keysOf(OFFICIAL_X_STATUS_WORDS),
+    notKnown: ['UNAVAILABLE'],
+    words: (code) => OFFICIAL_X_STATUS_WORDS[code as keyof typeof OFFICIAL_X_STATUS_WORDS] ?? '',
+    fields: ['OfficialX.status'],
+    sdkList: 'HEY_OFFICIAL_X_STATUSES',
+  },
+  {
+    id: 'official-x-status-reason',
+    title: 'Why an X account has no read',
+    meaning: 'Sent as `officialX.statusReason` beside `status: null`: never read yet, or the read failed. Never a state of the account.',
+    codes: OFFICIAL_X_STATUS_REASONS,
+    notKnown: OFFICIAL_X_STATUS_REASONS,
+    words: (code) => OFFICIAL_X_STATUS_REASON_WORDS[code as (typeof OFFICIAL_X_STATUS_REASONS)[number]] ?? '',
+    fields: ['OfficialX.statusReason'],
+    sdkList: 'HEY_OFFICIAL_X_STATUS_REASONS',
+  },
+  {
+    id: 'official-x-corroboration',
+    title: 'What corroborates an X account',
+    meaning: 'Sent as `officialX.corroboration`: trust in the X account itself as the project’s own, and nothing else; null when it does not hold or HEY cannot say.',
+    codes: OFFICIAL_X_CORROBORATIONS,
+    notKnown: [],
+    words: (code) => OFFICIAL_X_CORROBORATION_WORDS[code as (typeof OFFICIAL_X_CORROBORATIONS)[number]] ?? '',
+    fields: ['OfficialX.corroboration'],
+    sdkList: 'HEY_OFFICIAL_X_CORROBORATIONS',
+  },
+  {
+    id: 'launch-stage',
+    title: 'Where a token’s launch stands',
+    meaning: 'Sent as `launchStage`: on its launch curve, graduated, or trading in a DEX pool. Absent when HEY does not know.',
+    codes: keysOf(LAUNCH_STAGE_WORDS),
+    notKnown: [],
+    words: (code) => LAUNCH_STAGE_WORDS[code as keyof typeof LAUNCH_STAGE_WORDS] ?? '',
+    fields: ['Project.launchStage', 'ProjectDetail.launchStage'],
+    sdkList: 'HEY_LAUNCH_STAGES',
+  },
+  {
+    id: 'precision',
+    title: 'How much of a time HEY knows',
+    meaning:
+      'Machine rule 2’s one precision vocabulary: the change ledger’s, a ship’s `precision` (four of the six), an agent claim’s, and Market Integrity’s `events[].precisionCode` beside its older words.',
+    codes: PRECISIONS,
+    notKnown: [],
+    words: (code) => PRECISION_WORDS[code as (typeof PRECISIONS)[number]] ?? '',
+    fields: ['Ship.precision', 'AgentIntelligenceResponse.claims.items.precision', 'MarketIntegrity.events.items.precisionCode'],
+    sdkList: 'HEY_PRECISIONS',
+  },
+  {
+    id: 'code-substance-basis',
+    title: 'What a low-information code week rests on',
+    meaning: 'Sent as `codeSubstance.basis` beside `verdict: LOW_INFORMATION`; null otherwise.',
+    codes: CODE_SUBSTANCE_BASES,
+    notKnown: [],
+    words: (code) => CODE_SUBSTANCE_BASIS_WORDS[code as (typeof CODE_SUBSTANCE_BASES)[number]] ?? '',
+    fields: ['CodeSubstance.basis'],
+    sdkList: 'HEY_CODE_SUBSTANCE_BASES',
+  },
+  {
+    id: 'chain-activity-withheld',
+    title: 'Why a page on another chain carries no activity status',
+    meaning:
+      'Sent as `activityStatusWithheld` on `/api/projects?chain=`, `status_withheld` on the scan card and `hey_status_withheld` on the builder card: the scorer has not judged the page yet. Read as unknown, never a status.',
+    codes: CHAIN_ACTIVITY_WITHHELD_REASONS,
+    notKnown: CHAIN_ACTIVITY_WITHHELD_REASONS,
+    words: (code) => CHAIN_ACTIVITY_WITHHELD_WORDS[code as (typeof CHAIN_ACTIVITY_WITHHELD_REASONS)[number]] ?? '',
+    fields: ['ChainProject.activityStatusWithheld', 'ScanCard.status_withheld', 'PartnerBuilderCard.hey_status_withheld'],
+    sdkList: 'HEY_CHAIN_ACTIVITY_WITHHELD_REASONS',
+  },
+  {
+    id: 'partner-activity-status',
+    title: 'The scan card’s status',
+    meaning:
+      'The scan card’s `status` (`/api/v1/scan`): HEY’s activity status in lower case, the status the project page shows. Not the builder card’s `status` (`partner-builder-status`), a coarser bucket; the builder card sends this status upper-cased as `hey_status`.',
+    codes: PARTNER_ACTIVITY_STATUSES,
+    notKnown: ['unknown'],
+    words: (code) => (ACTIVITY_STATUS_WORDS[code.toUpperCase() as ActivityStatusWordsKey] ?? { label: '' }).label,
+    fields: ['ScanCard.status'],
+    sdkList: 'HEY_PARTNER_ACTIVITY_STATUSES',
+  },
+  {
+    id: 'partner-builder-status',
+    title: 'The builder card’s freshness bucket',
+    meaning:
+      'The builder card’s `status` (`/api/v1/builder`): `active` is SHIPPING, ACTIVE or RESUMED, `stale` QUIET, `dormant` DORMANT, `unknown` UNKNOWN. Not the scan card’s `status` (`partner-activity-status`); read `hey_status` for the status itself.',
+    codes: PARTNER_BUILDER_STATUSES,
+    notKnown: ['unknown'],
+    words: (code) => PARTNER_BUILDER_STATUS_WORDS[code as (typeof PARTNER_BUILDER_STATUSES)[number]] ?? '',
+    fields: ['PartnerBuilderCard.status'],
+    sdkList: 'HEY_PARTNER_BUILDER_STATUSES',
+  },
+  {
+    id: 'scan-card-reason',
+    title: 'Why the scan card found no project',
+    meaning: 'Sent as `reason` beside `found: false`: another chain, the zero address, or an issuer’s own token. An unpublished token carries `scan_url` instead.',
+    codes: SCAN_CARD_REASONS,
+    notKnown: [],
+    words: (code) => SCAN_CARD_REASON_WORDS[code as (typeof SCAN_CARD_REASONS)[number]] ?? '',
+    fields: ['ScanCard.reason'],
+    sdkList: 'HEY_SCAN_CARD_REASONS',
+  },
+  {
+    id: 'scan-research-state',
+    title: 'What HEY holds for an unpublished token',
+    meaning: 'Sent as `research_state` on the not-found scan card, beside `scan_url`: a reading of HEY’s own index, never a verdict on the token.',
+    codes: SCAN_RESEARCH_STATES,
+    notKnown: [],
+    words: (code) => SCAN_RESEARCH_STATE_WORDS[code as (typeof SCAN_RESEARCH_STATES)[number]] ?? '',
+    fields: ['ScanCard.research_state'],
+    sdkList: 'HEY_SCAN_RESEARCH_STATES',
+  },
+  {
+    id: 'partner-coverage',
+    title: 'Whether a partner card’s counts are measurements',
+    meaning: 'Sent as `coverage` on the scan card: measured, no builder source HEY reads, or not researched yet. Beside `no_source` or `not_researched` a 0 is not a finding.',
+    codes: PARTNER_COVERAGE_STATES,
+    notKnown: ['no_source', 'not_researched', 'not_read'],
+    words: (code) => PARTNER_COVERAGE_WORDS[code as (typeof PARTNER_COVERAGE_STATES)[number]] ?? '',
+    fields: ['ScanCard.coverage'],
+    sdkList: 'HEY_PARTNER_COVERAGE_STATES',
+  },
+  {
+    id: 'token-lookup-status',
+    title: 'Whether a token lookup found a project',
+    meaning: 'Sent as `status` on `/api/token/{chainId}/{address}`: `unknown` is an answer about HEY’s index, not an error and not a statement about the token.',
+    codes: TOKEN_LOOKUP_STATUSES,
+    notKnown: ['unknown'],
+    words: (code) => TOKEN_LOOKUP_STATUS_WORDS[code as (typeof TOKEN_LOOKUP_STATUSES)[number]] ?? '',
+    fields: ['TokenLookup.status'],
+    sdkList: 'HEY_TOKEN_LOOKUP_STATUSES',
+  },
+  {
+    id: 'api-error-reason',
+    title: 'Which case an error answers',
+    meaning: 'Sent as `reason` on the error envelope beside its `error` code, which keeps its meaning: a held key or partner, a route group a partner key is not permitted, the Terminal’s holder routes, a page published on another chain only, the logo route’s refusals.',
+    codes: API_ERROR_REASONS,
+    notKnown: [],
+    words: (code) => API_ERROR_REASON_WORDS[code as (typeof API_ERROR_REASONS)[number]] ?? '',
+    fields: ['Error.reason'],
+    sdkList: 'HEY_API_ERROR_REASONS',
+  },
+  {
+    id: 'webhook-disabled-cause',
+    title: 'Why a webhook subscription is disabled',
+    meaning:
+      'Sent as `disabledCause` on a webhook subscription (`/api/webhooks`) beside the sentence `disabledReason`: the owner, failed deliveries, or a revoked API key. Absent when not DISABLED or when the stored sentence names none of them.',
+    codes: WEBHOOK_DISABLED_CAUSES,
+    notKnown: [],
+    words: (code) => WEBHOOK_DISABLED_CAUSE_WORDS[code as (typeof WEBHOOK_DISABLED_CAUSES)[number]] ?? '',
+    fields: [],
+    sdkList: 'HEY_WEBHOOK_DISABLED_CAUSES',
+  },
+  {
+    id: 'scan-unavailable-reason',
+    title: 'Why a live scan did not answer',
+    meaning:
+      'Sent as `unavailableReason` beside `status: unavailable` on `POST /api/scan` (the site’s and the bot’s live scan), with `resumesAt` where HEY knows when an allowance opens. None is a statement about the address.',
+    codes: SCAN_UNAVAILABLE_REASONS,
+    notKnown: SCAN_UNAVAILABLE_REASONS,
+    words: (code) => SCAN_UNAVAILABLE_REASON_WORDS[code as (typeof SCAN_UNAVAILABLE_REASONS)[number]] ?? '',
+    fields: [],
+    sdkList: 'HEY_SCAN_UNAVAILABLE_REASONS',
+  },
+  {
+    id: 'proof-of-ship-tie-kind',
+    title: 'What ties a payout address',
+    meaning: 'Sent as `ties[].kind` on Proof of Ship’s tie route: the claim signer or the token deployer. An address there is one project’s payout tie, never a profile.',
+    codes: PROOF_OF_SHIP_TIE_KINDS,
+    notKnown: [],
+    words: (code) => PROOF_OF_SHIP_TIE_KIND_WORDS[code as (typeof PROOF_OF_SHIP_TIE_KINDS)[number]] ?? '',
+    fields: ['ProofOfShipTie.ties.items.kind'],
+    sdkList: 'HEY_PROOF_OF_SHIP_TIE_KINDS',
+  },
+  {
+    id: 'proof-of-ship-tie-reason',
+    title: 'Why no payout address is tied',
+    meaning: 'Sent as `reason` on Proof of Ship’s tie route when `ties` is empty: the first condition that failed.',
+    codes: PROOF_OF_SHIP_TIE_REASONS,
+    notKnown: [],
+    words: (code) => PROOF_OF_SHIP_TIE_REASON_WORDS[code as (typeof PROOF_OF_SHIP_TIE_REASONS)[number]] ?? '',
+    fields: ['ProofOfShipTie.reason'],
+    sdkList: 'HEY_PROOF_OF_SHIP_TIE_REASONS',
+  },
+  {
+    id: 'proof-of-ship-deployer-tie',
+    title: 'Why the token deployer ties nothing',
+    meaning: 'Sent as `deployerTie` beside `reason: no_tie`. It explains and never ties; it names no address.',
+    codes: PROOF_OF_SHIP_DEPLOYER_TIE_GAPS,
+    notKnown: ['not_measured'],
+    words: (code) => PROOF_OF_SHIP_DEPLOYER_TIE_GAP_WORDS[code as (typeof PROOF_OF_SHIP_DEPLOYER_TIE_GAPS)[number]] ?? '',
+    fields: ['ProofOfShipTie.deployerTie'],
+    sdkList: 'HEY_PROOF_OF_SHIP_DEPLOYER_TIE_GAPS',
+  },
+  {
+    id: 'proof-of-ship-attestation-state',
+    title: 'Whether HEY signs attestations now',
+    meaning: 'Sent as `attestation` on Proof of Ship’s tie route, cached up to a minute behind the attestation route’s own answer.',
+    codes: PROOF_OF_SHIP_ATTESTATION_STATES,
+    notKnown: [],
+    words: (code) => PROOF_OF_SHIP_ATTESTATION_STATE_WORDS[code as (typeof PROOF_OF_SHIP_ATTESTATION_STATES)[number]] ?? '',
+    fields: ['ProofOfShipTie.attestation'],
+    sdkList: 'HEY_PROOF_OF_SHIP_ATTESTATION_STATES',
+  },
+  {
+    id: 'proof-of-ship-window-withheld',
+    title: 'Why a Proof of Ship window is not measured',
+    meaning: 'Sent as `reason` on the unsigned restatement beside a null `ships`: never 0.',
+    codes: PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS,
+    notKnown: PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS,
+    words: (code) => PROOF_OF_SHIP_WINDOW_WITHHELD_SENTENCES[code as (typeof PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS)[number]] ?? '',
+    fields: ['ProofOfShipShips.reason'],
+    sdkList: 'HEY_PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS',
+  },
+  {
+    id: 'market-integrity-collapse',
+    title: 'How far the token market fell',
+    meaning: 'Sent as `marketIntegrity.collapse`: the tracked token market against the level it held. It describes the market, never whether development stopped.',
+    codes: MARKET_INTEGRITY_COLLAPSE_LEVELS,
+    notKnown: [],
+    words: (code) => MARKET_INTEGRITY_COLLAPSE_WORDS[code as (typeof MARKET_INTEGRITY_COLLAPSE_LEVELS)[number]] ?? '',
+    fields: ['MarketIntegrity.marketIntegrity.collapse'],
+    sdkList: 'HEY_MARKET_INTEGRITY_COLLAPSE_LEVELS',
+  },
+  {
+    id: 'market-integrity-lock-state',
+    title: 'The token’s lock as Market Integrity read it',
+    meaning: 'Sent as `marketIntegrity.lockState`. A lock is context, never a verdict.',
+    codes: MARKET_INTEGRITY_LOCK_STATES,
+    notKnown: [],
+    words: (code) => MARKET_INTEGRITY_LOCK_STATE_WORDS[code as (typeof MARKET_INTEGRITY_LOCK_STATES)[number]] ?? '',
+    fields: ['MarketIntegrity.marketIntegrity.lockState'],
+    sdkList: 'HEY_MARKET_INTEGRITY_LOCK_STATES',
+  },
+  {
+    id: 'market-integrity-event-kind',
+    title: 'What a Market Integrity event is',
+    meaning:
+      'Sent as `events[].kind` (with `label`, its words) and `conflicts[].type` for the building-versus-market kinds. The Terminal-only exit-pattern classification is never a public kind.',
+    codes: keysOf(MARKET_INTEGRITY_EVENT_KIND_WORDS),
+    notKnown: [],
+    words: (code) => MARKET_INTEGRITY_EVENT_KIND_WORDS[code as keyof typeof MARKET_INTEGRITY_EVENT_KIND_WORDS] ?? '',
+    fields: ['MarketIntegrity.events.items.kind'],
+    sdkList: 'HEY_MARKET_INTEGRITY_EVENT_KINDS',
+  },
+  // 2026-11-30 (state-machine cleanup, "kau check semua sekali then fix semua"): the two context-reason machines, public on
+  // `/api/projects/{slug}` (`sources[].contextReason`), the held timeline lens and the evidence receipts, had no
+  // declaration; the database now refuses a value these lists do not name.
+  {
+    id: 'source-context-reason',
+    title: 'Why a source is context only',
+    meaning:
+      'Why HEY shows a project’s source for background and counts nothing from it, as `contextReason` beside `contextOnly: true`, with `contextWords` the sentence that says what would make it count. A gap in what ties the source to the project, never a verdict on it.',
+    codes: SOURCE_CONTEXT_REASONS,
+    notKnown: [],
+    words: (code) => (SOURCE_CONTEXT_REASON_WORDS as Readonly<Record<string, string>>)[code] ?? '',
+    fields: [],
+    sdkList: 'HEY_SOURCE_CONTEXT_REASONS',
+  },
+  {
+    id: 'ship-context-reason',
+    title: 'Why a recorded ship is not counted',
+    meaning:
+      'Why HEY keeps a ship on record and does not count it as building (`contextReason` on the held timeline lens and on a ship’s receipt). A reason behind `source:` is the reason of the source the ship was read from (`source:context_only` when the writer named none); the source’s own words say why.',
+    codes: SHIP_CONTEXT_REASON_CODES,
+    notKnown: [],
+    words: shipContextWords,
+    fields: [],
+    sdkList: 'HEY_SHIP_CONTEXT_REASONS',
   },
 ];
 

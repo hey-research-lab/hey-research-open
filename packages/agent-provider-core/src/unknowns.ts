@@ -1,3 +1,5 @@
+import { AGENT_UNKNOWN_CATEGORIES, DO_NOT_CONCLUDE, type AgentUnknownCategoryCode } from '@hey/scoring/agent-words';
+
 import { heyText, derivedText, type AgentText } from './text';
 
 /**
@@ -21,8 +23,9 @@ import { heyText, derivedText, type AgentText } from './text';
  * A gap is never negative evidence. Each carries `doNotConclude`, the one
  * sentence an agent must keep beside it.
  */
-export const AGENT_UNKNOWN_CATEGORIES = ['UNKNOWN', 'NOT_MEASURED', 'NOT_VERIFIED', 'STALE', 'INSUFFICIENT_EVIDENCE'] as const;
-export type AgentUnknownCategory = (typeof AGENT_UNKNOWN_CATEGORIES)[number];
+// The list and `DO_NOT_CONCLUDE` live in `@hey/scoring/agent-words` (2026-11-30, the state registry), re-exported unchanged.
+export { AGENT_UNKNOWN_CATEGORIES, DO_NOT_CONCLUDE } from '@hey/scoring/agent-words';
+export type AgentUnknownCategory = AgentUnknownCategoryCode;
 
 export type CoverageStateCode =
   | 'MEASURED'
@@ -64,14 +67,6 @@ export function categoryOfCoverage(state: CoverageStateCode, reason?: string): A
   }
 }
 
-export const DO_NOT_CONCLUDE: Readonly<Record<AgentUnknownCategory, string>> = {
-  NOT_MEASURED: 'HEY has not measured this. Do not read it as zero, as absent or as negative evidence about the project.',
-  INSUFFICIENT_EVIDENCE: 'HEY has read too little of this to say. Do not treat a partial figure as the whole, or the gap as a finding.',
-  STALE: 'HEY’s newest reading is older than its freshness limit. Do not treat it as current.',
-  // The category stays NOT_VERIFIED (machine rule 10); its sentence says "tied", never "verified" (R2, 2026-10-31 audit L7-3).
-  NOT_VERIFIED: 'HEY holds nothing yet that ties this link to the project. Do not treat it as the project’s own, and do not treat it as false either.',
-  UNKNOWN: 'HEY cannot say. A missing value is not negative evidence.',
-};
 
 /**
  * The categories a list of unknowns holds, with their counts, in the fixed

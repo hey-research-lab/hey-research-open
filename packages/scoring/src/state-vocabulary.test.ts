@@ -28,7 +28,8 @@ describe('the public state vocabularies', () => {
   it('documents each public field once', () => {
     const fields = STATE_VOCABULARIES.flatMap((entry) => entry.fields);
     expect(new Set(fields).size).toBe(fields.length);
-    for (const field of fields) expect(field).toMatch(/^[A-Z][A-Za-z]+\.[a-z][A-Za-z]+$/);
+    // `Schema`, `Schema.field` or a deeper path (2026-11-30): through `properties`, `items` and a `oneOf`'s branches.
+    for (const field of fields) expect(field).toMatch(/^[A-Z][A-Za-z]+(\.[a-z][A-Za-z_]*)*$/);
     expect(knownValuesByField().get('Project.activityStatus')).toEqual(stateVocabulary('activity-status')?.codes);
   });
 

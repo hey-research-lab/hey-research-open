@@ -1,3 +1,4 @@
+import { MARKET_INTEGRITY_EVENT_KIND_WORDS } from './market-integrity-words';
 import { TOKEN_MARKET, type TokenMarketStatusValue } from './token-market';
 
 /**
@@ -134,6 +135,14 @@ export const MARKET_INTEGRITY = {
 export type CollapseLevel = 'NONE' | 'DECLINE' | 'COLLAPSE' | 'SEVERE';
 export type ExitPatternLevel = 'NONE' | 'EXIT_PATTERN' | 'EXIT_PATTERN_HIGH_CONFIDENCE';
 export type LockState = 'NONE' | 'ACTIVE' | 'EXPIRED' | 'WITHDRAWN';
+/*
+ * The values the engine stores (`token_market_integrity`, `token_market_integrity_events`; 2026-11-30, state-machine
+ * cleanup): the database refuses any other, built from `@hey/db`'s copies, which `packages/domain/src/state-checks.test.ts`
+ * holds to these lists.
+ */
+export const COLLAPSE_LEVELS = ['NONE', 'DECLINE', 'COLLAPSE', 'SEVERE'] as const satisfies readonly CollapseLevel[];
+export const EXIT_PATTERN_LEVELS = ['NONE', 'EXIT_PATTERN', 'EXIT_PATTERN_HIGH_CONFIDENCE'] as const satisfies readonly ExitPatternLevel[];
+export const LOCK_STATES = ['NONE', 'ACTIVE', 'EXPIRED', 'WITHDRAWN'] as const satisfies readonly LockState[];
 export type MigrationKind = 'POOL' | 'OTHER_POOLS' | 'GRADUATION';
 export type IntegrityConfidence = 'high' | 'medium' | 'low';
 
@@ -167,6 +176,22 @@ export type IntegrityEventKind =
   | 'EXIT_PATTERN'
   | 'EXIT_PATTERN_HIGH_CONFIDENCE'
   | BuilderMarketConflict;
+
+/** Every event kind the engine writes (`token_market_integrity_events.kind`), the builder-market conflicts last. */
+export const INTEGRITY_EVENT_KINDS = [
+  'LIQUIDITY_COLLAPSE',
+  'MARKET_ACTIVITY_COLLAPSE',
+  'TRADING_STOPPED',
+  'MIGRATION_DETECTED',
+  'LOCK_EXPIRED',
+  'LOCK_WITHDRAWN',
+  'MARKET_DATA_CONFLICT',
+  'EXIT_PATTERN',
+  'EXIT_PATTERN_HIGH_CONFIDENCE',
+  ...BUILDER_MARKET_CONFLICTS,
+] as const satisfies readonly IntegrityEventKind[];
+/** Every event confidence the engine writes (`token_market_integrity_events.confidence`). */
+export const INTEGRITY_CONFIDENCES = ['high', 'medium', 'low'] as const satisfies readonly IntegrityConfidence[];
 
 /** One UTC day of HEY's own market index (`token_market_days`), oldest first. */
 export type IntegrityDay = {
@@ -782,27 +807,12 @@ export function correlate<T extends { at: Date }>(anchor: Date, items: readonly 
   });
 }
 
-/** Plain words for each conflict, for every surface to share. */
-export const CONFLICT_COPY: Record<BuilderMarketConflict, string> = {
-  BUILDER_ACTIVE_MARKET_GONE: 'HEY observed recent builder activity while the tracked token market had already lost most of its liquidity.',
-  RECENT_SHIP_AFTER_LIQUIDITY_REMOVAL: 'The project shipped after the tracked token lost its liquidity.',
-  RECENT_RELEASE_AFTER_MARKET_ABANDONED: 'The project published a release after HEY last saw a market for its token.',
-  BUILDING_WITH_LOW_LIQUIDITY: 'The project is building while its token trades with little liquidity.',
-  BUILDER_DORMANT_MARKET_ACTIVE: 'The token keeps trading while HEY has seen no meaningful building for a long time.',
-  MARKET_ACTIVITY_WITHOUT_RECENT_BUILDING: 'The token keeps trading while recent building has gone quiet.',
-  BUILDER_RESUMED_AFTER_MARKET_COLLAPSE: 'Building resumed after the tracked token market collapsed.',
-};
+/** Plain words for each conflict: the table lives in `market-integrity-words.ts` (2026-11-30, the state registry). */
+export { CONFLICT_COPY } from './market-integrity-words';
 
-/** Plain words for each market-integrity event kind. */
+/** Plain words for each market-integrity event kind: the public kinds' words, and the Terminal-only exit-pattern classification's. */
 export const INTEGRITY_EVENT_COPY: Record<IntegrityEventKind, string> = {
-  LIQUIDITY_COLLAPSE: 'Liquidity fell far below the level it held',
-  MARKET_ACTIVITY_COLLAPSE: 'Trading fell far below its busiest week',
-  TRADING_STOPPED: 'No trades recorded for a week or more',
-  MIGRATION_DETECTED: 'Liquidity appears to have moved',
-  LOCK_EXPIRED: 'A lock on this token expired',
-  LOCK_WITHDRAWN: 'A locked deposit was withdrawn',
-  MARKET_DATA_CONFLICT: 'Market sources disagree',
+  ...MARKET_INTEGRITY_EVENT_KIND_WORDS,
   EXIT_PATTERN: 'Potential exit pattern detected',
   EXIT_PATTERN_HIGH_CONFIDENCE: 'Potential exit pattern detected (several independent signals)',
-  ...CONFLICT_COPY,
 };

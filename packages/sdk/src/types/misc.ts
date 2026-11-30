@@ -304,7 +304,7 @@ export type HeyBountyDetail = { item: HeyBounty; rules: HeyBountyRules; disclaim
 
 /* ------------------------------------------------------------------ status */
 
-export type HeyStatusLevel = 'ok' | 'waiting' | 'warn' | 'critical' | 'unknown';
+export type HeyStatusLevel = 'ok' | 'waiting' | 'warn' | 'critical' | 'unknown' | (string & {});
 
 export type HeyStatusSource = {
   id: string;
@@ -486,12 +486,21 @@ export type HeyBuilderCard = {
   /** ISO 8601, or null when HEY holds no meaningful activity for the project yet. */
   last_activity_at: string | null;
   /** Four values, never `abandoned`: HEY cannot see that a team stopped. */
-  status: 'active' | 'stale' | 'dormant' | 'unknown';
+  status: 'active' | 'stale' | 'dormant' | 'unknown' | (string & {});
   hey_status: HeyActivityStatus;
   hey_status_label: string;
   hey_status_help: string;
   hey_project_name: string;
-  token_verification: 'VERIFIED' | 'UNVERIFIED' | 'MISMATCH';
+  token_verification: 'VERIFIED' | 'UNVERIFIED' | 'MISMATCH' | (string & {});
+  /**
+   * Additive (2026-11-30): the reason the token check was written with (`HEY_TOKEN_VERIFICATION_REASONS`); `not_checked`
+   * means the check never ran — read `UNVERIFIED` beside it as not checked, never as "not named". Null when none is held.
+   */
+  token_verification_reason: string | null;
+  /** Additive (2026-11-30): the token check in the page's words ("Not checked yet" for a check that never ran). Print this. */
+  token_verification_label: string;
+  /** Additive (2026-11-30): `not_scored_on_chain` when `hey_status` is not a scored status (a page on another chain the scorer has not judged); null otherwise. */
+  hey_status_withheld: string | null;
   /** False exactly on `MISMATCH` (2026-09-27, additive): do not print the activity as this token's, or link from the token to the project. */
   activity_applies_to_token: boolean;
   hey_project_url: string;
@@ -535,7 +544,7 @@ export type HeyBuilderCard = {
   /** The newest builder-story change in the change ledger (no market, usage, coverage or narrative events); null when none or unavailable — see `latest_change_state`. */
   latest_change: HeyPartnerChange | null;
   /** `unavailable` means the ledger has not run or could not be read: unknown, not none. */
-  latest_change_state: 'recorded' | 'none_recorded' | 'unavailable';
+  latest_change_state: 'recorded' | 'none_recorded' | 'unavailable' | (string & {});
   /** The newest standing HEY Signal about building, contracts, launch or research; null when none stands. */
   latest_signal: HeyPartnerSignal | null;
   /** This token's market state: context only, never a builder input. `INSUFFICIENT_DATA` is "not measured". */

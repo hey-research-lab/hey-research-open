@@ -861,6 +861,12 @@ describe('get_contract', () => {
     expect(text).toContain('Function names are withheld on the public API.');
     const unread = renderProjectContracts(fx.projectContracts);
     expect(unread).toContain("- UNKNOWN calls per method: HEY has not read this contract's calls by method.");
+    // A count the answer does not carry is not read, never "0 of its own functions" (2026-11-30, state-machine audit #16).
+    const methods = fx.contract.activity.methods as Record<string, unknown>;
+    const { distinctFunctions: _dropped, ...withoutCount } = methods;
+    const noCount = renderContract({ ...fx.contract, activity: { ...fx.contract.activity, methods: withoutCount as typeof fx.contract.activity.methods } });
+    expect(noCount).toContain('how many of its own functions were called: not read.');
+    expect(noCount).not.toContain('0 of its own functions');
   });
 
   it('says no single project, rather than none, when a contract has no associated project (audit §45 #20)', () => {

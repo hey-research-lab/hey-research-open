@@ -730,7 +730,7 @@ function methodWords(m: HeyContract['activity']['methods']): string {
       : undefined,
     m.creationCalls ? `${m.creationCalls} call${m.creationCalls === 1 ? '' : 's'} to its creation code (the deployment, not a method) counted apart.` : undefined,
   ].filter(Boolean);
-  return `- FACT calls per method, ${m.window.from} to ${m.window.to} (${m.window.days} days, decoded calls): ${m.calls} calls — ERC-20 standard ${b.erc20Standard} (${share(b.erc20Standard)}), the contract's own named functions ${b.named} (${share(b.named)}), undecoded ${b.undecoded}; ${m.distinctFunctions ?? 0} of its own function${m.distinctFunctions === 1 ? '' : 's'} called.${extras.length ? ` ${extras.join(' ')}` : ''} Function names are withheld on the public API. HEY holds these counts from ${m.collectedFrom}.`;
+  return `- FACT calls per method, ${m.window.from} to ${m.window.to} (${m.window.days} days, decoded calls): ${m.calls} calls — ERC-20 standard ${b.erc20Standard} (${share(b.erc20Standard)}), the contract's own named functions ${b.named} (${share(b.named)}), undecoded ${b.undecoded}; ${m.distinctFunctions === undefined ? 'how many of its own functions were called: not read' : `${m.distinctFunctions} of its own function${m.distinctFunctions === 1 ? '' : 's'} called`}.${extras.length ? ` ${extras.join(' ')}` : ''} Function names are withheld on the public API. HEY holds these counts from ${m.collectedFrom}.`;
 }
 
 /** `GET /api/contracts/{chainId}/{address}` as text. Counts, never function lists; no account but the deployer. */

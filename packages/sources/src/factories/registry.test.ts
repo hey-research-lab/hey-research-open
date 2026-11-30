@@ -152,10 +152,12 @@ describe('launch factory registry', () => {
   });
 
   it('labels only what a verified source names (coordinator rulings, 2026-09-30)', () => {
-    // Both LaunchCreated emitters are Long.xyz's contracts by their Sourcify-verified source; Bankr names no launcher here.
+    // Both LaunchCreated emitters are Long.xyz's contracts by their Sourcify-verified source: the legacy BANKR id stays
+    // Long.xyz's. Bankr's own factory (2026-12-01) is BNKR_V4 under the key bankr-launch, never the bare key bankr.
     expect(factoryById('BANKR')).toMatchObject({ launchpad: 'long', name: 'Long.xyz', factoryAddress: '0x22e99278308b393ea1260859b181ad7e78f5eeed' });
     expect(factoryById('LONG_FACTORY')).toMatchObject({ launchpad: 'long', eventTopic0: factoryById('BANKR')!.eventTopic0 });
     expect(LAUNCH_FACTORIES.some((factory) => factory.launchpad === 'bankr')).toBe(false);
+    expect(LAUNCH_FACTORIES.filter((factory) => factory.id !== 'BNKR_V4').some((factory) => factory.launchpad === 'bankr-launch')).toBe(false);
     // Uniswap's v3.0.0 launcher has its own label, never Pools.
     expect(factoryById('UNISWAP_LAUNCHER_V3_0')).toMatchObject({ launchpad: 'uniswap-launcher', name: 'Uniswap Liquidity Launcher', factoryAddress: '0x00004c4ccc709Ef590F7C81102C0689F0263D4e9' });
     expect(factoryById('UNISWAP_LAUNCHER_V3_0')!.eventTopic0).toBe(factoryById('POOLS_TRADE')!.eventTopic0);
@@ -197,6 +199,32 @@ describe('launch factory registry', () => {
     // Clanker (clanker.world) is another launchpad and keeps its own key; the test deployment clank.trade does not list stays out.
     expect(factoryById('CLANKER_V4')?.launchpad).toBe('clanker');
     expect(LAUNCH_FACTORIES.some((factory) => factory.factoryAddress.toLowerCase() === '0xa0e75f9f1cb5aec7307da01c8171070a2a83f5c5')).toBe(false);
+  });
+
+  it('reads Bankr from its Launch SDK factory on Robinhood Chain, never as the legacy BANKR id (2026-12-01)', () => {
+    const bankr = factoryById('BNKR_V4')!;
+    expect(bankr).toMatchObject({
+      name: 'Bankr',
+      launchpad: 'bankr-launch',
+      version: 'v4',
+      chainId: 4663,
+      factoryAddress: '0x2F2FDedE5b61D9B624462FB9e138913fD2620427',
+      tokenTopicIndex: 1,
+      eventStrings: { metadataUri: 2 },
+      enabled: true,
+    });
+    // keccak256("TokenLaunched(address,address,address,bytes32,int24,string,uint64)"), the SDK ABI's event, read on its logs.
+    expect(bankr.eventTopic0).toBe('0xdeee67612e926c9a195e5a3c0bbf361b37c223e998db4bed9ac5e7a0ed7f0d0c');
+    // Scanning starts at the SDK record's deployment block, before the first launch at 119,282,272.
+    expect(bankr.startBlock).toBe(118_608_550);
+    expect(bankr.verification).toMatch(/census 2026-12-01/);
+    // Every launch names Bankr's one hook, as the launch protocol's; the protocol resolves back to this factory.
+    expect(bankr.launchHook).toEqual({ protocol: 'bnkr_v4', hook: '0xf8Df392d399aF9c1235B02e5df8c56fEdb7978Cc' });
+    expect(factoryById(bankr.launchHook!.protocol.toUpperCase())).toBe(bankr);
+    expect(LAUNCH_FACTORIES.filter((factory) => factory.launchHook).map((factory) => factory.id)).toEqual(['BNKR_V4']);
+    expect(factoryByAddress(4663, '0x2f2fdede5b61d9b624462fb9e138913fd2620427')?.id).toBe('BNKR_V4');
+    // Never an id Long.xyz's BANKR prefix takes.
+    expect(bankr.id.startsWith('BANKR')).toBe(false);
   });
 
   it('reads a launch lifecycle only on the Pons V2 factory, beside its launch topic (2026-10-15)', () => {
@@ -245,6 +273,9 @@ describe('label-only launch factories (Base, WP2.2)', () => {
     expect(launchFactoryLabelById('BASE_CLANKER_V5')).toMatchObject({ factoryAddress: '0x572e88D3cD7f23E4241EB6ceDD96667271bF09A0', deployedOn: '2026-10-31' });
     expect(launchFactoryLabelById('BASE_ZORA_FACTORY')?.factoryAddress).toBe('0x777777751622c0d3258f214F9DF38E35BF45baF3');
     expect(launchFactoryLabelById('BASE_VIRTUALS_BONDING')?.factoryAddress).toBe('0x1A540088125d00dD3990f9dA45CA0859af4d3B01');
+    // Bankr's Launch SDK factory on Base (2026-12-01): a label, never scanned (D6), its own address, not Robinhood Chain's.
+    expect(launchFactoryLabelById('BASE_BANKR_V4')).toMatchObject({ launchpad: 'bankr-launch', name: 'Bankr', factoryAddress: '0x8cdE4Edb9A51909eef93F102f5Ce1b950769792E' });
+    expect(launchpadFactoryByAddress(8453, '0x2F2FDedE5b61D9B624462FB9e138913fD2620427')).toBeUndefined();
     // Not confirmed from their own docs on 2026-11-12, so not here.
     expect(LAUNCH_FACTORY_LABELS.some((factory) => /flaunch|doppler/.test(factory.launchpad))).toBe(false);
   });

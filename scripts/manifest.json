@@ -37,7 +37,10 @@
     "vite",
     "vitest"
   ],
-  "dbTypesFrom": "packages/db/src/schema/enums.ts",
+  "dbTypesFrom": [
+    "packages/db/src/schema/enums.ts",
+    "packages/db/src/schema/x-accounts.ts"
+  ],
   "forbidden": [
     "BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY",
     "ghp_[A-Za-z0-9]{20,}",
