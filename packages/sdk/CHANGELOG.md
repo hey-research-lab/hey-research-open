@@ -6,7 +6,9 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 
 ## Unreleased
 
-### 0.4.0 — Added (2026-11-30, multichain WP3.3; not published yet)
+## 0.4.0 — 2026-11-30
+
+### Added (multichain WP3.3)
 
 Another chain is opt-in on the machine surfaces. Every default is Robinhood Chain (4663), forever: a call that names no
 chain answers exactly as before. A chain HEY does not index now (not public on this host, or not tracked) answers as

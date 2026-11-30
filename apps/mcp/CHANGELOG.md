@@ -6,6 +6,26 @@ All notable changes to `@hey-research-lab/mcp` are recorded here. The format fol
 
 ## Unreleased
 
+## 0.4.0 — 2026-11-30
+
+### Added (2026-11-30)
+
+- Base is opt-in where HEY shows it (multichain WP3.3): `get_contract`, `lookup_token`, `get_changes`, `chain_overview`
+  and `find_projects` take `chainId` as 4663 or 8453, default 4663. A call naming no chain reads Robinhood Chain exactly
+  as before; `chain_overview` on Base says HEY collects no chain days there (absent, never zero). Answers cite the
+  subject's chain by name.
+- Five holder tools, listed only with a Research Terminal account's `HEY_API_KEY`: deep research, the builder screener
+  and saved views, contract control and the HoodLock unlock calendar, each read through the API's own access check.
+- Changelog entries carry their link words ("Links a commit", "Project’s own word") in timelines, receipts and the last
+  ship line.
+
+### Changed (2026-11-30)
+
+- One wording per state: Build Momentum reads "not measured" with its reason beside an unknown activity status, never a
+  number; an unread figure reads "not read", never 0; a token no evaluation classified reads "Not measured — not
+  classified yet"; the snapshot prints Verified Builder yes or no by the site's own rule.
+- Bundles SDK 0.4.0.
+
 ## 0.3.5 — 2026-11-09
 
 ### Changed (2026-11-09)
