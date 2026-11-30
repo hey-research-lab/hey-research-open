@@ -117,3 +117,43 @@ describe('dexscreener batch endpoint: one pair per token, which is why the marke
     expect(ai.liquidityUsd).toBeLessThan(100_000);
   });
 });
+
+/**
+ * Base (multichain phase 4a, 2026-11-30, founder "ok buat dua-dua"; D12: DEX Screener's `base` slug). The fixture
+ * `dexscreener-token-pairs-base.json` is DEX Screener's own answer to `/token-pairs/v1/base/<FLOCK>`, saved live on
+ * 2026-11-30: eleven pools, nine where FLOCK is the base token across Uniswap v3/v4, Aerodrome and Hydrex, and two
+ * that quote it (`VC / FLOCK`, `DAI / FLOCK`). The same adapter and normaliser as Robinhood Chain's, the chain slug in
+ * the path.
+ */
+describe('dexscreener token-pairs adapter on Base', () => {
+  const FLOCK = '0x5ab3d4c385b400f3abb49e80de2faf6a88a7b691';
+  const base = async (body: string) => {
+    const stub = stubFetch({ status: 200, body });
+    const result = await createDexscreenerTokenPairsAdapter().fetch({ chainId: 8453, chainSlug: 'base', tokenAddress: FLOCK }, testContext({ fetchImpl: stub.fetchImpl }));
+    return { result, stub };
+  };
+
+  it('asks the Base pools endpoint and keeps only the pools where the token is the base', async () => {
+    const { result, stub } = await base(fixture('dexscreener-token-pairs-base.json'));
+    expect(stub.requests[0]!.url).toBe(`https://api.dexscreener.com/token-pairs/v1/base/${FLOCK}`);
+    if (!hasData(result)) throw new Error('expected a reading');
+    const pairs = JSON.parse(fixture('dexscreener-token-pairs-base.json')) as Pair[];
+    const own = pairs.filter((pair) => pair.baseToken.address.toLowerCase() === FLOCK);
+    expect(own).toHaveLength(9);
+    expect(result.data.chainId).toBe(8453);
+    expect(result.data.contractAddress).toBe(FLOCK);
+    expect(result.data.symbol).toBe('FLOCK');
+    expect(result.data.liquidityUsd).toBeCloseTo(own.reduce((sum, pair) => sum + (pair.liquidity?.usd ?? 0), 0), 2);
+    expect(result.data.volume24hUsd).toBeCloseTo(own.reduce((sum, pair) => sum + (pair.volume?.h24 ?? 0), 0), 2);
+    const deepest = [...own].sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0))[0]!;
+    expect(result.data.pairAddress).toBe(deepest.pairAddress);
+  });
+
+  it('drops a pool echoing another chain, so a Robinhood Chain reading never answers for Base', async () => {
+    const pairs = JSON.parse(fixture('dexscreener-token-pairs-base.json')) as (Pair & { chainId: string })[];
+    const robinhood = pairs.map((pair) => ({ ...pair, chainId: 'robinhood' }));
+    const { result } = await base(JSON.stringify(robinhood));
+    expect(result.status).toBe('missing');
+    expect(result.data).toBeUndefined();
+  });
+});

@@ -222,11 +222,11 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     id: 'build-momentum-withheld',
     title: 'Why Build Momentum is not published',
     meaning:
-      'Why HEY publishes no Build Momentum figure for a project: not measured, never zero. Sent as `score.buildMomentumWithheld`, the snapshot’s `build.buildMomentumWithheld` and compare’s `buildMomentumWithheld`.',
+      'Why HEY publishes no Build Momentum figure for a project: not measured, never zero. Sent as `score.buildMomentumWithheld`, the snapshot’s `build.buildMomentumWithheld`, compare’s `buildMomentumWithheld` and, since 2026-11-30, `buildMomentumWithheld` on a page another chain lists.',
     codes: BUILD_MOMENTUM_WITHHELD_REASONS,
     notKnown: BUILD_MOMENTUM_WITHHELD_REASONS,
     words: (code) => BUILD_MOMENTUM_WITHHELD_WORDS[code as (typeof BUILD_MOMENTUM_WITHHELD_REASONS)[number]] ?? '',
-    fields: ['ProjectScore.buildMomentumWithheld'],
+    fields: ['ProjectScore.buildMomentumWithheld', 'ChainProject.buildMomentumWithheld'],
     sdkList: 'HEY_BUILD_MOMENTUM_WITHHELD_REASONS',
   },
   {

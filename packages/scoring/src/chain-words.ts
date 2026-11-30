@@ -62,10 +62,24 @@ export const notMeasuredOnChainHelpNamed = (chain: string): string =>
 /** The beta's one line on the machine surfaces (the 2026-11-14 ruling: web first; reworded with WP3.3, 2026-11-30: Base is opt-in on the API and MCP). */
 export const MACHINE_SURFACES_HOME_ONLY = 'Base on HEY is in beta. The API and MCP read Base only where a call names chain 8453; every default, each project answer and the agent contract read Robinhood Chain for now.';
 
-/** A page HEY publishes only on another chain carries no activity status yet: the scorer reads Robinhood Chain's pages. */
+/**
+ * A page HEY publishes only on another chain that the scorer has not judged yet carries no activity status. Since
+ * 2026-11-30 (founder, "ok buat dua-dua") such a page is scored by the same per-project rules as a Robinhood Chain page
+ * (D4), so this reads only until its first score.
+ */
 export const ACTIVITY_NOT_SCORED_ON_CHAIN = 'Activity status not scored yet';
 export const ACTIVITY_NOT_SCORED_ON_CHAIN_HELP =
-  'HEY scores activity status for its Robinhood Chain pages. A page published only on Base shows its counted ships and its Base evidence; its status is not scored yet.';
+  'HEY has not scored this page’s activity status yet. It shows its counted ships and its Base evidence until the first score.';
+
+/**
+ * Whether a page's stored activity status is a measurement HEY publishes on a chain's surfaces (founder, 2026-11-30, "ok
+ * buat dua-dua"): the page is published on Robinhood Chain, or the scorer has judged it (`activityScored`, a
+ * `project_score_current` row). A page published only on Base is scored by the same per-project rules (D4: one page, one
+ * activity status); only a page the scorer has not reached reads {@link ACTIVITY_NOT_SCORED_ON_CHAIN}. Pure.
+ */
+export function chainActivityScored(row: { homePublished: boolean; activityScored?: boolean | undefined; activityStatus?: string | null | undefined }): boolean {
+  return typeof row.activityStatus === 'string' && (row.homePublished || row.activityScored === true);
+}
 
 /** The additive reason a 404 carries for a page published only on another chain (2026-11-30, state-machine words). */
 export const PUBLISHED_ON_ANOTHER_CHAIN = 'published_on_another_chain';

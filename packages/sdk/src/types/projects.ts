@@ -446,11 +446,14 @@ export type HeyChainProject = {
   verifiedBuilderAt: string | null;
   trackedSince: string;
   alsoOnRobinhoodChain: boolean;
-  /** The project's activity status where HEY scores it (beside `alsoOnRobinhoodChain`); null otherwise, with the reason. */
+  /** The project's activity status where HEY scores it (beside `alsoOnRobinhoodChain`, or once a page published only on this chain is scored); null before its first score, with the reason. */
   activityStatus: string | null;
   activityStatusWithheld?: 'not_scored_on_chain';
   activityStatusLabel?: string;
   activityStatusHelp?: string;
+  /** Additive (2026-11-30): Build Momentum where HEY measures it; absent with `buildMomentumWithheld` otherwise, never 0. */
+  buildMomentum?: number;
+  buildMomentumWithheld?: HeyBuildMomentumWithheld;
   evidence: {
     token: { symbol: string | null; contractAddress: string } | null;
     contractDeploys: number;
@@ -972,7 +975,7 @@ export type HeyScanCard =
       verified_builder: boolean;
       /** Additive (2026-11-30): whether the project page draws the Verified Builder badge now — the catalogue (`verified_builder`, unchanged) and `research_level` both say so. On another chain it equals `verified_builder`, that chain's verdict. */
       shows_verified_builder: boolean;
-      /** Additive (0.4.0, multichain WP3.3): `not_scored_on_chain` on a card about another chain for a page HEY publishes only there; `status` is then `unknown`. */
+      /** Additive (0.4.0, multichain WP3.3): `not_scored_on_chain` on a card about another chain for a page HEY publishes only there that it has not scored yet; `status` is then `unknown`. */
       status_withheld?: 'not_scored_on_chain';
       /** Whether the project itself names this contract (2026-09-25). On `MISMATCH`, do not print the activity as this token's. */
       token_verification: 'VERIFIED' | 'UNVERIFIED' | 'MISMATCH';

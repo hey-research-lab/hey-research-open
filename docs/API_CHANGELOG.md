@@ -25,7 +25,10 @@ The TypeScript SDK keeps its own changelog in its package; its entries are summa
 - `chain=8453` (Base), read only where HEY indexes it now (the host shows it and HEY tracks it). Every default stays
   Robinhood Chain (4663); a call naming no chain, or a chain HEY does not index, answers exactly as before.
 - `GET /api/projects?chain=8453`: the pages HEY publishes on Base (`ChainProjectsPage`), each with its standing there
-  ("Verified Builder on Base"), the evidence HEY holds there and its latest counted ship; `q`, `limit` and `offset` only
+  ("Verified Builder on Base"), the evidence HEY holds there, its latest counted ship and its one activity status once
+  HEY has scored it (before that, `activityStatus: null` with `activityStatusWithheld: not_scored_on_chain`), and its
+  `buildMomentum` where HEY measures it (else `buildMomentumWithheld`, the same reasons as the project detail; never 0);
+  `notMeasured.fields` names the market, Discovery Gap, Under the Radar and Still Building; `q`, `limit` and `offset` only
   (any other listing parameter is a 400 `invalid_parameter`). Its catalogue is Base's own figures, Still Building and
   Under the Radar `null` (not measured there). `catalogue.byChain` on every `/api/projects` answer: each chain HEY
   indexes now with its own published pages and Verified Builders, never summed.
@@ -33,8 +36,9 @@ The TypeScript SDK keeps its own changelog in its package; its entries are summa
 - `GET /api/chain?chain=8453`: `days: []` with `notCollected` — HEY collects no chain days on Base yet; absent, never
   zeros.
 - `GET /api/v1/scan` and `GET /api/v1/builder` with `chain=8453`: that chain's own pages; `verified_builder` is that
-  chain's verdict; a page published only there reads `unknown` ("Activity status not scored yet"; the scan card adds
-  `status_withheld: not_scored_on_chain`); the builder card's market reads "Not measured on Base yet" and its 404
+  chain's verdict; a page published only there reads its activity status, scored by the same per-project rules, and
+  `unknown` ("Activity status not scored yet"; the scan card adds `status_withheld: not_scored_on_chain`) only before its
+  first score; the builder card's market reads "Not measured on Base yet" and its 404
   carries `scan_url: null`. The wrong-chain scan card adds `askedChainId` and `indexedChains`.
 - Webhooks: `chains` on `POST /api/webhooks` and `PATCH /api/webhooks/{id}` (default `[4663]`), on every subscription,
   and on `GET /api/webhooks` (the chains one may name now).

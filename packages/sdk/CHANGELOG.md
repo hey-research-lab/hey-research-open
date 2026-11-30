@@ -6,6 +6,13 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 
 ## Unreleased
 
+### Added
+
+- `HeyChainProject.buildMomentum` and `buildMomentumWithheld` (2026-11-30, additive): a page published on another chain
+  carries its Build Momentum where HEY measures it, else the reason (`HeyBuildMomentumWithheld`), never 0. A page
+  published only on that chain now carries its `activityStatus` once HEY has scored it; `activityStatusWithheld:
+  'not_scored_on_chain'` (and the scan card's `status_withheld`) marks only a page HEY has not scored yet.
+
 ## 0.4.0 — 2026-11-30
 
 ### Added (multichain WP3.3)
