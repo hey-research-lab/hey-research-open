@@ -22,6 +22,8 @@ import {
   renderAskAnswer,
   renderBuilders,
   renderChain,
+  renderChainProjects,
+  renderChainScanCard,
   renderChangesParts,
   renderCompare,
   renderMarketIntegrity,
@@ -177,6 +179,12 @@ const ALL_EXPLAIN: [Exclude<HeyExplainFact, (typeof EXPLAIN)[number]>] extends [
 void ALL_EXPLAIN;
 
 const ADDRESS = /^0[xX][a-fA-F0-9]{40}$/;
+/**
+ * The chains a tool may name (multichain WP3.3, 2026-11-30): Robinhood Chain (4663), every tool's default forever (D9),
+ * and Base (8453), which the API reads where HEY indexes it now. A chain the API does not index answers as before.
+ */
+const CHAIN_ID = z.union([z.literal(4663), z.literal(8453)]);
+const CHAIN_HELP = 'Default 4663 (Robinhood Chain); 8453 is Base.';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /**
  * A project slug as HEY writes them (2026-10-25): a letter or digit, then letters, digits and hyphens. A slug
@@ -615,9 +623,31 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
           sort: z.enum(['activity', 'shipped', 'shipped7d', 'shipped30d', 'marketCap', 'newest', 'liquidity', 'volume24h']).optional().describe('Default activity; shipped = newest ship first; shipped7d / shipped30d = most meaningful ships in the last 7 / 30 days.'),
           limit: z.number().int().min(1).max(48).optional().describe('Default 24.'),
           offset: z.number().int().min(0).optional().describe('The offset a previous answer gave.'),
+          chainId: CHAIN_ID.optional().describe(`${CHAIN_HELP} On 8453: query, limit, offset only.`),
         },
       },
       async (args) => {
+        if (args.chainId !== undefined && args.chainId !== 4663) {
+          const chainId = args.chainId;
+          // Another chain (WP3.3): its own pages, by name or slug; the catalogue's surfaces, filters and orders are Robinhood Chain's.
+          const kept = ['query', 'limit', 'offset', 'chainId'];
+          const sent = Object.entries(args).filter(([name, value]) => value !== undefined && !kept.includes(name)).map(([name]) => name);
+          const note = sent.length > 0 ? `Not applied on chain ${chainId}: ${sent.join(', ')}.\n` : '';
+          if (args.query && ADDRESS.test(args.query.trim())) {
+            const address = args.query.trim().toLowerCase();
+            return run('find_projects', apiUrl('/api/v1/scan', { chain: chainId, token: address }), async () => {
+              const card = await client.scanCard(chainId, address);
+              return api(card, renderChainScanCard(card, chainId === 8453 ? 'Base' : `chain ${chainId}`));
+            });
+          }
+          const query = { ...(args.query ? { q: args.query } : {}), limit: args.limit ?? 24, ...(args.offset !== undefined ? { offset: args.offset } : {}) };
+          return run('find_projects', apiUrl('/api/projects', { ...query, chain: chainId }), async () => {
+            const page = await client.projects.onChain(chainId, query);
+            // A chain the API does not index answers its Robinhood Chain catalogue: say so, never as that chain's pages.
+            if (!('chainNote' in page)) return api(page, `HEY does not index chain ${chainId} now; nothing was read there.`);
+            return api(page, `${note}${renderChainProjects(page, at())}`);
+          });
+        }
         if (args.query && ADDRESS.test(args.query.trim())) return lookupToken(args.query.trim());
         /*
          * The three views read their own routes and take none of the catalogue's
@@ -712,6 +742,7 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
           after: z.string().max(64).optional().describe('Sync forward from this cursor (c1.0 is the start).'),
           before: z.string().max(64).optional().describe('Browse older than this cursor.'),
           limit: z.number().int().min(1).max(100).optional().describe('Default 30.'),
+          chainId: CHAIN_ID.optional().describe(CHAIN_HELP),
         },
       },
       async (args) => {
@@ -727,6 +758,8 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
           ...(args.detectedSince ? { detectedSince: args.detectedSince } : {}),
           ...(args.after ? { after: args.after } : {}),
           ...(args.before ? { before: args.before } : {}),
+          // Another chain only when named (WP3.3); no chain is Robinhood Chain, as always.
+          ...(args.chainId !== undefined && args.chainId !== 4663 ? { chain: args.chainId } : {}),
           limit: args.limit ?? 30,
         };
         return run('get_changes', apiUrl('/api/changes', query), async () => {
@@ -858,7 +891,7 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
         ]),
         inputSchema: {
           address: z.string().regex(ADDRESS).optional().describe('A 0x contract address; or give slug.'),
-          chainId: z.number().int().optional().describe('Default 4663.'),
+          chainId: CHAIN_ID.optional().describe(CHAIN_HELP),
           slug: slug.optional().describe('A project slug, for all of its contracts.'),
         },
       },
@@ -944,9 +977,10 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
           view: z.enum(['days', 'this-week', 'weekly-report', 'unlocks', 'build-market']).optional().describe('Default days.'),
           days: z.number().int().min(1).max(400).optional().describe('days: 1–400 (default 14); unlocks: 1–365 ahead (default 30).'),
           week: z.string().regex(/^\d{4}-W\d{2}$/).optional().describe('weekly-report: e.g. 2026-W37.'),
+          chainId: CHAIN_ID.optional().describe(`days only. ${CHAIN_HELP}`),
         },
       },
-      async ({ view, days, week }) => {
+      async ({ view, days, week, chainId }) => {
         switch (view ?? 'days') {
           case 'this-week':
             return run('chain_overview', apiUrl('/api/this-week'), async () => {
@@ -972,11 +1006,14 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
               const map = await client.buildMarket();
               return api(map, renderBuildMarket(map));
             });
-          default:
-            return run('chain_overview', apiUrl('/api/chain', { days }), async () => {
-              const chain = await client.chain(days === undefined ? {} : { days });
+          default: {
+            // Another chain only when named (WP3.3): HEY collects no days there yet, and the answer says so.
+            const chainAsked = chainId !== undefined && chainId !== 4663 ? chainId : undefined;
+            return run('chain_overview', apiUrl('/api/chain', { days, chain: chainAsked }), async () => {
+              const chain = await client.chain({ ...(days === undefined ? {} : { days }), ...(chainAsked ? { chain: chainAsked } : {}) });
               return api(chain, renderChain(chain));
             });
+          }
         }
       },
     );
@@ -1085,7 +1122,7 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
       'lookup_token',
       {
         ...describe('lookup_token', ['Deprecated: use find_projects with the 0x address as query. One project by its token contract: is anyone building it, its ships in 30 days and the last one with its source.']),
-        inputSchema: { address: z.string().regex(ADDRESS).describe('0x followed by 40 hex characters.'), chainId: z.number().int().optional().describe('Default 4663, Robinhood Chain.') },
+        inputSchema: { address: z.string().regex(ADDRESS).describe('0x followed by 40 hex characters.'), chainId: CHAIN_ID.optional().describe(CHAIN_HELP) },
       },
       async ({ address, chainId }) =>
         deprecated(

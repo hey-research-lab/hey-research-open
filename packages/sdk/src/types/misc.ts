@@ -110,6 +110,27 @@ export type HeyWeeklyGroupBlock = {
   wentQuiet: HeyWeeklyNamed[];
 };
 
+/**
+ * One other chain's week (2026-11-30, report v6, additive): counted on that chain alone, under the weekly rule's
+ * ship-level terms. A project published on two chains is one project: its ships with no chain count in both, and
+ * `projectsShippingAlsoOnRobinhoodChain` says how many such projects shipped. No market figure on another chain.
+ */
+export type HeyWeeklyChainSection = {
+  chainId: number;
+  chain: string;
+  shipsRuleId: string;
+  overview: {
+    publishedOnChain: number;
+    verifiedBuildersOnChain: number;
+    ships: number;
+    projectsShipping: number;
+    projectsShippingAlsoOnRobinhoodChain: number;
+    newBuilders: number;
+  };
+  shipped: { slug: string; name: string; ships: number; latest: string; latestAt: string }[];
+  newBuilders: { slug: string; name: string; verifiedAt: string }[];
+};
+
 /** `GET /api/reports/weekly/{week}`: one archived week, kept as it was published. */
 export type HeyWeeklyReport = {
   week: string;
@@ -162,6 +183,11 @@ export type HeyWeeklyReport = {
   launchpads?: HeyWeeklyGroupBlock[];
   /** Projects in the week's sections HEY holds no launch record for. */
   launchpadsUnassigned?: number;
+  /**
+   * The week on every other chain HEY tracks and shows publicly (2026-11-30, report v6, additive): each chain its own
+   * section with its own counts, never added to `overview`. Empty when no other chain was public; absent on older reports.
+   */
+  byChain?: HeyWeeklyChainSection[];
   url: string;
   /** The same stored payload as CSV, one row per fact (2026-10-14, additive). */
   csv: string;

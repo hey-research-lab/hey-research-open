@@ -1,4 +1,4 @@
-import { DERIVED_TEXT_MAX, derivedText, isValuationNotPlausible, quoteExternal, quoteForTransport, recordTag, summaryIsSourceText, tokenNotTheProjectsWords, valuationWithheldClause } from '@hey/agent-provider-core';
+import { DERIVED_TEXT_MAX, derivedText, isValuationNotPlausible, QUOTED_TEXT_LEGEND, quoteExternal, quoteForTransport, recordTag, summaryIsSourceText, tokenNotTheProjectsWords, valuationWithheldClause } from '@hey/agent-provider-core';
 import { activityPresentation, unknownActivityReason } from '@hey/scoring/activity-words';
 import { codeWeekVerdictWords } from '@hey/scoring/activity-words';
 import { tokenMarketLabelOrNotClassified } from '@hey/scoring/market-status-words';
@@ -12,6 +12,8 @@ import type {
   HeyAskAnswer,
   HeyBuildersPage,
   HeyChain,
+  HeyChainProjectPage,
+  HeyScanCard,
   HeyChangesPage,
   HeyCompare,
   HeyMarketIntegrity,
@@ -420,6 +422,62 @@ export function shownOf(shown: number, total: number, more: string | undefined):
 const offsetOf = (query: Record<string, unknown> | undefined): number => (typeof query?.offset === 'number' ? query.offset : Number(query?.offset ?? 0) || 0);
 
 /** A page of projects, with the count, how it was filtered, and how to get more. */
+/**
+ * `find_projects` with `chainId: 8453` (multichain WP3.3): the pages HEY publishes on another chain, each with its
+ * standing there ("Verified Builder on Base"), the evidence HEY holds there and its latest counted ship. Never pooled with
+ * Robinhood Chain; no market, gap or Still Building is measured there yet.
+ */
+export function renderChainProjects(page: HeyChainProjectPage, now?: Date): string {
+  const chain = page.catalogue.chain;
+  if (page.items.length === 0) {
+    const offset = offsetOf(page.query);
+    if (page.total > 0 && offset >= page.total) return `This page is past the end: ${page.total} pages published on ${chain} match, and offset=${offset} starts after the last. Call find_projects again with offset=0.\n${queryEcho(page.query)}`;
+    return `No page HEY publishes on ${chain} matches that. ${queryEcho(page.query)}`;
+  }
+  const lines = page.items.map((project) => {
+    const parts = [quotedName(project.name), `FACT ${project.standingLabel}`];
+    parts.push(project.activityStatus ? `activity ${project.activityStatus}` : `${project.activityStatusLabel ?? 'activity status not scored yet'}`);
+    if (project.latestShip) parts.push(`last counted ship ${ago(project.latestShip.publishedAt, now)}: ${quoteExternal(project.latestShip.title, 'ship title')}`);
+    const evidence = [
+      project.evidence.token ? `token ${project.evidence.token.symbol ? quoteExternal(project.evidence.token.symbol, 'ticker') : project.evidence.token.contractAddress}` : undefined,
+      project.evidence.contractDeploys > 0 ? `${project.evidence.contractDeploys} contract deploys` : undefined,
+      project.evidence.contractSources > 0 ? `${project.evidence.contractSources} contract sources published` : undefined,
+      project.evidence.registryListed ? 'listed by DefiLlama' : undefined,
+    ].filter((value): value is string => value !== undefined);
+    if (evidence.length > 0) parts.push(`${chain} evidence: ${evidence.join(', ')}`);
+    if (project.alsoOnRobinhoodChain) parts.push('also on Robinhood Chain');
+    return `- ${parts.join(' · ')} — slug ${project.slug}`;
+  });
+  const more = page.nextOffset === undefined ? undefined : `For more, call find_projects again with the same arguments and offset=${page.nextOffset}.`;
+  return [
+    `# Pages HEY publishes on ${chain} (chain ${page.catalogue.chainId})`,
+    ...lines,
+    '',
+    `${shownOf(page.items.length, page.total, more)} (pages published on ${chain}; ${page.catalogue.verifiedBuilders} of ${page.catalogue.published} hold the Verified Builder badge on ${chain})`,
+    page.chainNote,
+    page.items[0]!.notMeasured.message,
+    QUOTED_TEXT_LEGEND,
+    page.disclaimer,
+  ].join('\n');
+}
+
+/** `find_projects` with a 0x address and `chainId: 8453` (WP3.3): the partner card read on that chain's own pages. */
+export function renderChainScanCard(card: HeyScanCard, chain: string): string {
+  if (!card.found) {
+    const why = card.reason === 'chain' ? (card.message ?? `HEY does not index ${chain} now.`) : card.message ?? `HEY has not published a page on ${chain} that holds this token. That is a statement about HEY's index, not about the token.`;
+    return [`UNKNOWN on ${chain}: ${why}`, card.disclaimer].join('\n');
+  }
+  const standing = card.verified_builder ? `Verified Builder on ${chain}` : `Published on ${chain}`;
+  const last = card.activity.last_ship ? ` · last ship ${card.activity.last_ship}${card.activity.last_ship_title ? `: ${quoteExternal(card.activity.last_ship_title, 'ship title')}` : ''}` : '';
+  return [
+    `${quotedName(card.project.name, card.activity_applies_to_token ? card.project.symbol : undefined)} — FACT ${standing} · ${card.status_label}${last} — slug ${card.project.slug}`,
+    card.status_help,
+    card.activity_applies_to_token ? card.project_url : `The project's own site does not stand behind this token: read the activity as the project's, not the token's. ${card.project_url}`,
+    QUOTED_TEXT_LEGEND,
+    card.disclaimer,
+  ].join('\n');
+}
+
 export function renderProjects(page: HeyPage<HeyProject>, now?: Date): string {
   if (page.items.length === 0) {
     const offset = offsetOf(page.query);
@@ -652,6 +710,8 @@ const CHAIN_ROWS = 31;
 
 /** Robinhood Chain day by day, as prose; bounded, and says so (2026-09-26, M2 R17). */
 export function renderChain(chain: HeyChain): string {
+  // Another chain, where HEY collects no days yet (WP3.3): say so, never a day of zeros.
+  if (chain.notCollected) return [`# Chain ${chain.chainId}, day by day`, `UNKNOWN: ${chain.notCollected.message}`, '', chain.shipsNote, chain.disclaimer].join('\n');
   const lines: string[] = [`# Robinhood Chain (chain ${chain.chainId}), day by day`, chain.lastFullDay ? `Last full day: ${chain.lastFullDay}.${chain.today ? ` ${chain.today} is still being indexed.` : ''}` : 'UNKNOWN: no full day indexed yet.', ''];
   const days = [...chain.days].reverse();
   /*
@@ -829,7 +889,8 @@ export function renderTokenLookup(lookup: HeyTokenLookup, now: Date): string {
             ...(p.meaningfulShipsLast30Days === undefined ? [] : [`- DERIVED ${p.meaningfulShipsLast30Days} meaningful ships in 30 days, by the rule behind the status.`]),
           ]),
   ];
-  if (p.lastShip) lines.push(`- FACT last ship ${ago(p.lastShip.publishedAt, now)}: ${sourceWords(p.lastShip.title, 'release_title')}${p.lastShip.sourceUrl ? ` — ${p.lastShip.sourceUrl}` : ''}`);
+  // The entry's checkable links in the page's words (2026-11-30, `entryWords`): nothing without a reading.
+  if (p.lastShip) lines.push(`- FACT last ship ${ago(p.lastShip.publishedAt, now)}: ${sourceWords(p.lastShip.title, 'release_title')}${entryWords(p.lastShip.entryLinks)}${p.lastShip.sourceUrl ? ` — ${p.lastShip.sourceUrl}` : ''}`);
   if (p.deployedAt) lines.push(`- FACT contract deployed ${p.deployedAt.slice(0, 10)}, read from the block.`);
   // Whose contract this is, beside whose activity (2026-09-25).
   /*

@@ -13,6 +13,35 @@ own. Changes before 2026-10-16 are dated where they happened, in the reference.
 
 The TypeScript SDK keeps its own changelog in its package; its entries are summarised here.
 
+## 2026-11-30 — Base, opt-in on the machine surfaces; a changelog entry's checkable links on receipts and the token lookup
+
+### Added
+
+- `GET /api/evidence/{id}` for a `ship:` id read from a changelog or feed, and `lastShip` on the token lookup
+  (`/api/token/{chainId}/{address}`), carry `entryLinks` — the same object as on `/api/ships`: `ownWord`, `links`
+  (`kind`, `url`), `words` ("Links a commit", "Project’s own word") and `readAt`. Absent on every other ship and on an
+  entry HEY has not read for links: not read, never the project's own word. Display only; no status, score or order
+  reads it. SDK: `HeyEvidenceReceipt.entryLinks`, `HeyTokenLookupProject.lastShip.entryLinks`.
+- `chain=8453` (Base), read only where HEY indexes it now (the host shows it and HEY tracks it). Every default stays
+  Robinhood Chain (4663); a call naming no chain, or a chain HEY does not index, answers exactly as before.
+- `GET /api/projects?chain=8453`: the pages HEY publishes on Base (`ChainProjectsPage`), each with its standing there
+  ("Verified Builder on Base"), the evidence HEY holds there and its latest counted ship; `q`, `limit` and `offset` only
+  (any other listing parameter is a 400 `invalid_parameter`). Its catalogue is Base's own figures, Still Building and
+  Under the Radar `null` (not measured there). `catalogue.byChain` on every `/api/projects` answer: each chain HEY
+  indexes now with its own published pages and Verified Builders, never summed.
+- `GET /api/changes?chain=8453` (or `4663,8453`): the events on those chains.
+- `GET /api/chain?chain=8453`: `days: []` with `notCollected` — HEY collects no chain days on Base yet; absent, never
+  zeros.
+- `GET /api/v1/scan` and `GET /api/v1/builder` with `chain=8453`: that chain's own pages; `verified_builder` is that
+  chain's verdict; a page published only there reads `unknown` ("Activity status not scored yet"; the scan card adds
+  `status_withheld: not_scored_on_chain`); the builder card's market reads "Not measured on Base yet" and its 404
+  carries `scan_url: null`. The wrong-chain scan card adds `askedChainId` and `indexedChains`.
+- Webhooks: `chains` on `POST /api/webhooks` and `PATCH /api/webhooks/{id}` (default `[4663]`), on every subscription,
+  and on `GET /api/webhooks` (the chains one may name now).
+- MCP: `chainId` is an enum of 4663 and 8453 (default 4663) on `get_contract`, `lookup_token`, `get_changes`,
+  `chain_overview` and `find_projects`. SDK 0.4.0 (not yet published): `projects.onChain`, `changes.list({ chain })`,
+  `chain(chainId?)`.
+
 ## 2026-11-27 — The Terminal's holder routes
 
 ### Added

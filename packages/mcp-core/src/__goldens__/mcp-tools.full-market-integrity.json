@@ -378,6 +378,14 @@
           "type": "integer",
           "minimum": 0,
           "description": "The offset a previous answer gave."
+        },
+        "chainId": {
+          "type": "number",
+          "enum": [
+            4663,
+            8453
+          ],
+          "description": "Default 4663 (Robinhood Chain); 8453 is Base. On 8453: query, limit, offset only."
         }
       },
       "additionalProperties": false
@@ -561,6 +569,14 @@
           "minimum": 1,
           "maximum": 100,
           "description": "Default 30."
+        },
+        "chainId": {
+          "type": "number",
+          "enum": [
+            4663,
+            8453
+          ],
+          "description": "Default 4663 (Robinhood Chain); 8453 is Base."
         }
       },
       "additionalProperties": false
@@ -845,8 +861,12 @@
           "description": "A 0x contract address; or give slug."
         },
         "chainId": {
-          "type": "integer",
-          "description": "Default 4663."
+          "type": "number",
+          "enum": [
+            4663,
+            8453
+          ],
+          "description": "Default 4663 (Robinhood Chain); 8453 is Base."
         },
         "slug": {
           "type": "string",
@@ -1056,6 +1076,14 @@
           "type": "string",
           "pattern": "^\\d{4}-W\\d{2}$",
           "description": "weekly-report: e.g. 2026-W37."
+        },
+        "chainId": {
+          "type": "number",
+          "enum": [
+            4663,
+            8453
+          ],
+          "description": "days only. Default 4663 (Robinhood Chain); 8453 is Base."
         }
       },
       "additionalProperties": false

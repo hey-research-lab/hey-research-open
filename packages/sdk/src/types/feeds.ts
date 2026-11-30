@@ -60,6 +60,8 @@ export type HeyChain = {
   launchesNote: string;
   /** What `ships` counts beside HEY’s other ship counts (2026-10-18, additive). */
   shipsNote: string;
+  /** Additive (0.4.0): on `chain=` naming another live chain, where HEY collects no days yet; `days` is then empty, never zeros. */
+  notCollected?: { reason: 'chain_days_not_collected'; message: string };
   disclaimer: string;
 };
 

@@ -59,8 +59,8 @@ export const notMeasuredOnChainNamed = (chain: string): string => `Not measured 
 export const notMeasuredOnChainHelpNamed = (chain: string): string =>
   `HEY reads no market on ${chain} yet, so no price, valuation, Discovery Gap, Under the Radar or Still Building is measured there.`;
 
-/** The beta's one line on the machine surfaces (the 2026-11-14 ruling: web first). */
-export const MACHINE_SURFACES_HOME_ONLY = 'Base on HEY is in beta on the website. Agents and the API read Robinhood Chain only for now.';
+/** The beta's one line on the machine surfaces (the 2026-11-14 ruling: web first; reworded with WP3.3, 2026-11-30: Base is opt-in on the API and MCP). */
+export const MACHINE_SURFACES_HOME_ONLY = 'Base on HEY is in beta. The API and MCP read Base only where a call names chain 8453; every default, each project answer and the agent contract read Robinhood Chain for now.';
 
 /** A page HEY publishes only on another chain carries no activity status yet: the scorer reads Robinhood Chain's pages. */
 export const ACTIVITY_NOT_SCORED_ON_CHAIN = 'Activity status not scored yet';
@@ -78,7 +78,7 @@ export function chainStandingLabel(state: 'QUALIFIED' | 'VERIFIED_BUILDER', chai
 export type ChainPublication = { chainId: number; chain: string; standing: string };
 
 /**
- * "Published on Base. Base on HEY is in beta on the website. Agents and the API read Robinhood Chain only for now. The
+ * "Published on Base. Base on HEY is in beta. The API and MCP read Base only where a call names chain 8453; every default, each project answer and the agent contract read Robinhood Chain for now. The
  * page is https://…/project/x." — the standing on each chain, the beta line, and the page.
  */
 export function publishedOnAnotherChainMessage(publishedOn: readonly ChainPublication[], pageUrl: string): string {

@@ -29,7 +29,7 @@ import {
   type AgentSubject,
   type AgentUnknown,
 } from '../schema';
-import { citationText } from '../words';
+import { citationText, subjectChainName } from '../words';
 
 /**
  * What every composer needs and nothing it could compute a second way
@@ -368,7 +368,7 @@ export function envelope<C extends AgentCapability>(ctx: AgentComposeContext, pa
             asOf,
             ...(parts.citationProject ? { project: parts.citationProject } : {}),
             ...(parts.scoringVersion ? { scoringVersion: parts.scoringVersion } : {}),
-            text: citationText({ chainName: ctx.chainName, url: parts.page ?? ctx.selfUrl, asOf, rules: parts.scoringVersion ?? (firstRule ? `${firstRule.id} ${firstRule.version}` : null) }),
+            text: citationText({ chainName: subjectChainName(ctx.chainId, ctx.chainName), url: parts.page ?? ctx.selfUrl, asOf, rules: parts.scoringVersion ?? (firstRule ? `${firstRule.id} ${firstRule.version}` : null) }),
           }
         : null,
     boundaries: boundaries(ctx),

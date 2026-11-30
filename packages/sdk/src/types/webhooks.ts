@@ -67,6 +67,8 @@ export type HeyWebhookSubscription = {
   eventTypes: HeyWebhookEventType[];
   /** Null: every published project. */
   projects: { slug: string; name: string }[] | null;
+  /** 0.4.0 (multichain WP3.3): the chains whose events this subscription receives; `[4663]` unless its owner named others. */
+  chains: number[];
   status: 'PENDING_VERIFICATION' | 'ACTIVE' | 'DISABLED';
   disabledReason: string | null;
   secretVersion: number;
@@ -83,7 +85,8 @@ export type HeyWebhookSubscription = {
   links: { self: string; deliveries: string; changes: string };
 };
 
-export type HeyWebhookList = { items: HeyWebhookSubscription[]; eventTypes: HeyWebhookEventType[]; limit: number };
+/** `chains` (0.4.0): the chain ids a subscription may name now, Robinhood Chain first. */
+export type HeyWebhookList = { items: HeyWebhookSubscription[]; eventTypes: HeyWebhookEventType[]; chains: number[]; limit: number };
 
 export type HeyWebhookCreated = {
   subscription: HeyWebhookSubscription;

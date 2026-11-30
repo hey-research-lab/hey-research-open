@@ -221,6 +221,28 @@ describe('HeyClient typed methods', () => {
     ]);
   });
 
+  it('name another chain only when asked (0.4.0, multichain WP3.3): every default stays Robinhood Chain', async () => {
+    const { client, calls } = recording();
+    await client.projects.onChain(8453, { q: 'aegis', limit: 10 });
+    await client.chain(8453);
+    await client.chain({ chain: 8453, days: 7 });
+    await client.chain();
+    await client.changes.list({ chain: 8453, limit: 5 });
+    await client.changes.list({ chain: [4663, 8453] });
+    await client.changes.list({ limit: 5 });
+    await client.scanCard(8453, '0x' + 'b'.repeat(40));
+    expect(calls.map(({ url }) => url.pathname + url.search)).toEqual([
+      '/api/projects?q=aegis&limit=10&chain=8453',
+      '/api/chain?chain=8453',
+      '/api/chain?days=7&chain=8453',
+      '/api/chain',
+      '/api/changes?limit=5&chain=8453',
+      '/api/changes?chain=4663%2C8453',
+      '/api/changes?limit=5',
+      `/api/v1/scan?chain=8453&token=0x${'b'.repeat(40)}`,
+    ]);
+  });
+
   it('walk projects by nextOffset and signals by total', async () => {
     const projectPages = [
       { query: {}, total: 3, nextOffset: 2, items: [{ slug: 'a' }, { slug: 'b' }], disclaimer: '' },

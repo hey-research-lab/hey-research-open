@@ -411,7 +411,87 @@ export type HeyCatalogueCounts = {
   listScope?: 'published' | 'robinhood_chain_verified_builders';
   /** Where each figure is defined. */
   definitions?: string;
+  /** Additive (0.4.0, multichain WP3.3): every chain HEY indexes now with its own figures, Robinhood Chain first. Never summed. */
+  byChain?: HeyCatalogueChain[];
 };
+
+/** One chain's own figures (0.4.0, multichain WP3.3): its published pages and its Verified Builders. Never a sum of two chains. */
+export type HeyCatalogueChain = {
+  chainId: number;
+  chain: string;
+  published: number;
+  /** Pages holding this chain's Verified Builder badge: one chain's evidence never lends the badge on another. */
+  verifiedBuilders: number;
+};
+
+/**
+ * A page HEY publishes on another chain (0.4.0, multichain WP3.3), as `GET /api/projects?chain=8453` lists it: its
+ * standing on that chain, the evidence HEY holds there and its latest counted ship. No market figure, Discovery Gap,
+ * Under the Radar, Still Building or Build Momentum is measured there yet (`notMeasured`), never 0.
+ */
+export type HeyChainProject = {
+  slug: string;
+  name: string;
+  url: string;
+  logoUrl?: string;
+  shortDescription?: string;
+  projectKind?: string;
+  primaryNarrative?: { slug: string; name: string };
+  chainId: number;
+  chain: string;
+  standing: 'QUALIFIED' | 'VERIFIED_BUILDER';
+  /** "Verified Builder on Base", "Published on Base". */
+  standingLabel: string;
+  verifiedBuilderOnChain: boolean;
+  verifiedBuilderAt: string | null;
+  trackedSince: string;
+  alsoOnRobinhoodChain: boolean;
+  /** The project's activity status where HEY scores it (beside `alsoOnRobinhoodChain`); null otherwise, with the reason. */
+  activityStatus: string | null;
+  activityStatusWithheld?: 'not_scored_on_chain';
+  activityStatusLabel?: string;
+  activityStatusHelp?: string;
+  evidence: {
+    token: { symbol: string | null; contractAddress: string } | null;
+    contractDeploys: number;
+    contractSources: number;
+    registryListed: boolean;
+  };
+  latestShip: { title: string; url: string | null; publishedAt: string; eventType: string } | null;
+  websiteUrl?: string;
+  githubUrls: string[];
+  notMeasured: { reason: 'not_measured_on_chain'; fields: readonly string[]; message: string };
+};
+
+/** The catalogue of a listing about another chain: that chain's own figures; the strict states are not measured there. */
+export type HeyChainCatalogue = {
+  chainId: number;
+  chain: string;
+  published: number;
+  verifiedBuilders: number;
+  stillBuilding: null;
+  underTheRadar: null;
+  notMeasured: { reason: 'not_measured_on_chain'; fields: readonly ['stillBuilding', 'underTheRadar']; message: string };
+  asOf: string;
+  listScope: 'published_on_chain';
+  definitions: string;
+  byChain: HeyCatalogueChain[];
+};
+
+/** `GET /api/projects?chain=<another live chain>` (0.4.0). */
+export type HeyChainProjectPage = {
+  query: Record<string, string | number>;
+  total: number;
+  nextOffset?: number;
+  items: HeyChainProject[];
+  catalogue: HeyChainCatalogue;
+  ignoredParameters?: string[];
+  disclaimer: string;
+  chainNote: string;
+};
+
+/** What `GET /api/projects?chain=<another live chain>` reads: a name or slug, and the page. Any other listing parameter is a 400. */
+export type HeyChainProjectsQuery = { q?: string; limit?: number; offset?: number };
 
 export type HeyPage<T> = {
   /** What the caller asked for, as it was understood after validation. */
@@ -802,7 +882,8 @@ export type HeyTokenLookupProject = {
   /** When the project was last scored (2026-09-26). */
   asOf?: string;
   lastShipAt?: string;
-  lastShip?: { title: string; publishedAt: string; sourceUrl?: string };
+  /** The newest ship; `entryLinks` (additive, 2026-11-30) as on `HeyShip`: absent is not read, never "own word". */
+  lastShip?: { title: string; publishedAt: string; sourceUrl?: string; entryLinks?: HeyShipEntryLinks };
   deployedAt?: string;
   /** Whether the project itself names this contract (2026-09-25). On `MISMATCH` its own site names a different one. */
   tokenVerification: { status: 'VERIFIED' | 'UNVERIFIED' | 'MISMATCH'; reason?: string };
@@ -861,6 +942,12 @@ export type HeyScanCard =
        */
       reason?: 'chain' | 'not_a_token' | 'issuer_token';
       message?: string;
+      /**
+       * Additive (0.4.0, multichain WP3.3), beside `reason: 'chain'` only: the chain asked about (null when it was not a
+       * chain id) and every chain HEY indexes now, Robinhood Chain first. `chainId` keeps its meaning here.
+       */
+      askedChainId?: number | null;
+      indexedChains?: number[];
       scan_url?: string;
       /**
        * Additive (2026-10-09), beside `scan_url` only; `found` keeps its meaning. `indexed`: HEY holds
@@ -883,8 +970,10 @@ export type HeyScanCard =
       status_label: string;
       status_help: string;
       verified_builder: boolean;
-      /** Additive (2026-11-30): whether the project page draws the Verified Builder badge now — the catalogue (`verified_builder`, unchanged) and `research_level` both say so. */
+      /** Additive (2026-11-30): whether the project page draws the Verified Builder badge now — the catalogue (`verified_builder`, unchanged) and `research_level` both say so. On another chain it equals `verified_builder`, that chain's verdict. */
       shows_verified_builder: boolean;
+      /** Additive (0.4.0, multichain WP3.3): `not_scored_on_chain` on a card about another chain for a page HEY publishes only there; `status` is then `unknown`. */
+      status_withheld?: 'not_scored_on_chain';
       /** Whether the project itself names this contract (2026-09-25). On `MISMATCH`, do not print the activity as this token's. */
       token_verification: 'VERIFIED' | 'UNVERIFIED' | 'MISMATCH';
       /** False exactly on `MISMATCH` (2026-09-27, additive): do not print the activity as this token's; the card then has no `cta`. */

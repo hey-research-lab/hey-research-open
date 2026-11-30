@@ -6,6 +6,27 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 
 ## Unreleased
 
+### 0.4.0 — Added (2026-11-30, multichain WP3.3; not published yet)
+
+Another chain is opt-in on the machine surfaces. Every default is Robinhood Chain (4663), forever: a call that names no
+chain answers exactly as before. A chain HEY does not index now (not public on this host, or not tracked) answers as
+before too.
+
+- `projects.onChain(chainId, { q, limit, offset })`: `GET /api/projects?chain=8453`, the pages HEY publishes on another
+  chain it indexes now, each a `HeyChainProject` with its standing there ("Verified Builder on Base"), the evidence HEY
+  holds there and its latest counted ship, in a `HeyChainProjectPage`. Its catalogue (`HeyChainCatalogue`) is that
+  chain's own figures; Still Building and Under the Radar are `null` (not measured there), never 0.
+- `catalogue.byChain` (`HeyCatalogueChain[]`, optional on `HeyCatalogueCounts`): each chain HEY indexes now with its own
+  published pages and Verified Builders. Never summed across chains.
+- `changes.list({ chain })`: `8453` or `[4663, 8453]`; absent is Robinhood Chain.
+- `chain(chainId?)`: `chain(8453)` or `chain({ chain: 8453, days })`; HEY collects no days there yet, so `days` is empty
+  and `notCollected` says why (`HeyChain.notCollected`, optional).
+- `scanCard(8453, token)` and `builderCard(8453, token)` read that chain's own pages: `verified_builder` is that chain's
+  verdict, and `status_withheld: 'not_scored_on_chain'` marks a page published only there. The wrong-chain card adds
+  `askedChainId` and `indexedChains`.
+- `HeyWebhookSubscription.chains` and `HeyWebhookList.chains`: a subscription's chains (`[4663]` by default) and the
+  chains one may name now.
+
 ### Added (2026-11-30)
 
 - Known-value lists for the rest of the public state vocabularies: `HEY_RESEARCH_LEVELS`, `HEY_SHIP_ENTRY_LINK_KINDS`,

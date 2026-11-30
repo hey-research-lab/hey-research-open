@@ -351,6 +351,14 @@
           "minimum": 1,
           "maximum": 100,
           "description": "Default 30."
+        },
+        "chainId": {
+          "type": "number",
+          "enum": [
+            4663,
+            8453
+          ],
+          "description": "Default 4663 (Robinhood Chain); 8453 is Base."
         }
       },
       "additionalProperties": false
@@ -564,8 +572,12 @@
           "description": "A 0x contract address; or give slug."
         },
         "chainId": {
-          "type": "integer",
-          "description": "Default 4663."
+          "type": "number",
+          "enum": [
+            4663,
+            8453
+          ],
+          "description": "Default 4663 (Robinhood Chain); 8453 is Base."
         },
         "slug": {
           "type": "string",

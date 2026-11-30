@@ -80,7 +80,9 @@ export const HEY_MCP_PROFILE_PATHS: Readonly<Record<HeyMcpProfile, string>> = { 
 // full 22,000 and research 12,400 since 2026-11-05: every tool argument carries a description (24 had none; a
 // directory's quality check asked for them); the lists measure 21,892 and 12,328.
 // research 12,500 since 2026-11-22: get_changes offers the contract control watch's three types; the list measures 12,431.
-export const HEY_MCP_TOOL_LIST_BUDGET: Readonly<Record<HeyMcpProfile, number>> = { full: 22_000, research: 12_500 };
+// full 22,500 and research 12,650 since 2026-11-30 (multichain WP3.3): five tools take `chainId` as an enum of 4663 and
+// 8453 (get_changes, chain_overview and find_projects newly); the lists measure 22,419 and 12,590.
+export const HEY_MCP_TOOL_LIST_BUDGET: Readonly<Record<HeyMcpProfile, number>> = { full: 22_500, research: 12_650 };
 
 export type HeyMcpToolInfo = {
   name: string;
@@ -99,8 +101,8 @@ export const HEY_MCP_TOOLS = [
   {
     name: 'find_projects',
     title: 'Find a Robinhood Chain project',
-    summary: 'Which project is this name, $TICKER or 0x contract, and is anyone building it? Or browse one of HEY’s surfaces (still building, under the radar, back from dormancy, shipping in silence, accelerating, the Builder Radar) with the catalogue’s filters.',
-    routes: ['/api/projects', '/api/chain/silence', '/api/chain/accelerating', '/api/builders', '/api/token/{chainId}/{address}'],
+    summary: 'Which project is this name, $TICKER or 0x contract, and is anyone building it? Or browse one of HEY’s surfaces (still building, under the radar, back from dormancy, shipping in silence, accelerating, the Builder Radar) with the catalogue’s filters. Robinhood Chain by default; chainId 8453 reads the pages HEY publishes on Base, each with its standing there.',
+    routes: ['/api/projects', '/api/chain/silence', '/api/chain/accelerating', '/api/builders', '/api/token/{chainId}/{address}', '/api/v1/scan'],
     replaces: ['search_projects', 'list_projects', 'shipping_in_silence', 'builder_comebacks', 'accelerating_builders', 'list_builders', 'lookup_token'],
     profiles: ['full', 'research'],
   },
@@ -115,7 +117,7 @@ export const HEY_MCP_TOOLS = [
   {
     name: 'get_changes',
     title: 'What changed on Robinhood Chain',
-    summary: 'What changed on Robinhood Chain today or this week, or on one project? The change ledger: one event per change, with its own time, its precision, when HEY knew and its evidence. Cursor sync.',
+    summary: 'What changed on Robinhood Chain today or this week, or on one project? The change ledger: one event per change, with its own time, its precision, when HEY knew and its evidence. Cursor sync. Robinhood Chain by default; chainId 8453 for Base.',
     routes: ['/api/changes'],
     replaces: ['list_ships', 'list_signals', 'contract_changes'],
     profiles: ['full', 'research'],
@@ -195,7 +197,7 @@ export const HEY_MCP_TOOLS = [
   {
     name: 'chain_overview',
     title: 'Robinhood Chain overview',
-    summary: 'How active is Robinhood Chain? The chain as a whole: day-by-day activity, this week’s rollup, an archived weekly report, scheduled HoodLock unlocks, or Build Momentum beside market attention.',
+    summary: 'How active is Robinhood Chain? The chain as a whole: day-by-day activity, this week’s rollup, an archived weekly report, scheduled HoodLock unlocks, or Build Momentum beside market attention. chainId 8453 asks Base, where HEY collects no days yet.',
     routes: ['/api/chain', '/api/this-week', '/api/reports/weekly/{week}', '/api/chain/unlocks', '/api/chain/build-market'],
     replaces: ['chain_activity', 'this_week', 'weekly_report', 'upcoming_unlocks'],
     profiles: ['full'],

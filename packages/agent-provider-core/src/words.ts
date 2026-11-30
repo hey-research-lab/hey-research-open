@@ -1,3 +1,4 @@
+import { chainById } from '@hey/config/chains';
 import { SHIP_VERIFICATION_WORDS, shipVerificationWords, tokenVerificationWords } from '@hey/scoring/verification-words';
 
 /**
@@ -147,8 +148,20 @@ export const CITATION_PUBLISHER = 'HEY Research Lab';
  * answer rests on, else the capability's first rule.
  */
 export function citationText(input: { chainName: string; url: string; asOf: string; rules?: string | null | undefined }): string {
+  // (The chain named is the subject's: callers pass `subjectChainName(chainId, …)`, 2026-11-30, multichain WP3.5.)
   const rules = input.rules ? `, rules ${input.rules}` : '';
   return `Source: ${CITATION_PUBLISHER}, builder research for ${input.chainName} — ${input.url}, as of ${input.asOf.slice(0, 10)}${rules}`;
+}
+
+/**
+ * The chain a citation names: the chain the answer is about (2026-11-30, multichain WP3.5), by its id in the chain
+ * registry, never the deployment's home chain by default. Every machine surface answers for Robinhood Chain today
+ * (D9; the agent contract refuses another chain id), so the line reads "builder research for Robinhood Chain" as
+ * before; a later chain opened to agents is named by its own registry entry. A chain the registry does not hold (a
+ * testnet host's own id) keeps the name the caller gives.
+ */
+export function subjectChainName(chainId: number | null | undefined, fallback: string): string {
+  return (typeof chainId === 'number' ? chainById(chainId)?.name : undefined) ?? fallback;
 }
 
 /* ------------------------------------------- the research answer's lead */

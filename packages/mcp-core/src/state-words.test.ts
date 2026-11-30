@@ -1,8 +1,9 @@
 import type { HeyUsageSummary } from '@hey-research-lab/sdk';
 import { describe, expect, it } from 'vitest';
 
-import { codeSubstanceLine, entryWords, tokenMarketWords } from './render';
-import { usageLines } from './render-machine';
+import * as fx from './fixtures/api';
+import { codeSubstanceLine, entryWords, renderTokenLookup, tokenMarketWords } from './render';
+import { renderEvidence, usageLines } from './render-machine';
 
 /** One wording per state, and never an unknown as a value (2026-11-30, state-machine words). */
 describe('MCP state words', () => {
@@ -41,5 +42,20 @@ describe('MCP state words', () => {
     expect(entryWords({ links: [] })).toBe(' · project’s own word');
     expect(entryWords(undefined)).toBe('');
     expect(codeSubstanceLine({ verdict: 'UNKNOWN', classifierVersion: 'commit-substance-v5', summary: 'HEY has not looked inside.' })).toContain('not fully read.');
+  });
+
+  it('prints an entry’s link words on a ship’s receipt and the token lookup’s last ship, and nothing without a reading (2026-11-30)', () => {
+    const live = fx.evidence as Extract<typeof fx.evidence, { withdrawn: false }>;
+    const links = { ownWord: false, links: [{ kind: 'commit' as const, url: 'https://github.com/o/r/commit/0123456' }], words: 'Links a commit', readAt: '2026-11-29T00:00:00.000Z' };
+    const receipt = renderEvidence({ ...live, verification: 'SOURCE_LINKED', entryLinks: links });
+    expect(receipt).toMatch(/; backing: source-backed · links a commit/);
+    expect(renderEvidence({ ...live, verification: 'SOURCE_LINKED', entryLinks: { ...links, ownWord: true, links: [], words: 'Project’s own word' } })).toMatch(/· project’s own word/);
+    expect(renderEvidence({ ...live, verification: 'SOURCE_LINKED' })).not.toMatch(/links a|own word/);
+
+    const now = new Date('2026-11-30T00:00:00Z');
+    const project = fx.lookupPublished.project!;
+    const lookup = renderTokenLookup({ ...fx.lookupPublished, project: { ...project, lastShip: { ...project.lastShip!, entryLinks: links } } }, now);
+    expect(lookup).toMatch(/- FACT last ship [^\n]* · links a commit/);
+    expect(renderTokenLookup(fx.lookupPublished, now)).not.toMatch(/links a|own word/);
   });
 });

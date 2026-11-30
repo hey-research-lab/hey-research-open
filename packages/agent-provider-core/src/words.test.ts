@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHANGE_TYPE_NOUNS, changeTypeNoun, countOf, inTheLastDays, noun, WORD_CHANGE, WORD_MEANINGFUL_BUILDING_EVENT, WORD_MEANINGFUL_EVENT, WORD_THING } from './words';
+import { CHANGE_TYPE_NOUNS, changeTypeNoun, citationText, countOf, inTheLastDays, noun, subjectChainName, WORD_CHANGE, WORD_MEANINGFUL_BUILDING_EVENT, WORD_MEANINGFUL_EVENT, WORD_THING } from './words';
 
 /**
  * Counted words in HEY's answer text (2026-09-30): a plural is spelled out,
@@ -41,5 +41,20 @@ describe('counted words', () => {
   it('defaults the plural to an appended s only when none is given', () => {
     expect(noun('release')).toEqual({ one: 'release', other: 'releases' });
     expect(noun('week of code activity', 'weeks of code activity').other).toBe('weeks of code activity');
+  });
+});
+
+describe('the citation names the subject’s chain (2026-11-30, multichain WP3.5)', () => {
+  it('names the chain the answer is about by the registry, and keeps the caller’s name for a chain it does not hold', () => {
+    expect(subjectChainName(4663, 'fallback')).toBe('Robinhood Chain');
+    expect(subjectChainName(8453, 'Robinhood Chain')).toBe('Base');
+    expect(subjectChainName(46630, 'Robinhood Chain')).toBe('Robinhood Chain');
+    expect(subjectChainName(undefined, 'Robinhood Chain')).toBe('Robinhood Chain');
+  });
+
+  it('reads as before for every Robinhood Chain answer', () => {
+    expect(citationText({ chainName: subjectChainName(4663, 'x'), url: 'https://heyresearch.xyz/project/chit', asOf: '2026-11-30T00:00:00Z', rules: 'hbm-v37' })).toBe(
+      'Source: HEY Research Lab, builder research for Robinhood Chain — https://heyresearch.xyz/project/chit, as of 2026-11-30, rules hbm-v37',
+    );
   });
 });

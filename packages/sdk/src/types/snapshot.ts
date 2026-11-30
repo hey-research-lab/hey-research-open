@@ -3,7 +3,7 @@
  * (2026-09-26). Each is read from HEY's own tables; none calls a provider.
  * Absent means HEY does not know; a withheld figure says it is withheld.
  */
-import type { HeyBuilderSourcesUnavailable, HeyBuildMomentumWithheld, HeyCodeWeek, HeyDiscoveryGapWithheld, HeyOfficialX, HeyProject, HeyProjectActivity, HeyStillBuildingState, HeyStillBuildingWithheld, HeyUnderTheRadar } from './projects';
+import type { HeyBuilderSourcesUnavailable, HeyBuildMomentumWithheld, HeyCodeWeek, HeyDiscoveryGapWithheld, HeyOfficialX, HeyProject, HeyProjectActivity, HeyShipEntryLinks, HeyStillBuildingState, HeyStillBuildingWithheld, HeyUnderTheRadar } from './projects';
 import type { HeyPeerContext } from './graph';
 import type { HeyUsageSummary } from './usage';
 import type { HeyChangePrecision, HeyChangeType } from './changes';
@@ -302,6 +302,8 @@ export type HeyEvidenceReceipt =
       metadata: Record<string, HeyEvidenceMetadataValue>;
       /** Every evidence row behind a ship. */
       sources?: { evidenceRowId: string; sourceType: string; sourceUrl: string; observedAt: string; metadata: Record<string, HeyEvidenceMetadataValue> }[];
+      /** A changelog or feed ship's checkable links (additive, 2026-11-30); see `HeyShipEntryLinks`. Absent is not read, never "own word". */
+      entryLinks?: HeyShipEntryLinks;
       disclaimer: string;
     }
   | {

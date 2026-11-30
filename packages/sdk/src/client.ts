@@ -52,6 +52,8 @@ import type {
   HeyProjectDetail,
   HeyProjectIntelligence,
   HeyProjectsQuery,
+  HeyChainProjectPage,
+  HeyChainProjectsQuery,
   HeyScanCard,
   HeyShip,
   HeyShipsQuery,
@@ -185,6 +187,7 @@ function changeParams(query: HeyChangesQuery): QueryParams {
     before: query.before,
     cursor: query.cursor,
     limit: query.limit,
+    chain: query.chain === undefined ? undefined : typeof query.chain === 'number' ? query.chain : query.chain.join(','),
   };
 }
 
@@ -426,6 +429,12 @@ export class HeyClient {
   readonly projects = {
     /** `GET /api/projects`. */
     list: (query: HeyProjectsQuery = {}): Promise<HeyPage<HeyProject>> => this.get('/api/projects', query),
+    /**
+     * `GET /api/projects?chain=` (0.4.0, multichain WP3.3): the pages HEY publishes on another chain it indexes now
+     * (Base, 8453), each with its standing there. Robinhood Chain's catalogue stays `list`. A chain that is not live
+     * answers Robinhood Chain's catalogue with `chain` in `ignoredParameters`.
+     */
+    onChain: (chainId: number, query: HeyChainProjectsQuery = {}): Promise<HeyChainProjectPage> => this.get('/api/projects', { ...query, chain: chainId }),
     /** `GET /api/projects/{slug}`: the dossier. */
     get: (slug: string): Promise<HeyProjectDetail> => this.get(`/api/projects/${pathSegment(slug)}`),
     /** `GET /api/projects/{slug}/market`: HEY's own daily index of the token; `days` 1–400, default 30. */
@@ -754,9 +763,14 @@ export class HeyClient {
     return this.get('/api/chain/contract-changes', { days: options.days });
   }
 
-  /** `GET /api/chain`: Robinhood Chain day by day; `days` 1–400, default 14. */
-  chain(options: { days?: number } = {}): Promise<HeyChain> {
-    return this.get('/api/chain', { days: options.days });
+  /**
+   * `GET /api/chain`: a chain day by day; `days` 1–400, default 14. Robinhood Chain unless a chain is named (0.4.0):
+   * `chain(8453)` or `chain({ chain: 8453, days: 7 })` asks another chain HEY indexes now, where HEY collects no days yet
+   * (`notCollected`).
+   */
+  chain(options: number | { days?: number; chain?: number } = {}): Promise<HeyChain> {
+    const read = typeof options === 'number' ? { chain: options } : options;
+    return this.get('/api/chain', { days: read.days, chain: read.chain });
   }
 
   /** `GET /api/this-week`: the weekly rollup. */
