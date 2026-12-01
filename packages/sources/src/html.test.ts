@@ -10,6 +10,7 @@ import {
   REPLACEMENT_CHARACTER,
   sanitizeText,
 } from './html';
+import { encodeBase58 } from './solana/base58';
 import { createWebsiteAdapter } from './adapters/website';
 import { readFixture, stubFetch, testContext } from './testing';
 
@@ -300,5 +301,31 @@ describe('a contract linked on a Base explorer (multichain WP2.5)', () => {
     const meta = extractHtmlMetadata(page, 'https://example.org');
     expect(meta.baseContractUrls).toEqual([canonical]);
     expect(meta.contractUrls).toEqual([`https://robinhoodchain.blockscout.com/address/${MIXED.toLowerCase()}`]);
+  });
+});
+
+describe('a program linked on a Solana explorer (2026-12-02, Solana’s read lanes)', () => {
+  const PHOENIX = 'PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY';
+  const JUPITER = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4';
+
+  it('keeps Solana explorer links as the canonical Solscan account page, base58 as written, beside the other kinds', () => {
+    const page = [
+      `<a href="https://solscan.io/account/${PHOENIX}">Phoenix</a>`,
+      `<a href="https://explorer.solana.com/address/${JUPITER}">Jupiter</a>`,
+      `<a href="https://solana.fm/address/${PHOENIX}?cluster=mainnet-alpha">Phoenix again</a>`,
+      `<a href="https://explorer.solana.com/address/${JUPITER}?cluster=devnet">devnet</a>`,
+      `<a href="https://solscan.io.evil.example/account/${PHOENIX}">Not Solscan</a>`,
+    ].join('');
+    const meta = extractHtmlMetadata(page, 'https://example.org');
+    expect(meta.solanaProgramUrls).toEqual([`https://solscan.io/account/${PHOENIX}`, `https://solscan.io/account/${JUPITER}`]);
+    expect(meta.contractUrls).toEqual([]);
+    expect(meta.baseContractUrls).toEqual([]);
+  });
+
+  it('keeps one more than ten, so a page naming more reads as a list', () => {
+    const ids = Array.from({ length: 14 }, (_, index) => encodeBase58(new Uint8Array(32).fill(index + 1)));
+    const page = ids.map((id) => `<a href="https://solscan.io/account/${id}">x</a>`).join('');
+    const kept = extractHtmlMetadata(page, 'https://example.org').solanaProgramUrls;
+    expect(kept).toEqual(ids.slice(0, 11).map((id) => `https://solscan.io/account/${id}`));
   });
 });

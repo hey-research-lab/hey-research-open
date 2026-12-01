@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { z } from 'zod';
 
 import { type SourceAdapter, type SourceContext, type SourceResult } from '../adapter';
@@ -46,7 +48,30 @@ export function heliusRpcUrl(apiKey: string): string {
 export type SolanaRpcInput =
   | { rpcUrl: string; read: 'accounts'; ids: readonly string[] }
   | { rpcUrl: string; read: 'blockTime'; slot: number }
-  | { rpcUrl: string; read: 'signatures'; programDataAddress: string; before?: string; limit?: number };
+  | { rpcUrl: string; read: 'signatures'; programDataAddress: string; before?: string; limit?: number }
+  | { rpcUrl: string; read: 'programData'; programDataAddress: string };
+
+/**
+ * The program-data account's header size (`UpgradeableLoaderState::size_of_programdata_metadata()`): a 4-byte tag, the
+ * 8-byte slot, a 1-byte option and a 32-byte authority. The program's bytes follow it.
+ */
+export const SOLANA_PROGRAM_DATA_HEADER_BYTES = 45;
+/**
+ * The most one whole program-data read may answer (2026-12-02): a program is at most 10 MiB on Solana, its base64 about
+ * 13.4 MiB, inside a JSON envelope. Anything larger is refused (`TOO_LARGE`), never read in part.
+ */
+export const SOLANA_PROGRAM_DATA_MAX_BYTES = 16 * 1024 * 1024;
+
+/**
+ * The hash of a program's bytes as OtterSec's registry states it (`on_chain_hash`), computed the way `solana-verify`
+ * computes it: SHA-256 of the program-data account after its 45-byte header, with the trailing zero bytes the loader pads
+ * the account with taken off, in lower-case hex. Pure.
+ */
+export function solanaProgramHash(programData: Uint8Array): string {
+  let end = programData.length;
+  while (end > SOLANA_PROGRAM_DATA_HEADER_BYTES && programData[end - 1] === 0) end -= 1;
+  return createHash('sha256').update(programData.subarray(Math.min(SOLANA_PROGRAM_DATA_HEADER_BYTES, programData.length), end)).digest('hex');
+}
 
 /** What one account is, as HEY reads its first bytes. Every address is base58 with its case kept. */
 export type SolanaAccountReading =
@@ -68,7 +93,18 @@ export type SolanaSignature = { signature: string; slot: number; blockTime: numb
 export type SolanaRpcRead =
   | { read: 'accounts'; slot: number; accounts: SolanaAccountReading[] }
   | { read: 'blockTime'; slot: number; blockTime: number }
-  | { read: 'signatures'; programDataAddress: string; signatures: SolanaSignature[] };
+  | { read: 'signatures'; programDataAddress: string; signatures: SolanaSignature[] }
+  | {
+      read: 'programData';
+      programDataAddress: string;
+      /** The slot the node answered at. */
+      slot: number;
+      /** The header's last deploy slot and upgrade authority (in memory only, never stored), as `accounts` reads them. */
+      lastDeploySlot: number;
+      upgradeAuthority: string | null;
+      /** {@link solanaProgramHash} of the account: what OtterSec's `on_chain_hash` must equal. The bytes are not kept. */
+      programHash: string;
+    };
 
 const BASE58 = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,88}$/);
 
@@ -93,6 +129,7 @@ const envelope = <T extends z.ZodTypeAny>(result: T) =>
 
 const accountsEnvelope = envelope(z.object({ context: z.object({ slot: z.number().int().nonnegative() }), value: z.array(accountSchema.nullable()) }));
 const blockTimeEnvelope = envelope(z.number().int());
+const programDataEnvelope = envelope(z.object({ context: z.object({ slot: z.number().int().nonnegative() }), value: accountSchema.nullable() }));
 const signaturesEnvelope = envelope(
   z.array(z.object({ signature: BASE58, slot: z.number().int().nonnegative(), blockTime: z.number().int().nullish(), err: z.unknown().nullish() })),
 );
@@ -158,6 +195,7 @@ export function createSolanaRpcAdapter(): SourceAdapter<SolanaRpcInput, SolanaRp
       if (!input.rpcUrl.startsWith('https://')) return false;
       if (input.read === 'accounts') return input.ids.length > 0 && input.ids.length <= SOLANA_ACCOUNTS_PER_CALL && input.ids.every((id) => decodeSolanaAddress(id) !== undefined);
       if (input.read === 'blockTime') return Number.isSafeInteger(input.slot) && input.slot >= 0;
+      if (input.read === 'programData') return decodeSolanaAddress(input.programDataAddress) !== undefined;
       return decodeSolanaAddress(input.programDataAddress) !== undefined && (input.limit === undefined || (input.limit >= 1 && input.limit <= 1000));
     },
 
@@ -191,6 +229,37 @@ export function createSolanaRpcAdapter(): SourceAdapter<SolanaRpcInput, SolanaRp
           cacheTtlSeconds: 86_400,
           normalize: (raw): SolanaRpcRead => ({ read: 'blockTime', slot, blockTime: raw.result! }),
         });
+        return withoutKey(result, input.rpcUrl);
+      }
+      if (input.read === 'programData') {
+        // The whole program-data account (2026-12-02): its header, and the hash of its program's bytes. One account,
+        // one standard call; the bytes are hashed here and dropped, never returned or stored.
+        const programDataAddress = input.programDataAddress;
+        const result = await performSourceFetch(
+          ctx,
+          { ...post('getAccountInfo', [programDataAddress, { encoding: 'base64' }]), maxBytes: SOLANA_PROGRAM_DATA_MAX_BYTES },
+          {
+            schema: programDataEnvelope,
+            parse: (raw) => JSON.parse(raw) as unknown,
+            cacheTtlSeconds: CACHE_TTL_SECONDS,
+            normalize: (raw): SolanaRpcRead => {
+              const value = raw.result!;
+              const account = value.value;
+              if (!account) throw new Error('no program-data account at that address');
+              const bytes = Uint8Array.from(Buffer.from(account.data[0], 'base64'));
+              const header = readSolanaAccount(programDataAddress, { ...account, data: [Buffer.from(bytes.subarray(0, SOLANA_PROGRAM_DATA_HEADER_BYTES)).toString('base64'), 'base64'] });
+              if (header.kind !== 'program_data') throw new Error('not a program-data account');
+              return {
+                read: 'programData',
+                programDataAddress,
+                slot: value.context.slot,
+                lastDeploySlot: header.lastDeploySlot,
+                upgradeAuthority: header.upgradeAuthority,
+                programHash: solanaProgramHash(bytes),
+              };
+            },
+          },
+        );
         return withoutKey(result, input.rpcUrl);
       }
       const programDataAddress = input.programDataAddress;

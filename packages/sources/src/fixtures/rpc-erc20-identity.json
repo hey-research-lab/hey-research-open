@@ -1,0 +1,84 @@
+{
+  "recordedOn": "2026-12-02",
+  "note": "eth_call answers recorded read-only from keyless public nodes, for the erc20 metadata adapter contract tests (2026-12-02, chain-pending).",
+  "ethereum": {
+    "node": "ethereum-rpc.publicnode.com",
+    "block": 26537767,
+    "answers": {
+      "0x20d4db1946859e2adb0e5acc2eac58047ad41395:owner": {
+        "jsonrpc": "2.0",
+        "result": "0x000000000000000000000000ee2ebccb7cdb34a8a822b589f9e8427c24351bfc"
+      },
+      "0x20d4db1946859e2adb0e5acc2eac58047ad41395:name": {
+        "jsonrpc": "2.0",
+        "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000064d4f4f4e45590000000000000000000000000000000000000000000000000000"
+      },
+      "0x20d4db1946859e2adb0e5acc2eac58047ad41395:symbol": {
+        "jsonrpc": "2.0",
+        "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000064d4f4f4e45590000000000000000000000000000000000000000000000000000"
+      },
+      "0x20d4db1946859e2adb0e5acc2eac58047ad41395:decimals": {
+        "jsonrpc": "2.0",
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000012"
+      },
+      "0xca11bde05977b3631167028862be2a173976ca11:owner": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": 3,
+          "message": "execution reverted",
+          "data": "0x"
+        }
+      },
+      "0xca11bde05977b3631167028862be2a173976ca11:decimals": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": 3,
+          "message": "execution reverted",
+          "data": "0x"
+        }
+      }
+    }
+  },
+  "bsc": {
+    "node": "bsc-dataseed.bnbchain.org",
+    "block": 136873267,
+    "answers": {
+      "0x3ee2200efb3400fabb9aacf31297cbdd1d435d47:name": {
+        "jsonrpc": "2.0",
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000d43617264616e6f20546f6b656e00000000000000000000000000000000000000"
+      },
+      "0x3ee2200efb3400fabb9aacf31297cbdd1d435d47:symbol": {
+        "jsonrpc": "2.0",
+        "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000034144410000000000000000000000000000000000000000000000000000000000"
+      },
+      "0x3ee2200efb3400fabb9aacf31297cbdd1d435d47:decimals": {
+        "jsonrpc": "2.0",
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000012"
+      },
+      "0x10ed43c718714eb63d5aa57b78b54704e256024e:name": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": 3,
+          "message": "execution reverted: 0x",
+          "data": "0x"
+        }
+      },
+      "0x10ed43c718714eb63d5aa57b78b54704e256024e:symbol": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": 3,
+          "message": "execution reverted: 0x",
+          "data": "0x"
+        }
+      },
+      "0x10ed43c718714eb63d5aa57b78b54704e256024e:decimals": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": 3,
+          "message": "execution reverted: 0x",
+          "data": "0x"
+        }
+      }
+    }
+  }
+}

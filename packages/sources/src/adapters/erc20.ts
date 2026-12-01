@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { type SourceAdapter, type SourceContext, type SourceResult } from '../adapter';
 import { performSourceFetch } from '../http/perform';
 import { opt } from '../optional';
+import { decodeAbiAddress } from './multicall';
 
 /**
  * Canonical ERC-20 metadata, read from the contract itself.
@@ -16,13 +17,47 @@ import { opt } from '../optional';
 export type Erc20Input = {
   rpcUrl: string;
   address: string;
-  /** `name()`, `symbol()` or `decimals()` (returned as a decimal string, e.g. `6`). */
-  field: 'name' | 'symbol' | 'decimals';
+  /**
+   * `name()`, `symbol()` or `decimals()` (returned as a decimal string, e.g. `6`); since 2026-12-02 `owner()` (Ownable,
+   * returned as a lower-cased address; the zero address, a renounced owner, reads as no value), read by the other chains' contract lane to tell a launch template's token.
+   */
+  field: 'name' | 'symbol' | 'decimals' | 'owner' | 'asset' | 'token0' | 'underlying';
+  /**
+   * Whether the node's `execution reverted` is an answer — the contract has no such function — rather than a failure
+   * (2026-12-02, the dark chains' token probe). Off by default, so every earlier reader keeps reading a revert as a
+   * failure. Only a revert is an answer: any other provider error still fails the read.
+   */
+  revertIsAnswer?: boolean;
 };
 
-export type Erc20Value = { address: string; field: string; value?: string };
+export type Erc20Value = {
+  address: string;
+  field: string;
+  value?: string;
+  /** The call reverted (only with `revertIsAnswer`): the contract answers no such function. */
+  reverted?: true;
+};
 
-const SELECTORS = { name: '0x06fdde03', symbol: '0x95d89b41', decimals: '0x313ce567' } as const;
+/** `asset()` (ERC-4626), `token0()` (a pool) and `underlying()` (a wrapper or lending receipt) answer an address, as `owner()` does. */
+const SELECTORS = {
+  name: '0x06fdde03',
+  symbol: '0x95d89b41',
+  decimals: '0x313ce567',
+  owner: '0x8da5cb5b',
+  asset: '0x38d52e0f',
+  token0: '0x0dfe1681',
+  underlying: '0x6f307dc3',
+} as const;
+const ADDRESS_FIELDS: ReadonlySet<string> = new Set(['owner', 'asset', 'token0', 'underlying']);
+
+/**
+ * A node's answer to a call that reverted: EIP-1474's code 3, or the words clients use for a call the contract refused —
+ * a revert, an invalid opcode or jump (a missing function on an old contract with no fallback). A node's own trouble (a
+ * timeout, a missing trie node, a rate limit) is none of these and stays a failure.
+ */
+export const isRevertError = (error: { code?: number | undefined; message: string } | undefined): boolean =>
+  error !== undefined && (error.code === 3 || /revert|invalid opcode|invalid jump/i.test(error.message));
+
 
 const envelopeSchema = z.object({
   result: z.string().optional(),
@@ -101,8 +136,8 @@ export function createErc20MetadataAdapter(): SourceAdapter<Erc20Input, Erc20Val
         },
         {
           schema: envelopeSchema.superRefine((value, context) => {
-            // A provider error is not evidence that the token has no name.
-            if (value.error) {
+            // A provider error is not evidence that the token has no name; a revert is, when the caller says so.
+            if (value.error && !(input.revertIsAnswer && isRevertError(value.error))) {
               context.addIssue({
                 code: z.ZodIssueCode.custom,
                 message: `rpc error: ${value.error.message}`,
@@ -111,11 +146,23 @@ export function createErc20MetadataAdapter(): SourceAdapter<Erc20Input, Erc20Val
           }),
           parse: (raw) => JSON.parse(raw) as unknown,
           cacheTtlSeconds: CACHE_TTL_SECONDS,
-          normalize: (raw): Erc20Value => ({
-            address: input.address,
-            field: input.field,
-            ...opt('value', raw.result ? (input.field === 'decimals' ? decodeAbiUint8(raw.result) : decodeAbiString(raw.result)) : undefined),
-          }),
+          normalize: (raw): Erc20Value =>
+            raw.error
+              ? { address: input.address, field: input.field, reverted: true }
+              : {
+                  address: input.address,
+                  field: input.field,
+                  ...opt(
+                    'value',
+                    raw.result
+                      ? input.field === 'decimals'
+                        ? decodeAbiUint8(raw.result)
+                        : ADDRESS_FIELDS.has(input.field)
+                          ? decodeAbiAddress(raw.result)
+                          : decodeAbiString(raw.result)
+                      : undefined,
+                  ),
+                },
         },
       );
     },

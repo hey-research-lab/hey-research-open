@@ -1,8 +1,12 @@
+import { createHash, generateKeyPairSync } from 'node:crypto';
+
 import { describe, expect, it } from 'vitest';
 
 import { hasData } from '../adapter';
+import { decodeSolanaAddress } from '../solana/base58';
+import { isOnEd25519Curve } from '../solana/curve';
 import { readFixture, stubFetch, testContext } from '../testing';
-import { createSolanaRpcAdapter, heliusRpcUrl, SOLANA_ACCOUNTS_PER_CALL, SOLANA_PUBLICNODE_RPC_URL } from './solana-rpc';
+import { createSolanaRpcAdapter, heliusRpcUrl, SOLANA_ACCOUNTS_PER_CALL, SOLANA_LOADER_UPGRADEABLE, SOLANA_PUBLICNODE_RPC_URL, solanaProgramHash } from './solana-rpc';
 
 /**
  * Contract test for the Solana RPC adapter (2026-12-01, the Solana groundwork). The fixture is a recorded read of
@@ -84,6 +88,52 @@ describe('solana rpc adapter', () => {
     const failed = await adapter.fetch({ rpcUrl: url, read: 'blockTime', slot: 1 }, testContext({ fetchImpl: stubFetch({ status: 500, body: 'oops' }).fetchImpl }));
     expect(failed.status).toBe('error');
     expect(JSON.stringify(failed)).not.toContain(key);
+  });
+
+  it('reads a whole program-data account into its header and the hash OtterSec states, never the bytes', async () => {
+    // A synthetic program-data account (2026-12-02): the 45-byte header (tag 3, slot, authority), the program's bytes, and
+    // the loader's zero padding. The hash is SHA-256 of the bytes after the header with the padding taken off — what
+    // `solana-verify` computes and OtterSec's `on_chain_hash` states (checked live against Phoenix on 2026-12-02 by
+    // `pnpm data:solana-node-probe`: it matched the recorded fixture's hash).
+    const authority = decodeSolanaAddress(fixture.programDataRequested[0]!)!;
+    const program = Uint8Array.from([0x7f, 0x45, 0x4c, 0x46, 1, 2, 0, 3]);
+    const account = new Uint8Array(45 + program.length + 16);
+    new DataView(account.buffer).setUint32(0, 3, true);
+    new DataView(account.buffer).setBigUint64(4, 123_456n, true);
+    account[12] = 1;
+    account.set(authority, 13);
+    account.set(program, 45);
+    const body = { jsonrpc: '2.0', id: 1, result: { context: { slot: 999 }, value: { data: [Buffer.from(account).toString('base64'), 'base64'], executable: false, owner: SOLANA_LOADER_UPGRADEABLE, lamports: 1, rentEpoch: 0 } } };
+    const stub = serve(body);
+    const result = await adapter.fetch({ rpcUrl: SOLANA_PUBLICNODE_RPC_URL, read: 'programData', programDataAddress: fixture.programDataRequested[1]! }, testContext({ fetchImpl: stub.fetchImpl }));
+    if (!hasData(result) || result.data.read !== 'programData') throw new Error('no program data');
+    expect(result.data).toEqual({
+      read: 'programData',
+      programDataAddress: fixture.programDataRequested[1],
+      slot: 999,
+      lastDeploySlot: 123_456,
+      upgradeAuthority: fixture.programDataRequested[0],
+      programHash: createHash('sha256').update(program).digest('hex'),
+    });
+    expect(solanaProgramHash(account)).toBe(result.data.programHash);
+    expect(JSON.stringify(result.data)).not.toContain(Buffer.from(program).toString('base64'));
+    expect(JSON.parse(String(stub.requests[0]!.init?.body))).toMatchObject({ method: 'getAccountInfo', params: [fixture.programDataRequested[1], { encoding: 'base64' }] });
+    // An account that is not a program-data account is no reading.
+    const other = await adapter.fetch(
+      { rpcUrl: SOLANA_PUBLICNODE_RPC_URL, read: 'programData', programDataAddress: fixture.programDataRequested[1]! },
+      testContext({ fetchImpl: serve({ ...body, result: { ...body.result, value: { ...body.result.value, owner: '11111111111111111111111111111111' } } }).fetchImpl }),
+    );
+    expect(hasData(other)).toBe(false);
+    expect(adapter.canHandle({ rpcUrl: SOLANA_PUBLICNODE_RPC_URL, read: 'programData', programDataAddress: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913' })).toBe(false);
+  });
+
+  it('tells a key from a program-derived address by the curve, as Solana does', () => {
+    const key = Uint8Array.from(generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).subarray(-32));
+    expect(isOnEd25519Curve(key)).toBe(true);
+    // Most 32-byte values are off the curve; a program-data address is derived to be one.
+    const offCurve = fixture.programDataRequested.map((id) => decodeSolanaAddress(id)!).filter((bytes) => !isOnEd25519Curve(bytes));
+    expect(offCurve.length).toBe(fixture.programDataRequested.length);
+    expect(isOnEd25519Curve(new Uint8Array(31))).toBe(false);
   });
 
   it('refuses a request it should never send: too many ids, a non-base58 id, an EVM address, http', () => {

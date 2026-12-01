@@ -106,6 +106,7 @@ export * from './adapters/github-code-search';
 export * from './solana/base58';
 export * from './solana/explorer-links';
 export * from './solana/anchor';
+export * from './solana/curve';
 export * from './adapters/solana-rpc';
 export * from './adapters/ottersec-verify';
 export * from './adapters/github-contents';
