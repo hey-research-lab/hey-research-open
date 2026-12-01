@@ -308,6 +308,10 @@ export const HEY_SOURCE_CONTEXT_REASONS: readonly string[] = [
   'famous_non_project_host',
   'not_a_release_feed',
   'data_feed',
+  'third_party_program',
+  'program_on_two_pages',
+  'program_verified_for_another_repository',
+  'program_not_tied',
 ];
 
 /**
@@ -366,5 +370,9 @@ export const HEY_SHIP_CONTEXT_REASONS: readonly string[] = [
   'source:famous_non_project_host',
   'source:not_a_release_feed',
   'source:data_feed',
+  'source:third_party_program',
+  'source:program_on_two_pages',
+  'source:program_verified_for_another_repository',
+  'source:program_not_tied',
   'source:context_only',
 ];

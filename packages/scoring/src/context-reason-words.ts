@@ -47,6 +47,12 @@ export const SOURCE_CONTEXT_REASONS = [
   'famous_non_project_host',
   'not_a_release_feed',
   'data_feed',
+  // Solana's program refusals (2026-12-01, the state-machine audit of the dark chains §8; `chains/solana/program-guards.ts`):
+  // declared before the gate's first write, which the validated check would otherwise refuse when Solana opens.
+  'third_party_program',
+  'program_on_two_pages',
+  'program_verified_for_another_repository',
+  'program_not_tied',
 ] as const;
 export type SourceContextReason = (typeof SOURCE_CONTEXT_REASONS)[number];
 
@@ -163,6 +169,15 @@ export const SOURCE_CONTEXT_REASON_WORDS: Readonly<Record<SourceContextReason, s
     'Context only because this file is not a release feed — a sitemap, an oEmbed document, a comments feed or a feed on HEY’s own site — so it is never read as this project’s releases or counted as coverage.',
   data_feed:
     'Context only because this feed publishes data, scores, statuses or other projects’ releases rather than this project’s own releases, as HEY last read it; its entries are never counted, and it counts again once a read finds releases of its own.',
+  // 2026-12-01 (the state-machine audit of the dark chains §8): Solana's program refusals (`chains/solana/program-guards.ts`).
+  third_party_program:
+    'Context only because this Solana program is never one project’s own — a program HEY labels as shared (an exchange, a token program, an oracle or a launchpad) or a token issuer’s mint — so its upgrades and calls are not this project’s; a moderator can confirm it on the page whose program it is.',
+  program_on_two_pages:
+    'Context only because another published project also holds this Solana program as its own; it counts on neither page until a moderator decides whose it is.',
+  program_verified_for_another_repository:
+    'Context only because this Solana program’s verified build, signed by its upgrade authority, names a repository this project does not hold as its own; it counts once the project holds that repository, or a moderator confirms whose program it is.',
+  program_not_tied:
+    'Context only because the project’s own site links this Solana program and nothing else ties it to the project yet, and a site link alone never does; it counts once one of the project’s own repositories declares the program’s id or its verified build, signed by its upgrade authority, names one of them, and a moderator can also confirm it.',
 };
 
 /** A source that is not context only and that nothing the project controls has vouched for yet. */
@@ -202,7 +217,7 @@ export const SHIP_CONTEXT_REASON_WORDS: Readonly<Record<ShipOwnContextReason, st
   template_not_own_source: 'Recorded, not counted: the verified source is a launchpad’s template, not code the project wrote.',
   explorer_matched_not_own_source: 'Recorded, not counted: the explorer matched it to source published for another contract, not source the project published.',
   // 2026-11-30, the Base refusal retraction (`chains/base/evidence.ts`, `baseVerifiedShipReadingRefusedSql`).
-  base_contract_refused: 'Recorded, not counted: HEY read this Base contract again and no longer counts it as the project’s — it holds no code, it is a Safe multisig, it was found on a legal page, or its verified name is not the one the deployment record gives it.',
+  base_contract_refused: 'Recorded, not counted: HEY read this contract again on its chain and no longer counts it as the project’s — it holds no code, it is a Safe multisig, it was found on a legal page, or its verified name is not the one the deployment record gives it.',
   token_link_not_proven: 'Recorded, not counted: the page no longer holds the evidence that tied this token to the project.',
   declared_contract_not_tied: 'Recorded, not counted: it is an upgrade of a contract the owner declared, and it counts once HEY sees the token’s deployer deploy that contract.',
   // 2026-10-18 feed classification (`ships/feed-article.ts`); reader words 2026-10-24 (full audit INV-11).
