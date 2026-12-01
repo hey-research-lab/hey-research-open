@@ -85,7 +85,7 @@ export function isRetryableInProcess(code: SourceErrorCode): boolean {
  * habit of its callers: a `SourceError` cannot carry a credential in its
  * message, whoever builds it and wherever it is printed.
  */
-const SECRET_PARAM = /([?&](?:apikey|api_key|key|token|access_token|auth|password)=)[^&#\s]*/gi;
+const SECRET_PARAM = /([?&](?:api[-_]?key|dkey|key|token|access_token|auth|password)=)[^&#\s]*/gi;
 
 /**
  * Keys in a URL's path and its userinfo (S1, 2026-10-16): providers that take the key as a path segment
@@ -117,6 +117,26 @@ function redactUrl(url: string): string {
 
 export function redactSecrets(message: string): string {
   return message.replace(URL_IN_TEXT, (url) => redactUrl(url)).replace(SECRET_PARAM, '$1REDACTED');
+}
+
+/**
+ * A node URL as it may be printed: its host and nothing else (2026-12-02, the opening fixes). A keyed RPC URL carries its
+ * key in the path (Alchemy's `/v2/<key>`) or the query (`?api-key=`), so a script that logs which nodes it reads prints
+ * this, never the URL. An unparsable value prints as such, never itself.
+ */
+export function redactRpcUrl(url: string): string {
+  try {
+    const { host } = new URL(url);
+    return host.length > 0 ? host : 'unparsable URL';
+  } catch {
+    return 'unparsable URL';
+  }
+}
+
+/** An error as a script may print it: its stack (or message) with every URL and key masked by `redactSecrets`. */
+export function redactedErrorText(error: unknown): string {
+  const text = error instanceof Error ? (error.stack ?? `${error.name}: ${error.message}`) : String(error);
+  return redactSecrets(text);
 }
 
 export class SourceError extends Error {

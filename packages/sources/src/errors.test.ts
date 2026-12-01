@@ -1,6 +1,33 @@
 import { describe, expect, it } from 'vitest';
 
-import { SOURCE_ERROR_CODES, SourceError, errorCodeForStatus, isRetryableErrorCode, isRetryableInProcess, redactSecrets } from './errors';
+import { SOURCE_ERROR_CODES, SourceError, errorCodeForStatus, isRetryableErrorCode, isRetryableInProcess, redactRpcUrl, redactSecrets, redactedErrorText } from './errors';
+
+describe('a node URL is printed by its host only (2026-12-02)', () => {
+  const key = 'Ab3dEfGh1jKlMnOpQrStUvWxYz012345';
+
+  it('drops a key in the path (Alchemy) and a key in the query', () => {
+    expect(redactRpcUrl(`https://elysium-mainnet.g.alchemy.com/v2/${key}`)).toBe('elysium-mainnet.g.alchemy.com');
+    expect(redactRpcUrl(`https://bsc.example.net/rpc?api-key=${key}`)).toBe('bsc.example.net');
+    expect(redactRpcUrl(`https://user:${key}@node.example.org:8545/x?token=${key}#frag`)).toBe('node.example.org:8545');
+    for (const url of [`https://a.example/v2/${key}`, `https://a.example/?api-key=${key}`, `https://a.example/?apikey=short`]) {
+      const printed = redactRpcUrl(url);
+      expect(printed).toBe('a.example');
+    }
+  });
+
+  it('never prints an unparsable value as itself', () => {
+    expect(redactRpcUrl(key)).toBe('unparsable URL');
+    expect(redactRpcUrl('')).toBe('unparsable URL');
+  });
+
+  it('masks a keyed URL inside an error a script prints', () => {
+    const error = new Error(`HTTP request failed. URL: https://elysium-mainnet.g.alchemy.com/v2/${key} status 401`);
+    expect(redactedErrorText(error)).not.toContain(key);
+    expect(redactedErrorText(`fetch https://x.example/?api-key=${key} failed`)).not.toContain(key);
+    // dRPC's key rides as `dkey` (ELYSIUM_RPC_FALLBACK_URL is a dRPC URL).
+    expect(redactedErrorText(`fetch https://lb.drpc.org/ogrpc?network=elysium&dkey=${key} failed`)).not.toContain(key);
+  });
+});
 
 describe('normalized error model', () => {
   it('maps HTTP statuses onto the shared codes', () => {
