@@ -10,14 +10,15 @@
  * Phase 1 builds the shape and nothing reads another chain through it: `HEY_CHAINS_ENABLED` and `HEY_CHAINS_PUBLIC`
  * both default to the home chain, and no job, page or answer asks the registry for Base or Ethereum. Their entries are
  * here so the later packages (WP1.4's `chains` table, WP1.10's worker loop) have one place to read; their provider
- * identifiers are re-checked against the providers before a package first reads them (WP2.1). Elysium (99901) is not
- * registered: the plan holds every Elysium line of code until its 30-day measurement is ruled on (D17, PLAN.md §12).
+ * identifiers are re-checked against the providers before a package first reads them (WP2.1). Elysium (99901) is
+ * registered since 2026-12-01 (founder: "aku nak tambah elysium network sekali kita track"), tracked dark: neither tracked
+ * nor public, and read by nothing until the founder turns it on.
  *
  * This module is pure data and helpers: no environment read, safe for any bundle.
  */
 import { ROBINHOOD_CHAIN_ID } from './constants';
 
-export const CHAIN_SLUGS = ['robinhood', 'base', 'ethereum'] as const;
+export const CHAIN_SLUGS = ['robinhood', 'base', 'ethereum', 'solana', 'elysium', 'bsc'] as const;
 export type ChainSlug = (typeof CHAIN_SLUGS)[number];
 
 /** The home chain's slug (D1). Never moves. */
@@ -26,12 +27,53 @@ export const HOME_CHAIN_SLUG = 'robinhood' satisfies ChainSlug;
 export const BASE_CHAIN_ID = 8453;
 export const ETHEREUM_CHAIN_ID = 1;
 
-export type ChainExplorerKind = 'blockscout' | 'etherscan';
+/**
+ * Solana (2026-12-01, founder delegation; CLAUDE.md "Multichain rules", the Solana groundwork). Solana has no EIP-155 id,
+ * so HEY keys it internally by **792703809** — the id cross-chain routers use for it, held by no EVM chain on
+ * chainid.network (read 2026-11-30) and inside a Postgres `integer`. It is HEY's internal key only (advisor B5): every
+ * public surface names Solana by its slug (`solana`) and its CAIP-2 id ({@link SOLANA_CAIP2}), and no v1 field ever emits
+ * the integer for a Solana row. Solana is registered but neither tracked nor public, and `HEY_CHAINS_ENABLED` refuses it
+ * (an EVM reader must never be handed it) until its own read lanes exist.
+ */
+export const SOLANA_CHAIN_ID = 792703809;
+/** Solana mainnet's CAIP-2 chain id: the genesis hash's first 32 characters, case as the standard writes it. */
+export const SOLANA_CAIP2 = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
+
+/**
+ * Elysium (2026-12-01, founder: "aku nak tambah elysium network sekali kita track"; CLAUDE.md "Multichain rules", the
+ * Elysium ruling): Kinetiq's Arbitrum Orbit L2 (Nitro/ArbOS, Conduit, AnyTrust), settling to HyperEVM (999), gas HYPE —
+ * Robinhood Chain's own stack. Mainnet chain id 99901 (`0x1863d`, read on chain 2026-12-01). Registered for its dark
+ * groundwork: neither tracked nor public, and absent from `HEY_CHAINS_ENABLED` until the founder turns it on.
+ */
+export const ELYSIUM_CHAIN_ID = 99901;
+
+/**
+ * BNB Smart Chain (2026-12-01, under the founder's delegation, "buat semua sekali … jangan limitkan"; CLAUDE.md
+ * "Multichain rules", the BNB Smart Chain ruling): mainnet chain id **56** exactly (`0x38`, read on chain 2026-12-01) —
+ * never opBNB (204), BNB Greenfield or BSC testnet (97), and never inferred from an address that also holds code on
+ * another chain (CREATE2 and keyless deployments sit at one address everywhere). Registered for its dark groundwork:
+ * neither tracked nor public, absent from `HEY_CHAINS_ENABLED`, every `bsc-*` cap 0, until the founder reads the ruling.
+ */
+export const BSC_CHAIN_ID = 56;
+
+/** The virtual machine a chain runs: every chain before Solana is EVM; Solana is SVM (base58 addresses, programs). */
+export type ChainVm = 'evm' | 'svm';
+
+/**
+ * `solscan`: Solana's explorer a person is linked to (`solscan.io/account/<id>`). `page`: an explorer HEY only links a person
+ * to and never reads — Elysium's (`elysium.kinetiq.xyz/explorer`) sits behind a bot checkpoint and serves no API HEY may
+ * use, so no Blockscout setting is ever built from it. Every switch over this must handle each kind.
+ */
+export type ChainExplorerKind = 'blockscout' | 'etherscan' | 'solscan' | 'page';
 
 export type ChainMetadata = {
   readonly id: number;
   readonly slug: ChainSlug;
   readonly name: string;
+  /** The chain's virtual machine. An `svm` chain is never read by an EVM reader (`isEvmChain`). */
+  readonly vm: ChainVm;
+  /** The chain's CAIP-2 id: `eip155:<id>` on an EVM chain; Solana's genesis-hash form. What a public surface names. */
+  readonly caip2: string;
   /** The explorer a person is linked to. Which API HEY reads it through is the explorer adapter's (`explorerApiFor`). */
   readonly explorer: { readonly kind: ChainExplorerKind; readonly url: string };
   /** DEX Screener's chain id in its URLs and API. */
@@ -59,6 +101,8 @@ export const CHAIN_REGISTRY: { readonly [S in ChainSlug]: ChainMetadata & { read
   robinhood: {
     id: ROBINHOOD_CHAIN_ID,
     slug: 'robinhood',
+    vm: 'evm',
+    caip2: `eip155:${ROBINHOOD_CHAIN_ID}`,
     name: 'Robinhood Chain',
     explorer: { kind: 'blockscout', url: 'https://robinhoodchain.blockscout.com' },
     dexscreenerSlug: 'robinhood',
@@ -71,6 +115,8 @@ export const CHAIN_REGISTRY: { readonly [S in ChainSlug]: ChainMetadata & { read
   base: {
     id: BASE_CHAIN_ID,
     slug: 'base',
+    vm: 'evm',
+    caip2: `eip155:${BASE_CHAIN_ID}`,
     name: 'Base',
     explorer: { kind: 'blockscout', url: 'https://base.blockscout.com' },
     dexscreenerSlug: 'base',
@@ -83,12 +129,67 @@ export const CHAIN_REGISTRY: { readonly [S in ChainSlug]: ChainMetadata & { read
   ethereum: {
     id: ETHEREUM_CHAIN_ID,
     slug: 'ethereum',
+    vm: 'evm',
+    caip2: `eip155:${ETHEREUM_CHAIN_ID}`,
     name: 'Ethereum',
     explorer: { kind: 'blockscout', url: 'https://eth.blockscout.com' },
     dexscreenerSlug: 'ethereum',
     geckoterminalNetwork: 'eth',
     coingeckoPlatform: 'ethereum',
     defillamaLabel: 'Ethereum',
+    bitqueryNetwork: null,
+    discoveryQueries: [],
+  },
+  solana: {
+    id: SOLANA_CHAIN_ID,
+    slug: 'solana',
+    vm: 'svm',
+    caip2: SOLANA_CAIP2,
+    name: 'Solana',
+    explorer: { kind: 'solscan', url: 'https://solscan.io' },
+    dexscreenerSlug: 'solana',
+    geckoterminalNetwork: 'solana',
+    coingeckoPlatform: 'solana',
+    defillamaLabel: 'Solana',
+    // No Bitquery on a new chain (D12), and no token sweep (D6).
+    bitqueryNetwork: null,
+    discoveryQueries: [],
+  },
+  bsc: {
+    id: BSC_CHAIN_ID,
+    slug: 'bsc',
+    vm: 'evm',
+    caip2: `eip155:${BSC_CHAIN_ID}`,
+    name: 'BNB Smart Chain',
+    // The link a person follows only (D12 for BSC): no BscScan or Etherscan API, label or scraped page is ever read —
+    // Etherscan's BSC tiers below $299 a month are for personal and research use; the explorer role is Sourcify's (and
+    // NodeReal's once the founder's key and the provider probe are in).
+    explorer: { kind: 'etherscan', url: 'https://bscscan.com' },
+    dexscreenerSlug: 'bsc',
+    geckoterminalNetwork: 'bsc',
+    coingeckoPlatform: 'binance-smart-chain',
+    // DefiLlama labels BSC "Binance". Not read until DefiLlama grants written permission.
+    defillamaLabel: 'Binance',
+    // No Bitquery on a new chain (D12), and no token sweep or launchpad census (D6).
+    bitqueryNetwork: null,
+    discoveryQueries: [],
+  },
+  elysium: {
+    id: ELYSIUM_CHAIN_ID,
+    slug: 'elysium',
+    vm: 'evm',
+    caip2: `eip155:${ELYSIUM_CHAIN_ID}`,
+    name: 'Elysium',
+    // Linked for a person only: behind a Vercel bot checkpoint, never read in code (D12 for Elysium).
+    explorer: { kind: 'page', url: 'https://elysium.kinetiq.xyz/explorer' },
+    dexscreenerSlug: 'elysium',
+    geckoterminalNetwork: 'elysium',
+    // CoinGecko's `elysium` is Vulcan Forged's chain 1339; Kinetiq's is `elysium-kinetiq` (chain identifier 99901).
+    coingeckoPlatform: 'elysium-kinetiq',
+    // DefiLlama's protocols carry "Elysium Kinetiq" (its "Elysium Blockchain" is Vulcan Forged's). Not read until DefiLlama
+    // grants written permission.
+    defillamaLabel: 'Elysium Kinetiq',
+    // No Bitquery on a new chain (D12), and no token sweep (D6).
     bitqueryNetwork: null,
     discoveryQueries: [],
   },
@@ -99,6 +200,14 @@ const BY_ID: ReadonlyMap<number, ChainMetadata> = new Map(CHAIN_SLUGS.map((slug)
 /** A chain's registry entry by its id; undefined for a chain HEY has no entry for. */
 export function chainById(id: number): ChainMetadata | undefined {
   return BY_ID.get(id);
+}
+
+/**
+ * Whether a chain is EVM: every registered chain but Solana, and any chain HEY has no entry for (the home chain a host
+ * names with `RH_CHAIN_ID`, a testnet, is EVM). An EVM reader — `eth_*`, Blockscout, `0x` addresses — asks this first.
+ */
+export function isEvmChain(id: number): boolean {
+  return (chainById(id)?.vm ?? 'evm') === 'evm';
 }
 
 /**
@@ -200,7 +309,8 @@ export function chainSettingsFor(env: ChainsEnv, chainId: number): ChainSettings
 export function configuredRpcUrls(env: ChainsEnv): Record<number, string> {
   const urls: Record<number, string> = {};
   for (const slug of CHAIN_SLUGS) {
-    if (slug === HOME_CHAIN_SLUG) continue;
+    // An EVM node only: Solana's nodes are its own adapter's (`solana-rpc`), never lent to an `eth_*` reader.
+    if (slug === HOME_CHAIN_SLUG || CHAIN_REGISTRY[slug].vm !== 'evm') continue;
     const settings = env.chains.settings[slug];
     if (settings.rpcUrl) urls[settings.chainId] = settings.rpcUrl;
   }

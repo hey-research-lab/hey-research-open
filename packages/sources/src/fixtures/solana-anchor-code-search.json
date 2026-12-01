@@ -1,0 +1,69 @@
+{
+  "note": "Recorded read-only on 2026-11-30 UTC for the Solana groundwork (2026-12-01): GitHub code search for \"[programs.mainnet]\" filename:Anchor.toml (per_page 3; GitHub estimated 1,244 files), trimmed to the fields the code-search adapter reads; and saber-hq/stable-swap’s Anchor.toml at commit 39d5d4e0e844a009c83d37a3ce63d219fdba0bff with the one declare_id! line of stable-swap-program/program/src/lib.rs. A declared id is a lead, never evidence (D5 for Solana).",
+  "search": {
+    "total_count": 1244,
+    "incomplete_results": false,
+    "items": [
+      {
+        "name": "Anchor.toml",
+        "path": "dex/Anchor.toml",
+        "html_url": "https://github.com/project-serum/serum-dex/blob/92992b308885f5323b3f51eb1a0c899e35c62cb3/dex/Anchor.toml",
+        "repository": {
+          "full_name": "project-serum/serum-dex",
+          "html_url": "https://github.com/project-serum/serum-dex",
+          "description": "Project Serum Rust Monorepo",
+          "fork": false,
+          "private": false,
+          "owner": {
+            "login": "project-serum",
+            "type": "Organization"
+          }
+        }
+      },
+      {
+        "name": "Anchor.toml",
+        "path": "program/Anchor.toml",
+        "html_url": "https://github.com/0xNineteen/solana-arbitrage-bot/blob/d6a43d3bf5eaf7174ea533e57f30ed684c559959/program/Anchor.toml",
+        "repository": {
+          "full_name": "0xNineteen/solana-arbitrage-bot",
+          "html_url": "https://github.com/0xNineteen/solana-arbitrage-bot",
+          "description": "solana arbitrage bot across multiple spot dexs",
+          "fork": false,
+          "private": false,
+          "owner": {
+            "login": "0xNineteen",
+            "type": "User"
+          }
+        }
+      },
+      {
+        "name": "Anchor.toml",
+        "path": "Anchor.toml",
+        "html_url": "https://github.com/saber-hq/stable-swap/blob/39d5d4e0e844a009c83d37a3ce63d219fdba0bff/Anchor.toml",
+        "repository": {
+          "full_name": "saber-hq/stable-swap",
+          "html_url": "https://github.com/saber-hq/stable-swap",
+          "description": "🔁  StableSwap by Saber: an automated market maker for mean-reverting trading pairs.",
+          "fork": false,
+          "private": false,
+          "owner": {
+            "login": "saber-hq",
+            "type": "Organization"
+          }
+        }
+      }
+    ]
+  },
+  "anchorToml": {
+    "repository": "saber-hq/stable-swap",
+    "commit": "39d5d4e0e844a009c83d37a3ce63d219fdba0bff",
+    "path": "Anchor.toml",
+    "text": "anchor_version = \"0.24.2\"\nsolana_version = \"1.11.10\"\n\n[workspace]\nmembers = [\n    \"fuzz\",\n    \"stable-swap-anchor\",\n    \"stable-swap-client\",\n    \"stable-swap-math\",\n    \"stable-swap-math/sim\",\n    \"stable-swap-program/program\"\n]\n\n[provider]\ncluster = \"localnet\"\nwallet = \"~/.config/solana/id.json\"\n\n[programs.mainnet]\nstable_swap = \"SSwpkEEcbUqx4vtoEByFjSkhKdCT862DNVb52nZg1UZ\"\n\n[programs.devnet]\nstable_swap = \"SSwpkEEcbUqx4vtoEByFjSkhKdCT862DNVb52nZg1UZ\"\n\n[programs.testnet]\nstable_swap = \"SSwpkEEcbUqx4vtoEByFjSkhKdCT862DNVb52nZg1UZ\"\n\n[programs.localnet]\nstable_swap = \"SSwpkEEcbUqx4vtoEByFjSkhKdCT862DNVb52nZg1UZ\"\n"
+  },
+  "declareId": {
+    "repository": "saber-hq/stable-swap",
+    "commit": "39d5d4e0e844a009c83d37a3ce63d219fdba0bff",
+    "path": "stable-swap-program/program/src/lib.rs",
+    "text": "solana_program::declare_id!(\"SSwpkEEcbUqx4vtoEByFjSkhKdCT862DNVb52nZg1UZ\");\n"
+  }
+}

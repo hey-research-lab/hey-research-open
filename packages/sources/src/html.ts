@@ -307,6 +307,30 @@ export type HtmlMetadata = {
    */
   baseContractUrls: string[];
   /**
+   * Contract pages the site links on an Ethereum mainnet explorer (2026-12-01, the Ethereum dark phase): `etherscan.io`
+   * or `eth.blockscout.com`, exact hosts (never a testnet's), address or token pages, kept as
+   * `https://eth.blockscout.com/address/0x…` with the address lower-cased. Read only for a page HEY holds for Ethereum;
+   * an Etherscan link is a host the site linked, never an API HEY reads (D12). Collected beside the other kinds: it takes
+   * nothing from them.
+   */
+  ethereumContractUrls: string[];
+  /**
+   * Contract pages the site links on an Elysium explorer (2026-12-01, the Elysium groundwork; D5 for Elysium): Kinetiq's
+   * explorer path (`elysium.kinetiq.xyz/explorer/address|token/0x…`, never `/testnet-explorer/`, chain 99801) or Elyscan
+   * (`elyscan.live`), kept as `https://elysium.kinetiq.xyz/explorer/address/0x…` with the address lower-cased. An
+   * identifier only: HEY never fetches either explorer (a bot checkpoint; no terms). Read only for a page HEY holds for
+   * Elysium; collected beside the other kinds, taking nothing from them.
+   */
+  elysiumContractUrls: string[];
+  /**
+   * Contract pages the site links on BscScan (2026-12-01, the BNB Smart Chain groundwork; D5 for BSC): the mainnet host
+   * only (`bscscan.com/address|token/0x…`, `www.` allowed) — never `testnet.bscscan.com` (chain 97) or
+   * `opbnb.bscscan.com` (opBNB, 204) — kept as `https://bscscan.com/address/0x…` with the address lower-cased. An
+   * identifier only: HEY never fetches BscScan (no API, label or scraped page). Read only for a page HEY holds for BSC;
+   * collected beside the other kinds, taking nothing from them.
+   */
+  bscContractUrls: string[];
+  /**
    * X accounts the page links to (2026-10-02, outsider audit OA-A): the
    * lower-cased handles of `x.com/<handle>` / `twitter.com/<handle>` anchors,
    * a post's author included. What the project's own site says its account
@@ -314,6 +338,15 @@ export type HtmlMetadata = {
    */
   xHandles: string[];
 };
+
+/** BscScan's mainnet address or token page (2026-12-01): the exact host only, `www.` allowed; never a testnet or opBNB. */
+const BSC_EXPLORER_CONTRACT_LINK = /^https?:\/\/(?:www\.)?bscscan\.com\/(?:address|token)\/(0x[0-9a-fA-F]{40})(?:[/?#]|$)/i;
+
+/** An Elysium explorer's address or token page (2026-12-01): Kinetiq's explorer path or Elyscan, never the testnet. */
+const ELYSIUM_EXPLORER_CONTRACT_LINK = /^https?:\/\/(?:(?:www\.)?elysium\.kinetiq\.xyz\/explorer|(?:www\.)?elyscan\.live)\/(?:address|token)\/(0x[0-9a-fA-F]{40})(?:[/?#]|$)/i;
+
+/** An Ethereum mainnet explorer's address or token page (2026-12-01): exact hosts only, `www.` allowed. */
+const ETHEREUM_EXPLORER_CONTRACT_LINK = /^https?:\/\/(?:www\.)?(?:etherscan\.io|eth\.blockscout\.com)\/(?:address|token)\/(0x[0-9a-fA-F]{40})(?:[/?#]|$)/i;
 
 /** A Base explorer's address or token page (multichain WP2.5): exact hosts only, `www.` allowed. */
 const BASE_EXPLORER_CONTRACT_LINK = /^https?:\/\/(?:www\.)?(?:basescan\.org|base\.blockscout\.com)\/(?:address|token)\/(0x[0-9a-fA-F]{40})(?:[/?#]|$)/i;
@@ -467,7 +500,7 @@ export function parseForgeRepoUrl(url: URL): ForgeRepoLink | undefined {
 }
 
 export function extractHtmlMetadata(html: string, baseUrl?: string): HtmlMetadata {
-  const meta: HtmlMetadata = { feedUrls: [], githubUrls: [], docsUrls: [], forgeUrls: [], securityUrls: [], contractUrls: [], baseContractUrls: [], xHandles: [] };
+  const meta: HtmlMetadata = { feedUrls: [], githubUrls: [], docsUrls: [], forgeUrls: [], securityUrls: [], contractUrls: [], baseContractUrls: [], ethereumContractUrls: [], elysiumContractUrls: [], bscContractUrls: [], xHandles: [] };
   const xHandles = new Set<string>();
   let anchorsSeen = 0;
   const page = html.length > MAX_EXTRACT_CHARS ? html.slice(0, MAX_EXTRACT_CHARS) : html;
@@ -568,6 +601,9 @@ export function extractHtmlMetadata(html: string, baseUrl?: string): HtmlMetadat
   meta.securityUrls = [...links.security];
   meta.contractUrls = [...links.contracts];
   meta.baseContractUrls = [...links.baseContracts];
+  meta.ethereumContractUrls = [...links.ethereumContracts];
+  meta.elysiumContractUrls = [...links.elysiumContracts];
+  meta.bscContractUrls = [...links.bscContracts];
   meta.xHandles = [...xHandles];
   return meta;
 }
@@ -617,6 +653,9 @@ class ProjectLinks {
   readonly contracts = new Set<string>();
   /** Contracts the site links on a Base explorer (WP2.5): never the Robinhood Chain set above. */
   readonly baseContracts = new Set<string>();
+  readonly ethereumContracts = new Set<string>();
+  readonly elysiumContracts = new Set<string>();
+  readonly bscContracts = new Set<string>();
   /** Feeds the site links from an anchor on its own domain (2026-10-18). */
   readonly feeds = new Set<string>();
   private anchors = 0;
@@ -657,6 +696,21 @@ class ProjectLinks {
     if (contract) {
       if (this.contracts.size < MAX_LINKS_PER_KIND) this.contracts.add(contract.url);
       return;
+    }
+    // An Ethereum mainnet contract (2026-12-01): kept beside whatever else the link is, so no other kind changes.
+    const ethereumContract = ETHEREUM_EXPLORER_CONTRACT_LINK.exec(resolved);
+    if (ethereumContract?.[1] && this.ethereumContracts.size < MAX_LINKS_PER_KIND) {
+      this.ethereumContracts.add(`https://eth.blockscout.com/address/${ethereumContract[1].toLowerCase()}`);
+    }
+    // An Elysium contract (2026-12-01): kept beside whatever else the link is, so no other kind changes.
+    const elysiumContract = ELYSIUM_EXPLORER_CONTRACT_LINK.exec(resolved);
+    if (elysiumContract?.[1] && this.elysiumContracts.size < MAX_LINKS_PER_KIND) {
+      this.elysiumContracts.add(`https://elysium.kinetiq.xyz/explorer/address/${elysiumContract[1].toLowerCase()}`);
+    }
+    // A BSC contract (2026-12-01): kept beside whatever else the link is, so no other kind changes.
+    const bscContract = BSC_EXPLORER_CONTRACT_LINK.exec(resolved);
+    if (bscContract?.[1] && this.bscContracts.size < MAX_LINKS_PER_KIND) {
+      this.bscContracts.add(`https://bscscan.com/address/${bscContract[1].toLowerCase()}`);
     }
     const baseContract = BASE_EXPLORER_CONTRACT_LINK.exec(resolved);
     if (baseContract?.[1]) {

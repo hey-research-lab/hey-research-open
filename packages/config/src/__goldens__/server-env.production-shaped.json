@@ -50,6 +50,33 @@
         "rpcFallbackUrl": "[undefined]",
         "blockscoutBaseUrl": "https://eth.blockscout.com",
         "blockscoutApiKey": "[undefined]"
+      },
+      "solana": {
+        "chainId": 792703809,
+        "dexscreenerSlug": "solana",
+        "geckoterminalNetwork": "solana",
+        "rpcUrl": "[undefined]",
+        "rpcFallbackUrl": "[undefined]",
+        "blockscoutBaseUrl": "[undefined]",
+        "blockscoutApiKey": "[undefined]"
+      },
+      "elysium": {
+        "chainId": 99901,
+        "dexscreenerSlug": "elysium",
+        "geckoterminalNetwork": "elysium",
+        "rpcUrl": "[undefined]",
+        "rpcFallbackUrl": "[undefined]",
+        "blockscoutBaseUrl": "[undefined]",
+        "blockscoutApiKey": "[undefined]"
+      },
+      "bsc": {
+        "chainId": 56,
+        "dexscreenerSlug": "bsc",
+        "geckoterminalNetwork": "bsc",
+        "rpcUrl": "[undefined]",
+        "rpcFallbackUrl": "[undefined]",
+        "blockscoutBaseUrl": "[undefined]",
+        "blockscoutApiKey": "[undefined]"
       }
     }
   },
@@ -88,6 +115,12 @@
     "attesterAddress": "[undefined]",
     "partnerX402fiUrl": "[undefined]",
     "partnerX402fiToken": "[undefined]"
+  },
+  "solana": {
+    "heliusApiKey": "[undefined]"
+  },
+  "nodereal": {
+    "apiKey": "[undefined]"
   },
   "twitterapiIo": {
     "enabled": false,

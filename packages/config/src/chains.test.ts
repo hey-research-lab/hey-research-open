@@ -8,16 +8,24 @@ import { homeChainIdFromRawEnv, parseServerEnv, safeParseServerEnv } from './env
 const MINIMAL = { DATABASE_URL: 'postgresql://hey:hey@localhost:5432/hey_research' };
 
 describe('the chain registry', () => {
-  it('holds Robinhood Chain as home, and Base and Ethereum, each under its own id and slug', () => {
-    expect(CHAIN_SLUGS).toEqual(['robinhood', 'base', 'ethereum']);
+  it('holds Robinhood Chain as home, and Base, Ethereum, Solana, Elysium and BSC, each under its own id and slug', () => {
+    expect(CHAIN_SLUGS).toEqual(['robinhood', 'base', 'ethereum', 'solana', 'elysium', 'bsc']);
     expect(CHAIN_SLUGS.map((slug) => [slug, CHAIN_REGISTRY[slug].id, CHAIN_REGISTRY[slug].slug])).toEqual([
       ['robinhood', ROBINHOOD_CHAIN_ID, 'robinhood'],
       ['base', 8453, 'base'],
       ['ethereum', 1, 'ethereum'],
+      ['solana', 792703809, 'solana'],
+      ['elysium', 99901, 'elysium'],
+      ['bsc', 56, 'bsc'],
     ]);
+    // Chain 56 exactly: never opBNB (204) or the BSC testnet (97).
+    expect(chainById(56)?.name).toBe('BNB Smart Chain');
+    expect(chainById(204)).toBeUndefined();
+    expect(chainById(97)).toBeUndefined();
     expect(chainById(4663)?.slug).toBe('robinhood');
     expect(chainById(8453)?.name).toBe('Base');
-    expect(chainById(99901)).toBeUndefined();
+    expect(chainById(99901)?.name).toBe('Elysium');
+    expect(chainById(999_999)).toBeUndefined();
   });
 
   it('names Robinhood Chain with the identifiers HEY reads today, and no Bitquery network on a new chain (D12)', () => {
@@ -72,6 +80,56 @@ describe('env.chains', () => {
     expect(env.chains.settings.ethereum.geckoterminalNetwork).toBe('eth');
   });
 
+  it('gives Elysium its registry identifiers, its own nodes and no Blockscout setting or key (its explorer is never read)', () => {
+    const env = parseServerEnv({ ...MINIMAL, ELYSIUM_RPC_URL: 'https://ely.example', RH_BLOCKSCOUT_API_KEY: 'proapi_k' });
+    expect(env.chains.settings.elysium).toEqual({
+      chainId: 99901,
+      dexscreenerSlug: 'elysium',
+      geckoterminalNetwork: 'elysium',
+      rpcUrl: 'https://ely.example',
+      rpcFallbackUrl: undefined,
+      blockscoutBaseUrl: undefined,
+      blockscoutApiKey: undefined,
+    });
+    expect(CHAIN_REGISTRY.elysium).toMatchObject({ vm: 'evm', caip2: 'eip155:99901', coingeckoPlatform: 'elysium-kinetiq', defillamaLabel: 'Elysium Kinetiq', bitqueryNetwork: null, explorer: { kind: 'page' } });
+    // Dark: never enabled or public by default.
+    expect(env.chains.enabled).toEqual([4663]);
+    expect(env.chains.public).toEqual([4663]);
+  });
+
+  it('gives BSC its registry identifiers, its own nodes and no Blockscout setting or key (BscScan is a link, never read)', () => {
+    const env = parseServerEnv({ ...MINIMAL, BSC_RPC_URL: 'https://bsc.example', RH_BLOCKSCOUT_API_KEY: 'proapi_k', HEY_NODEREAL_API_KEY: 'nodereal-test' });
+    expect(env.chains.settings.bsc).toEqual({
+      chainId: 56,
+      dexscreenerSlug: 'bsc',
+      geckoterminalNetwork: 'bsc',
+      rpcUrl: 'https://bsc.example',
+      rpcFallbackUrl: undefined,
+      blockscoutBaseUrl: undefined,
+      blockscoutApiKey: undefined,
+    });
+    expect(env.nodereal.apiKey).toBe('nodereal-test');
+    expect(CHAIN_REGISTRY.bsc).toMatchObject({ vm: 'evm', caip2: 'eip155:56', coingeckoPlatform: 'binance-smart-chain', defillamaLabel: 'Binance', bitqueryNetwork: null, explorer: { kind: 'etherscan', url: 'https://bscscan.com' } });
+    // Dark: never enabled or public by default.
+    expect(env.chains.enabled).toEqual([4663]);
+    expect(env.chains.public).toEqual([4663]);
+  });
+
+  it('gives Solana its registry identifiers and no node: no EVM RPC or Blockscout setting, and never an RPC URL lent', () => {
+    const env = parseServerEnv({ ...MINIMAL, HEY_HELIUS_API_KEY: 'helius-test' });
+    expect(env.chains.settings.solana).toEqual({
+      chainId: 792703809,
+      dexscreenerSlug: 'solana',
+      geckoterminalNetwork: 'solana',
+      rpcUrl: undefined,
+      rpcFallbackUrl: undefined,
+      blockscoutBaseUrl: undefined,
+      blockscoutApiKey: undefined,
+    });
+    expect(env.solana.heliusApiKey).toBe('helius-test');
+    expect(configuredRpcUrls(env)[792703809]).toBeUndefined();
+  });
+
   it('accepts a list with spaces and duplicates, home first', () => {
     const env = parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: ' 8453 , 4663,8453', HEY_CHAINS_PUBLIC: '4663' });
     expect(env.chains.enabled).toEqual([4663, 8453]);
@@ -85,13 +143,16 @@ describe('env.chains', () => {
   });
 
   it.each([
-    [{ HEY_CHAINS_ENABLED: '4663,99901' }, 'HEY_CHAINS_ENABLED'],
+    [{ HEY_CHAINS_ENABLED: '4663,999999' }, 'HEY_CHAINS_ENABLED'],
+    [{ ELYSIUM_RPC_URL: 'not a url' }, 'ELYSIUM_RPC_URL'],
     [{ HEY_CHAINS_ENABLED: 'base' }, 'HEY_CHAINS_ENABLED'],
     [{ HEY_CHAINS_ENABLED: '4663,' }, 'HEY_CHAINS_ENABLED'],
     [{ HEY_CHAINS_PUBLIC: '4663,8453' }, 'HEY_CHAINS_PUBLIC'],
     [{ HEY_CHAINS_ENABLED: '4663,8453', HEY_CHAINS_PUBLIC: '8453' }, 'HEY_CHAINS_PUBLIC'],
     [{ BASE_RPC_URL: 'not a url' }, 'BASE_RPC_URL'],
     [{ ETH_RPC_URL: 'not a url' }, 'ETH_RPC_URL'],
+    // Solana (2026-12-01): registered for its groundwork only; no EVM reader may be handed it until its dark phase.
+    [{ HEY_CHAINS_ENABLED: '4663,792703809' }, 'HEY_CHAINS_ENABLED'],
   ])('refuses %o at boot, naming %s', (raw, variable) => {
     const result = safeParseServerEnv({ ...MINIMAL, ...raw });
     expect(result.ok).toBe(false);

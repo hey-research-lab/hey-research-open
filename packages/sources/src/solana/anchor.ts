@@ -1,0 +1,54 @@
+import { decodeSolanaAddress } from './base58';
+
+/**
+ * A repository's own declared Solana program ids (2026-12-01, the Solana groundwork; D5 and D6 for Solana as the advisor
+ * amended them).
+ *
+ * An Anchor program names its id twice: `declare_id!("<id>")` in its source and `[programs.mainnet]` in `Anchor.toml`.
+ * Forks and tutorials copy both unchanged, so Raydium's or Jupiter's id sits in thousands of repositories that did not
+ * build it: a declared id is a **lead, never evidence** on its own. It counts only as D5's second tie, beside a program
+ * the page's own site links (advisor B2) — the id in a repository the page holds as its own.
+ *
+ * These parsers read text a code-search hit or a contents read returned; they keep case and return only ids that
+ * decode to 32 bytes. Pure: no network.
+ */
+
+/** A declared program: the name the file gives it and its id, case kept. */
+export type DeclaredProgram = { name: string; id: string };
+
+/** The GitHub code-search queries of the `Anchor.toml` lane (D6 for Solana): mainnet ids only, never devnet. */
+export const SOLANA_ANCHOR_CODE_SEARCH_QUERIES = ['"[programs.mainnet]" filename:Anchor.toml'] as const;
+
+/**
+ * The programs an `Anchor.toml` declares for mainnet: the `[programs.mainnet]` table's `name = "<id>"` lines, until the
+ * next table. `[programs.devnet]`, `[programs.localnet]` and `[programs.testnet]` are never read.
+ */
+export function anchorTomlMainnetPrograms(text: string): DeclaredProgram[] {
+  const programs: DeclaredProgram[] = [];
+  let inMainnet = false;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/#.*$/, '').trim();
+    if (line === '') continue;
+    const table = /^\[([^\]]+)\]$/.exec(line);
+    if (table) {
+      inMainnet = table[1]!.trim() === 'programs.mainnet';
+      continue;
+    }
+    if (!inMainnet) continue;
+    const entry = /^([A-Za-z0-9_-]+)\s*=\s*"([1-9A-HJ-NP-Za-km-z]{32,44})"$/.exec(line);
+    if (entry && decodeSolanaAddress(entry[2]!) && !programs.some((program) => program.id === entry[2])) programs.push({ name: entry[1]!, id: entry[2]! });
+  }
+  return programs;
+}
+
+const DECLARE_ID = /declare_id!\s*\(\s*"([1-9A-HJ-NP-Za-km-z]{32,44})"\s*\)/g;
+
+/** The ids a Rust source declares with `declare_id!("<id>")`, in order, deduplicated. */
+export function declaredProgramIds(source: string): string[] {
+  const ids: string[] = [];
+  for (const match of source.matchAll(DECLARE_ID)) {
+    const id = match[1]!;
+    if (decodeSolanaAddress(id) && !ids.includes(id)) ids.push(id);
+  }
+  return ids;
+}

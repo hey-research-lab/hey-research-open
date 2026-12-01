@@ -1,0 +1,17 @@
+{
+ "note": "GitHub's commit listing for bancorprotocol/carbon-contracts, path deployments/bsc/CarbonVortex_Proxy.json, at 4a1888643eb094310c9ac6ae93f1ba8eaaa9822c, per_page=100, read 2026-12-01 with HEY's token; no Link header (one page). Only each commit's sha and dates kept: no name, e-mail or login.",
+ "link": null,
+ "body": [
+  {
+   "sha": "120fa42389d44f6b6e7f1851c472456920535a71",
+   "commit": {
+    "author": {
+     "date": "2025-10-21T08:52:31Z"
+    },
+    "committer": {
+     "date": "2025-10-21T08:52:31Z"
+    }
+   }
+  }
+ ]
+}

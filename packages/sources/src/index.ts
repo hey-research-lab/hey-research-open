@@ -44,10 +44,12 @@ export * from './adapters/github-pulls';
 // HEY's own pull requests in other people's repositories (2026-10-21): the /contributions page only.
 export * from './adapters/github-upstream-pulls';
 export * from './adapters/github-commit-detail';
+export * from './adapters/github-file-history';
 export * from './adapters/launchpad';
 export * from './adapters/ponspad';
 export * from './adapters/rpc';
 export * from './adapters/rpc-storage';
+export * from './adapters/rpc-transaction';
 export * from './adapters/bitquery-deployment';
 export * from './adapters/bitquery-pools';
 export * from './adapters/bitquery-upgrades';
@@ -100,6 +102,12 @@ export * from './adapters/bitquery-holder-graph';
 export * from './adapters/virtuals-market';
 export * from './adapters/robinhood-stock-tokens';
 export * from './adapters/github-code-search';
+// Solana (2026-12-01, the groundwork): base58, explorer links, declared ids, and two adapters built and off.
+export * from './solana/base58';
+export * from './solana/explorer-links';
+export * from './solana/anchor';
+export * from './adapters/solana-rpc';
+export * from './adapters/ottersec-verify';
 export * from './adapters/github-contents';
 export * from './adapters/deploy-records';
 export * from './adapters/npm';

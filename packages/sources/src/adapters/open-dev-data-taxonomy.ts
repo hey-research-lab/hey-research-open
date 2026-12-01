@@ -288,7 +288,7 @@ export class OpenDevDataTaxonomy {
    * through one of its sub-ecosystems. Used to find a seeded team's repositories (D6: Open Dev Data finds a seed's
    * repositories, never a seed itself). An owner the taxonomy does not hold is absent: a reading of this one index.
    */
-  reposOfOwners(owners: Iterable<string>, ecosystem: string): Map<string, { url: string; inEcosystem: boolean }[]> {
+  reposOfOwners(owners: Iterable<string>, ecosystem: string, options: { direct?: boolean } = {}): Map<string, { url: string; inEcosystem: boolean }[]> {
     const wanted = new Set([...owners].map((owner) => owner.toLowerCase()));
     const inEcosystem = new Set<number>();
     const root = this.ecoIds.get(ecosystem);
@@ -298,6 +298,8 @@ export class OpenDevDataTaxonomy {
       while (queue.length > 0) {
         const eco = queue.pop()!;
         for (const repo of this.ecoRepos.get(eco) ?? []) inEcosystem.add(repo);
+        // Filed directly only (2026-12-01, D6 for Ethereum): Ethereum's tree holds every L2, Robinhood Chain included.
+        if (options.direct) break;
         for (const child of this.children.get(eco) ?? []) {
           if (seen.has(child)) continue;
           seen.add(child);

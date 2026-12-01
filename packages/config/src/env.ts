@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CHAIN_REGISTRY, chainById, type ChainSettings } from './chains';
+import { CHAIN_REGISTRY, chainById, isEvmChain, type ChainSettings } from './chains';
 import { ROBINHOOD_CHAIN_ID } from './constants';
 import { isNearMainnetAccountId } from './near-account';
 import { isUrl, URL_MESSAGE, zod3Issues, ZOD_MESSAGES } from './zod-messages';
@@ -223,12 +223,22 @@ export const serverEnvSchema = z
      *  - HEY_CHAINS_PUBLIC: comma-separated chain ids public surfaces show; each must be enabled. Default: the home chain.
      *  - BASE_RPC_URL, BASE_RPC_FALLBACK_URL, ETH_RPC_URL, ETH_RPC_FALLBACK_URL: those chains' nodes. Unset, each reader
      *    keeps its own default (the ERC-8004 reads keep their public nodes). Blockscout is one shared key.
+     *  - ELYSIUM_RPC_URL, ELYSIUM_RPC_FALLBACK_URL (2026-12-01, the Elysium groundwork): Elysium's two nodes. Unset, its
+     *    reads keep their keyless defaults (dRPC's public endpoint first, Kinetiq's public RPC second). No Blockscout
+     *    setting: no Blockscout serves 99901, and Elysium's explorer is never read.
+     *  - BSC_RPC_URL, BSC_RPC_FALLBACK_URL (2026-12-01, the BNB Smart Chain groundwork): BSC's two nodes. Unset, its reads
+     *    keep their keyless defaults (BNB Chain's own `bsc-dataseed.bnbchain.org` first, `bsc-dataseed1.defibit.io`
+     *    second). A NodeReal URL named here is passed over by BSC's readers (`bscRpcUrls`) until NodeReal's own adapter
+     *    meters it in compute units (advisor A1, A2).
+     *    No Blockscout setting: Blockscout does not serve chain 56, and BscScan is a link a person follows, never read.
      */
     chains: z.object({
       enabled: chainIdList,
       public: chainIdList,
       base: z.object({ rpcUrl: optionalUrl, rpcFallbackUrl: optionalUrl }),
       ethereum: z.object({ rpcUrl: optionalUrl, rpcFallbackUrl: optionalUrl }),
+      elysium: z.object({ rpcUrl: optionalUrl, rpcFallbackUrl: optionalUrl }),
+      bsc: z.object({ rpcUrl: optionalUrl, rpcFallbackUrl: optionalUrl }),
     }),
 
     /**
@@ -431,6 +441,28 @@ export const serverEnvSchema = z
      *  - TWITTERAPI_IO_DAILY_CREDITS: optional, lowers the day's credit ceiling (60,000 credits, about
      *    $0.60, since 2026-10-18); empty means the ceiling, 0 turns the reads off, a higher figure is clamped to it.
      */
+    /*
+     * Solana's node (2026-12-01, the Solana groundwork; D12 for Solana as amended by the advisor review). Helius's free
+     * plan is "for prototyping", so the adapter is built and off: no job reads Solana until its dark phase opens.
+     *
+     *  - HEY_HELIUS_API_KEY: Helius's key, the primary Solana node once a ruling opens Solana. Worker only; never logged,
+     *    never sent to a browser. Unset, nothing reads Helius. The second reader is solana-rpc.publicnode.com (keyless).
+     */
+    solana: z.object({
+      heliusApiKey: optionalString,
+    }),
+
+    /*
+     * BNB Smart Chain's keyed provider (2026-12-01, the BSC groundwork; D12 for BSC as the advisor amended it, A1 and A2).
+     *
+     *  - HEY_NODEREAL_API_KEY: NodeReal MegaNode's key (the founder's sign-up, Free plan). Worker only; never logged, never
+     *    printed, never sent to a browser. Unset, nothing reads NodeReal. Set, only `pnpm data:bsc-provider-probe` reads it
+     *    until the probe's hit rate is ruled; every NodeReal call is metered in compute units on `bsc-nodereal-cu`.
+     */
+    nodereal: z.object({
+      apiKey: optionalString,
+    }),
+
     twitterapiIo: z.object({
       enabled: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
       apiKey: optionalString,
@@ -1049,6 +1081,12 @@ export const serverEnvSchema = z
         context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', key], message: `${name} must include the home chain (${home}); another chain is added beside it, never in its place` });
       }
     }
+    // Solana (2026-12-01) is registered for its groundwork only: every reader HEY runs per enabled chain is EVM, so a
+    // non-EVM chain is refused here until its own read lanes exist and a ruling opens its dark phase.
+    const notEvm = enabled.filter((id) => id !== home && !isEvmChain(id));
+    if (notEvm.length > 0) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'enabled'], message: `HEY_CHAINS_ENABLED names a chain HEY cannot read yet (not EVM): ${notEvm.join(', ')}` });
+    }
     const hidden = shown.filter((id) => !enabled.includes(id));
     if (hidden.length > 0) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'public'], message: `HEY_CHAINS_PUBLIC names a chain that is not enabled in HEY_CHAINS_ENABLED: ${hidden.join(', ')}` });
@@ -1070,12 +1108,14 @@ function withChainSettings<
       public?: number[] | undefined;
       base: { rpcUrl?: string | undefined; rpcFallbackUrl?: string | undefined };
       ethereum: { rpcUrl?: string | undefined; rpcFallbackUrl?: string | undefined };
+      elysium: { rpcUrl?: string | undefined; rpcFallbackUrl?: string | undefined };
+      bsc: { rpcUrl?: string | undefined; rpcFallbackUrl?: string | undefined };
     };
   },
 >(env: E) {
   const home = env.chain.chainId;
   const homeFirst = (ids: readonly number[] | undefined): number[] => [home, ...(ids ?? []).filter((id) => id !== home)];
-  const other = (slug: 'base' | 'ethereum'): ChainSettings => {
+  const other = (slug: 'base' | 'ethereum' | 'elysium' | 'bsc'): ChainSettings => {
     const meta = CHAIN_REGISTRY[slug];
     return {
       chainId: meta.id,
@@ -1084,13 +1124,27 @@ function withChainSettings<
       rpcUrl: env.chains[slug].rpcUrl,
       rpcFallbackUrl: env.chains[slug].rpcFallbackUrl,
       blockscoutBaseUrl: meta.explorer.kind === 'blockscout' ? meta.explorer.url : undefined,
-      blockscoutApiKey: env.chain.blockscoutApiKey,
+      // The one shared Blockscout key, only for a chain HEY reads through Blockscout (never Elysium's `page` explorer).
+      blockscoutApiKey: meta.explorer.kind === 'blockscout' ? env.chain.blockscoutApiKey : undefined,
     };
+  };
+  // Solana's settings carry its registry identifiers and no node: its reads go through its own adapter (`solana-rpc`),
+  // never the EVM RPC or Blockscout settings, and HEY_CHAINS_ENABLED refuses it until its dark phase.
+  const solana: ChainSettings = {
+    chainId: CHAIN_REGISTRY.solana.id,
+    dexscreenerSlug: CHAIN_REGISTRY.solana.dexscreenerSlug,
+    geckoterminalNetwork: CHAIN_REGISTRY.solana.geckoterminalNetwork,
+    rpcUrl: undefined,
+    rpcFallbackUrl: undefined,
+    blockscoutBaseUrl: undefined,
+    blockscoutApiKey: undefined,
   };
   const chains = {
     enabled: homeFirst(env.chains.enabled),
     public: homeFirst(env.chains.public),
-    settings: { robinhood: env.chain, base: other('base'), ethereum: other('ethereum') },
+    // Elysium's explorer is a `page` kind: `other` builds no Blockscout setting for it.
+    // BSC's explorer is an `etherscan` kind HEY never reads (2026-12-01): `other` builds no Blockscout setting for it.
+    settings: { robinhood: env.chain, base: other('base'), ethereum: other('ethereum'), solana, elysium: other('elysium'), bsc: other('bsc') },
   };
   return { ...env, chains };
 }
@@ -1125,6 +1179,8 @@ function shapeEnv(raw: RawEnv) {
       public: raw.HEY_CHAINS_PUBLIC,
       base: { rpcUrl: raw.BASE_RPC_URL, rpcFallbackUrl: raw.BASE_RPC_FALLBACK_URL },
       ethereum: { rpcUrl: raw.ETH_RPC_URL, rpcFallbackUrl: raw.ETH_RPC_FALLBACK_URL },
+      elysium: { rpcUrl: raw.ELYSIUM_RPC_URL, rpcFallbackUrl: raw.ELYSIUM_RPC_FALLBACK_URL },
+      bsc: { rpcUrl: raw.BSC_RPC_URL, rpcFallbackUrl: raw.BSC_RPC_FALLBACK_URL },
     },
     baseBudgets: { websiteDailyReads: raw.HEY_BASE_WEBSITE_DAILY_READS },
     market: {
@@ -1159,6 +1215,12 @@ function shapeEnv(raw: RawEnv) {
       attesterAddress: raw.HEY_REVIEW_ATTESTER_ADDRESS,
       partnerX402fiUrl: raw.HEY_REVIEW_PARTNER_X402FI_URL,
       partnerX402fiToken: raw.HEY_REVIEW_PARTNER_X402FI_TOKEN,
+    },
+    solana: {
+      heliusApiKey: raw.HEY_HELIUS_API_KEY,
+    },
+    nodereal: {
+      apiKey: raw.HEY_NODEREAL_API_KEY,
     },
     twitterapiIo: {
       enabled: raw.TWITTERAPI_IO_ENABLED,
@@ -1297,6 +1359,10 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'chains.base.rpcFallbackUrl': 'BASE_RPC_FALLBACK_URL',
   'chains.ethereum.rpcUrl': 'ETH_RPC_URL',
   'chains.ethereum.rpcFallbackUrl': 'ETH_RPC_FALLBACK_URL',
+  'chains.elysium.rpcUrl': 'ELYSIUM_RPC_URL',
+  'chains.elysium.rpcFallbackUrl': 'ELYSIUM_RPC_FALLBACK_URL',
+  'chains.bsc.rpcUrl': 'BSC_RPC_URL',
+  'chains.bsc.rpcFallbackUrl': 'BSC_RPC_FALLBACK_URL',
   'baseBudgets.websiteDailyReads': 'HEY_BASE_WEBSITE_DAILY_READS',
   'market.dexscreenerBaseUrl': 'DEXSCREENER_BASE_URL',
   'market.coingeckoApiKey': 'COINGECKO_API_KEY',
@@ -1322,6 +1388,8 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'securityReview.partnerX402fiUrl': 'HEY_REVIEW_PARTNER_X402FI_URL',
   'securityReview.partnerX402fiToken': 'HEY_REVIEW_PARTNER_X402FI_TOKEN',
   'twitterapiIo.enabled': 'TWITTERAPI_IO_ENABLED',
+  'solana.heliusApiKey': 'HEY_HELIUS_API_KEY',
+  'nodereal.apiKey': 'HEY_NODEREAL_API_KEY',
   'twitterapiIo.apiKey': 'TWITTERAPI_IO_KEY',
   'twitterapiIo.dailyCredits': 'TWITTERAPI_IO_DAILY_CREDITS',
   'xResearch.announcements': 'X_ANNOUNCEMENTS_ENABLED',

@@ -1,0 +1,225 @@
+{
+  "note": "Recorded read-only from https://verify.osec.io on 2026-11-30 UTC (keyless; x-ratelimit-limit 200) as fixtures only: OtterSec’s API has no published terms, so no HEY job reads it until OtterSec answers the founder’s note (advisor B10). statusAll: /status-all/<program> for Phoenix (14 records; signers and upgrade authorities replaced by synthetic keys, one per account, consistently across this file, so the fixture keeps no account and equality is kept: none of Phoenix’s 14 signers is its upgrade authority on chain; the placeholder signer 1111… and the record with no signer are as read), for a program whose upgrade authority signed a record with a full commit, and for one whose authority-signed record names a 7-character commit. verifiedPrograms: the first page of /verified-programs (711 programs, 36 pages). Upgrade authorities were read on chain the same day (the program-data account) and are replaced the same way.",
+  "statusAll": {
+    "PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY": [
+      {
+        "signer": "11111111111111111111111111111111",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1",
+        "commit": "None",
+        "last_verified_at": "2024-12-03T10:36:50.493537",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzN7",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1/tree/dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "commit": "dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "last_verified_at": "2026-09-26T13:44:56.853025",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzN8",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1/tree/dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "commit": "dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "last_verified_at": "2025-02-05T17:23:03.771974",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzN9",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1/tree/dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "commit": "dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "last_verified_at": "2025-01-02T13:55:51.713938",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNA",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1/tree/dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "commit": "dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "last_verified_at": "2025-07-07T08:00:25.818773",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNB",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1",
+        "commit": "None",
+        "last_verified_at": "2024-12-12T13:23:28.496764",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNC",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1/tree/dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "commit": "dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "last_verified_at": "2025-08-29T18:01:36.998780",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzND",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1/tree/dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "commit": "dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "last_verified_at": "2025-07-08T01:52:27.739229",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNE",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1/tree/dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "commit": "dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "last_verified_at": "2025-06-17T08:37:39.160648",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNF",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1/tree/dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "commit": "dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "last_verified_at": "2025-07-05T16:15:30.776061",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNG",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1/tree/dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "commit": "dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "last_verified_at": "2025-06-18T11:44:38.054851",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNH",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1/tree/dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "commit": "dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "last_verified_at": "2026-02-02T16:31:35.786539",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNJ",
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1/tree/dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "commit": "dac82fef2b8862be04fa6710386f3e7485a31a48",
+        "last_verified_at": "2025-06-26T13:59:57.468857",
+        "is_frozen": false,
+        "is_closed": false
+      },
+      {
+        "signer": null,
+        "is_verified": true,
+        "on_chain_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "executable_hash": "6877a5b732b3494b828a324ec846d526d962223959534dbaf4209e0da3b2d6a9",
+        "repo_url": "https://github.com/Ellipsis-Labs/phoenix-v1",
+        "commit": "",
+        "last_verified_at": "2024-11-20T18:11:17.727030",
+        "is_frozen": false,
+        "is_closed": false
+      }
+    ],
+    "133fUn4mjvLVKoe6oR7BWwAiF4qtFgmkg35BdegqgMG3": [
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNK",
+        "is_verified": true,
+        "on_chain_hash": "24dd1d835ad865ebf1ecff13cdfdbc4f9bca1f8a762d77dab2b1ed84233d83c7",
+        "executable_hash": "24dd1d835ad865ebf1ecff13cdfdbc4f9bca1f8a762d77dab2b1ed84233d83c7",
+        "repo_url": "https://github.com/labkittrade/contract/tree/7bf03d5d75bb8558cf5ee4439ca49eae0b91a0c0",
+        "commit": "7bf03d5d75bb8558cf5ee4439ca49eae0b91a0c0",
+        "last_verified_at": "2026-11-21T11:52:28.744425",
+        "is_frozen": false,
+        "is_closed": false
+      }
+    ],
+    "14RJQXPdJfkehit6ezktjd3xujamf8nVSKw2shKamaEH": [
+      {
+        "signer": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNL",
+        "is_verified": true,
+        "on_chain_hash": "088448f8b3497104e3c2c4644285ada2fba653e26dae9d29a39edea1555d3132",
+        "executable_hash": "088448f8b3497104e3c2c4644285ada2fba653e26dae9d29a39edea1555d3132",
+        "repo_url": "https://github.com/BordrlessDex/bordrless-programs/tree/db40cbf",
+        "commit": "db40cbf",
+        "last_verified_at": "2026-10-21T16:18:16.119204",
+        "is_frozen": false,
+        "is_closed": false
+      }
+    ]
+  },
+  "upgradeAuthorities": {
+    "PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNM",
+    "133fUn4mjvLVKoe6oR7BWwAiF4qtFgmkg35BdegqgMG3": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNK",
+    "14RJQXPdJfkehit6ezktjd3xujamf8nVSKw2shKamaEH": "548jb4wcUtpbNS1TAva8TXJmeXd5QpCCXUzNVogwpzNL"
+  },
+  "verifiedPrograms": {
+    "meta": {
+      "total": 711,
+      "page": 1,
+      "total_pages": 36,
+      "items_per_page": 20,
+      "has_next_page": true,
+      "has_prev_page": false
+    },
+    "verified_programs": [
+      "12b3t1cNiAUoYLiWFEnFa4w6qYxVAiqCWU7KZuzLPYtH",
+      "12qG65pCn4RdtNbG6MyqS5yFjQo5qvabMAj2jLtbZN14",
+      "12UJoD4VRHneWXoy1j4k3KTACP8ZYX55sS4sbwzuk8KF",
+      "12wpf4YZ2z3rLqyBP1dKkXQuNuz8i1bt4LWEPWuiABXN",
+      "133fUn4mjvLVKoe6oR7BWwAiF4qtFgmkg35BdegqgMG3",
+      "14ndgn3yKuD4Zi3ozBt7Fo4cYzUuYDAZrTn15wT3rFC2",
+      "14RJQXPdJfkehit6ezktjd3xujamf8nVSKw2shKamaEH",
+      "14XDwwZQABkP3A8AqymsThii5o3FLULxZqLCkGbX1hHp",
+      "1idUSy4MGGKyKhvjSnGZ6Zc7Q4eKQcibym4BkEEw9KR",
+      "1uteB5DZdNfns9B12rgGf5msKh1d7FbbkvciWmhsZiC",
+      "219m42qCuVirVvWs5GnkuX4aWFx5pX6D9RSTE1vsV5WS",
+      "21J2jj3XxLDD6SWTY7LBQTCwDzrBZ6kYTX6nvKqrKiYA",
+      "21tHgbgC8Q6hoXyHx5pp3Gtp97B3HxrS2yH832ryeNSw",
+      "22441JJX6T5G5TiPGjfkFPEuUqdtfbMD77zSuzf8x5Di",
+      "22Hv3MiyfnMJkNoVKNXxueYtLhzJwh9EsuQmLzrG4NHP",
+      "23BCUPpfPkfCu6bmPCaLgyTR8UkruWeUnEyeC5shr1mp",
+      "23uBqw2FZEUAj5JtTuzCHidyijuNZQmqvMTDPAjXJp6U",
+      "27uuG2Lrb5exRtBZm8xor5DQosLUidUb9sGLXWMFveVH",
+      "2AxuNr6euZPKQbTwNsLBjzFTZFAevA85F4PW9m9Dv8pc",
+      "2bag6xpshpvPe7SJ9nSDLHpxqhEAoHPGpEkjNSv7gxoF"
+    ],
+    "error": null
+  }
+}
