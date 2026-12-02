@@ -215,6 +215,13 @@ export function createGithubOwnerReposAdapter(): SourceAdapter<GithubOwnerReposI
  * reading a partial tree as the whole repository.
  */
 export const GITHUB_TREE_MAX_BYTES = 4 * 1024 * 1024;
+/**
+ * The most a caller may ask a tree read to take (`GithubTreeInput.maxBytes`, 2026-12-03, Base growth pass): GitHub
+ * truncates a recursive tree at about 7 MB and says so, so 8 MB reads every tree GitHub answers whole or truncated.
+ * Only another chain's deployment-record lane asks for it: 16 Base repositories failed `TOO_LARGE` at 4 MB on every
+ * daily retry. Every other caller keeps {@link GITHUB_TREE_MAX_BYTES}.
+ */
+export const GITHUB_TREE_LARGE_MAX_BYTES = 8 * 1024 * 1024;
 
 const treeSchema = z.object({
   sha: z.string(),
@@ -243,6 +250,8 @@ export type GithubTreeInput = {
   token?: string;
   /** A full 40-hex commit id to read the tree at (2026-11-27); omitted, the default branch's `HEAD`. */
   ref?: string;
+  /** The answer's size cap: {@link GITHUB_TREE_MAX_BYTES} when omitted, never above {@link GITHUB_TREE_LARGE_MAX_BYTES}. */
+  maxBytes?: number;
 };
 
 export function createGithubTreeAdapter(): SourceAdapter<GithubTreeInput, GithubTree> {
@@ -266,7 +275,7 @@ export function createGithubTreeAdapter(): SourceAdapter<GithubTreeInput, Github
             'x-github-api-version': '2022-11-28',
             ...(input.token ? { authorization: `Bearer ${input.token}` } : {}),
           },
-          maxBytes: GITHUB_TREE_MAX_BYTES,
+          maxBytes: Math.min(Math.max(input.maxBytes ?? GITHUB_TREE_MAX_BYTES, 1), GITHUB_TREE_LARGE_MAX_BYTES),
         },
         {
           schema: treeSchema,

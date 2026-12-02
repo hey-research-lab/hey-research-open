@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { hasData } from '../adapter';
 import { readFixture, stubFetch, testContext } from '../testing';
 import { parseDeployRecord, parseDeploymentsJson, parseFoundryBroadcast, parseHardhatDeployment, planDeployRecordReads } from './deploy-records';
-import { createGithubFileAdapter, createGithubHeadCommitAdapter, createGithubTreeAdapter } from './github-contents';
+import { createGithubFileAdapter, createGithubHeadCommitAdapter, createGithubTreeAdapter, GITHUB_TREE_LARGE_MAX_BYTES, GITHUB_TREE_MAX_BYTES } from './github-contents';
 
 /**
  * A Base page's own repository's deployment records (2026-11-27, founder "ok buat 1, 2 dan 4"): which paths the Base
@@ -40,6 +40,25 @@ describe('the commit a read is pinned to', () => {
     const refused = stubFetch({ status: 200, body: '{}' });
     await createGithubTreeAdapter().fetch({ owner: 'o', repo: 'r', ref: 'main?x=1' }, testContext({ fetchImpl: refused.fetchImpl }));
     expect(refused.requests).toHaveLength(0);
+  });
+
+  it('reads a tree past 4 MB only when the caller asks for the larger cap, and never past 8 MB (2026-12-03)', async () => {
+    // About 5 MB of paths: past the default cap, inside the record lane's.
+    const entries = Array.from({ length: 50_000 }, (_, n) => ({ path: `packages/app/node_modules/pkg-${n}/${'x'.repeat(60)}.js`, type: 'blob', size: 1 }));
+    const body = JSON.stringify({ sha: SHA, truncated: false, tree: entries });
+    expect(body.length).toBeGreaterThan(GITHUB_TREE_MAX_BYTES);
+    expect(body.length).toBeLessThan(GITHUB_TREE_LARGE_MAX_BYTES);
+    const read = (maxBytes?: number) => {
+      const stub = stubFetch({ status: 200, body, headers: { 'content-type': 'application/json' } });
+      return createGithubTreeAdapter().fetch({ owner: 'o', repo: 'r', ref: SHA, ...(maxBytes === undefined ? {} : { maxBytes }) }, testContext({ fetchImpl: stub.fetchImpl }));
+    };
+    const byDefault = await read();
+    expect(hasData(byDefault)).toBe(false);
+    expect(byDefault.errorCode).toBe('TOO_LARGE');
+    const large = await read(GITHUB_TREE_LARGE_MAX_BYTES);
+    expect(hasData(large) && large.data.files).toHaveLength(50_000);
+    // A larger ask is held to the ceiling, which still reads this tree.
+    expect(hasData(await read(64 * 1024 * 1024))).toBe(true);
   });
 });
 
