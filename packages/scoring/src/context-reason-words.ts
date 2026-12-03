@@ -88,6 +88,7 @@ export const SHIP_CONTEXT_REASONS = [
   'release_also_on_github',
   'changelog_feed_duplicate',
   'renamed_entry',
+  'edited_entry',
   'legacy_unrecorded',
 ] as const;
 export type ShipOwnContextReason = (typeof SHIP_CONTEXT_REASONS)[number];
@@ -231,6 +232,8 @@ export const SHIP_CONTEXT_REASON_WORDS: Readonly<Record<ShipOwnContextReason, st
   changelog_feed_duplicate: 'Recorded, not counted: the same changelog entry was read from both the project’s changelog page and its feed, and the copy on the changelog page, which carries the entry’s own day, already counts, so the entry counts once.',
   // 2026-11-15 (the founder, "buat rule tu": the corrected copy stands; `ships/renamed-entry.ts`).
   renamed_entry: 'Recorded, not counted: the project republished this entry under a corrected title, and the copy with the title it gives now already counts, so the entry counts once.',
+  // 2026-12-03 (under the founder's delegation: the latest copy stands; `ships/edited-entry.ts`).
+  edited_entry: 'Recorded, not counted: the project edited this release entry under the same release anchor in its link, and a copy with its latest wording already counts, so the release counts once.',
   // 2026-11-30 (state-machine cleanup): migration 0272's placeholder, still on four ships of pages the gate has not read since.
   legacy_unrecorded: 'Recorded, not counted: HEY held it as context before it kept a reason with each held ship, and has not checked this page again since; its next check names the rule.',
 };
