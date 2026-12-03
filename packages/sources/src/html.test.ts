@@ -4,6 +4,7 @@ import {
   decodeEntities,
   explorerContractLink,
   extractHtmlMetadata,
+  jsonLdGithubOwners,
   MAX_ANCHORS,
   MAX_EXTRACT_CHARS,
   parseForgeRepoUrl,
@@ -327,5 +328,30 @@ describe('a program linked on a Solana explorer (2026-12-02, Solana’s read lan
     const page = ids.map((id) => `<a href="https://solscan.io/account/${id}">x</a>`).join('');
     const kept = extractHtmlMetadata(page, 'https://example.org').solanaProgramUrls;
     expect(kept).toEqual(ids.slice(0, 11).map((id) => `https://solscan.io/account/${id}`));
+  });
+});
+
+describe('GitHub accounts the page names (2026-12-03)', () => {
+  it('keeps a bare account anchor apart from repositories, and never GitHub’s own pages', () => {
+    const meta = extractHtmlMetadata(
+      `<a href="https://github.com/Balancer/">GitHub</a>
+       <a href="https://github.com/balancer/exit-ui/blob/main/MANUAL_EXIT.md">manual</a>
+       <a href="https://github.com/pricing">pricing</a>
+       <a href="https://github.com/acme/app">app</a>`,
+      'https://balancer.fi/',
+    );
+    expect(meta.githubOrgUrls).toEqual(['https://github.com/balancer']);
+    expect(meta.githubUrls).toEqual(['https://github.com/acme/app']);
+  });
+
+  it('reads an account from the page’s own JSON-LD, and never a repository or a file there', () => {
+    const html = `<script type="application/ld+json">{"@type":"Organization","sameAs":["https://x.com/aeroxyz","https://github.com/aerodrome-finance"],
+      "x":"https://github.com/someone/repo","y":"https:\\/\\/github.com\\/escaped-org\\/"}</script>`;
+    expect(jsonLdGithubOwners(html)).toEqual(['aerodrome-finance', 'escaped-org']);
+    expect(extractHtmlMetadata(html, 'https://aerodrome.finance/').githubOrgUrls).toEqual([
+      'https://github.com/aerodrome-finance',
+      'https://github.com/escaped-org',
+    ]);
+    expect(jsonLdGithubOwners('<script>{"a":"https://github.com/not-json-ld"}</script>')).toEqual([]);
   });
 });

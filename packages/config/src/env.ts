@@ -224,7 +224,9 @@ export const serverEnvSchema = z
      *  - BASE_RPC_URL, BASE_RPC_FALLBACK_URL, ETH_RPC_URL, ETH_RPC_FALLBACK_URL: those chains' nodes. Unset, each reader
      *    keeps its own default (the ERC-8004 reads keep their public nodes). Blockscout is one shared key.
      *  - ELYSIUM_RPC_URL, ELYSIUM_RPC_FALLBACK_URL (2026-12-01, the Elysium groundwork): Elysium's two nodes. Unset, its
-     *    reads keep their keyless defaults (dRPC's public endpoint first, Kinetiq's public RPC second). No Blockscout
+     *    reads keep their keyless defaults (dRPC's public endpoint first, Kinetiq's public RPC second). Production names
+     *    Alchemy first (its key in the URL's path, printed as the host only) and dRPC second: the D15 choice, recorded
+     *    2026-12-03 (authority `elysium_alchemy_rpc`), read under the same keys and pace window. No Blockscout
      *    setting: no Blockscout serves 99901, and Elysium's explorer is never read.
      *  - BSC_RPC_URL, BSC_RPC_FALLBACK_URL (2026-12-01, the BNB Smart Chain groundwork): BSC's two nodes. Unset, its reads
      *    keep their keyless defaults (BNB Chain's own `bsc-dataseed.bnbchain.org` first, `bsc-dataseed1.defibit.io`

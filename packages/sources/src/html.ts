@@ -348,6 +348,14 @@ export type HtmlMetadata = {
    * is, to hold a listing's X link against.
    */
   xHandles: string[];
+  /**
+   * GitHub accounts the page names as its own (2026-12-03, the chain site read's organisation lane): a bare
+   * `github.com/<owner>` anchor, or a `github.com/<owner>` entry in the page's own JSON-LD (`sameAs`), with GitHub's own
+   * navigation paths left out ({@link GITHUB_RESERVED_OWNERS}). Lower-cased, at most {@link MAX_LINKS_PER_KIND}. An
+   * account is not a repository: nothing here is mapped as one (`githubUrls` stays `owner/repo` only). A reader that does
+   * not collect them leaves the field absent.
+   */
+  githubOrgUrls?: string[];
 };
 
 /** BscScan's mainnet address or token page (2026-12-01): the exact host only, `www.` allowed; never a testnet or opBNB. */
@@ -620,7 +628,42 @@ export function extractHtmlMetadata(html: string, baseUrl?: string): HtmlMetadat
   meta.bscContractUrls = [...links.bscContracts];
   meta.solanaProgramUrls = [...links.solanaPrograms];
   meta.xHandles = [...xHandles];
+  const orgs = new Set(links.githubOrgs);
+  for (const owner of jsonLdGithubOwners(page)) if (orgs.size < MAX_LINKS_PER_KIND) orgs.add(`https://github.com/${owner}`);
+  meta.githubOrgUrls = [...orgs];
   return meta;
+}
+
+/** A GitHub login as an account name: GitHub's own rules, and never one of GitHub's navigation paths. */
+function githubOwnerName(owner: string): boolean {
+  return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(owner) && !GITHUB_RESERVED_OWNERS.has(owner.toLowerCase());
+}
+
+/** JSON-LD blocks read for GitHub accounts, and the characters read of each: a page's own structured data is small. */
+const MAX_JSON_LD_BLOCKS = 8;
+const MAX_JSON_LD_CHARS = 64 * 1024;
+const JSON_LD_BLOCK = /<script\b[^>]*\btype\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script\s*>/gi;
+/** `github.com/<owner>` as a whole JSON string value (escaped slashes allowed), nothing after the owner but one slash. */
+const JSON_LD_GITHUB_OWNER = /"(?:https?:)?(?:\\?\/){2}(?:www\.)?github\.com(?:\\?\/)([A-Za-z0-9-]{1,39})(?:\\?\/)?"/gi;
+
+/**
+ * The GitHub accounts a page's own JSON-LD names (2026-12-03): Aerodrome's site, rendered in the browser, names
+ * `github.com/aerodrome-finance` only in its `Organization.sameAs`. A whole string value that is an account page, never
+ * a repository or a file; lower-cased, GitHub's navigation paths left out.
+ */
+export function jsonLdGithubOwners(html: string): string[] {
+  const owners = new Set<string>();
+  let blocks = 0;
+  for (const block of html.matchAll(JSON_LD_BLOCK)) {
+    if (++blocks > MAX_JSON_LD_BLOCKS) break;
+    const body = (block[1] ?? '').slice(0, MAX_JSON_LD_CHARS);
+    for (const match of body.matchAll(JSON_LD_GITHUB_OWNER)) {
+      const owner = match[1];
+      if (owner && githubOwnerName(owner)) owners.add(owner.toLowerCase());
+      if (owners.size >= MAX_LINKS_PER_KIND) return [...owners];
+    }
+  }
+  return [...owners];
 }
 
 /** An absolute link to x.com or twitter.com, before any parse. */
@@ -662,6 +705,8 @@ const GITHUB_REPO_SECTIONS = new Set(['releases', 'tags']);
  */
 class ProjectLinks {
   readonly github = new Set<string>();
+  /** Bare `github.com/<owner>` anchors (2026-12-03): an account the page names, never a repository. */
+  readonly githubOrgs = new Set<string>();
   readonly docs = new Set<string>();
   readonly forges = new Map<string, ForgeRepoLink>();
   readonly security = new Set<string>();
@@ -752,6 +797,9 @@ class ProjectLinks {
       const [owner, repo, section] = segments;
       // A link to a repository's releases or tags names it too (2026-10-02, `GITHUB_REPO_SECTIONS`).
       const deepLink = segments.length > 2 && section !== undefined && GITHUB_REPO_SECTIONS.has(section.toLowerCase());
+      if (segments.length === 1 && owner !== undefined && githubOwnerName(owner) && this.githubOrgs.size < MAX_LINKS_PER_KIND) {
+        this.githubOrgs.add(`https://github.com/${owner.toLowerCase()}`);
+      }
       if (
         (segments.length === 2 || deepLink) &&
         owner !== undefined &&
