@@ -494,13 +494,15 @@ export function notPublishedRefusal<C extends AgentCapability>(
  * ruling): still `not_found` with its code (machine rule 10), but never "HEY holds no published project" — the answer
  * says where the page is published, its standing there and the page, in the scoring word module's sentence
  * (`publishedOnAnotherChainMessage`, `MACHINE_SURFACES_HOME_ONLY`), with `error.reason: published_on_another_chain`.
+ * `code` is the one the path already answered (2026-12-04): `not_found` for a slug, `not_published` for a name or an address.
  */
 export function publishedOnAnotherChainRefusal<C extends AgentCapability>(
   ctx: AgentComposeContext,
   capability: C,
   elsewhere: { publishedOn: readonly ChainPublication[]; pageUrl: string },
+  code: string = 'not_found',
 ): AgentResponseOf<C> {
-  const base = refusal(ctx, capability, 'not_found', 'not_found', publishedOnAnotherChainMessage(elsewhere.publishedOn, elsewhere.pageUrl));
+  const base = refusal(ctx, capability, 'not_found', code, publishedOnAnotherChainMessage(elsewhere.publishedOn, elsewhere.pageUrl));
   return {
     ...base,
     error: { ...base.error!, reason: PUBLISHED_ON_ANOTHER_CHAIN, publishedOn: elsewhere.publishedOn.slice(0, 8).map((entry) => ({ ...entry })), pageUrl: elsewhere.pageUrl },

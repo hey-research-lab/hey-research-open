@@ -286,7 +286,8 @@ export function composeVerify(ctx: AgentComposeContext, input: VerifyInput): Age
       tokenVerification,
       activityAppliesToContract: verdict === 'UNKNOWN' ? null : verdict !== 'CONTRACT_MISMATCH' && !lookupSaysNotTheTokens,
       contractUrl: `${ctx.baseUrl}/api/contracts/${input.chainId}/${address}`,
-      scanUrl: input.token.scanUrl,
+      // The agent contract reads the home chain, whose lookup always links the scan (a null is another chain's, 2026-12-04).
+      scanUrl: input.token.scanUrl ?? `${ctx.baseUrl}/scan/${address}`,
     },
     ...(recorded ? { page: recorded.url, citationProject: recorded.slug } : {}),
     canonical: [`${ctx.baseUrl}/api/token/${input.chainId}/${address}`, `${ctx.baseUrl}/api/contracts/${input.chainId}/${address}`],

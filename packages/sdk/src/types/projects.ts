@@ -901,8 +901,8 @@ export type HeyTokenLookup = {
   contractAddress: string;
   status: 'published' | 'unknown' | (string & {});
   project?: HeyTokenLookupProject;
-  /** Where a reader can ask the chain directly about an address HEY has no page for. */
-  scanUrl: string;
+  /** Where a reader can ask the chain directly about an address HEY has no page for. Null on another chain (2026-12-04): HEY's scan reads Robinhood Chain. */
+  scanUrl: string | null;
   /**
    * Additive (2026-10-02): the address is a token an issuer minted — a Robinhood stock token from
    * Robinhood's factory — never any project's token. Present only with `status: 'unknown'`.

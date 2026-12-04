@@ -346,6 +346,7 @@ export const HEY_SHIP_CONTEXT_REASONS: readonly string[] = [
   'changelog_feed_duplicate',
   'renamed_entry',
   'edited_entry',
+  'copied_repository_record',
   'legacy_unrecorded',
   'source:site_feed_not_corroborated',
   'source:repo_not_corroborated',

@@ -870,7 +870,7 @@ export function renderTokenLookup(lookup: HeyTokenLookup, now: Date): string {
       '',
       'UNKNOWN: that is an answer, not an error. Most addresses are not indexed projects, and an address HEY holds but has not reviewed reads the same way.',
       ...namesakeLines(lookup.publishedNamesakes),
-      `A live read of the chain for it: ${lookup.scanUrl}`,
+      ...(lookup.scanUrl ? [`A live read of the chain for it: ${lookup.scanUrl}`] : []),
       '',
       lookup.disclaimer,
     ].join('\n');

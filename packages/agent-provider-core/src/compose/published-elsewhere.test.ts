@@ -26,6 +26,13 @@ describe('a page published only on another chain', () => {
     expect(answer.error?.message.text).not.toMatch(/holds no published project/);
   });
 
+  it('keeps the code a name or an address answered (not_published), with the same reason and page (2026-12-04)', () => {
+    const answer = publishedOnAnotherChainRefusal(ctx, 'research_project', elsewhere, 'not_published');
+    expect(agentIntelligenceResponseSchema.parse(answer)).toBeTruthy();
+    expect(answer.status).toBe('not_found');
+    expect(answer.error).toMatchObject({ code: 'not_published', reason: 'published_on_another_chain', pageUrl: `${BASE}/project/aegis` });
+  });
+
   it('leaves a plain not_found as it was', () => {
     const plain = refusal(ctx, 'research_project', 'not_found', 'not_found', 'HEY holds no published project with the slug "aegis".');
     expect(plain.error).not.toHaveProperty('reason');
