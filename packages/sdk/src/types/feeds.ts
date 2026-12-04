@@ -84,8 +84,12 @@ export type HeySignal = {
   detectedAt: string;
   /** For a release or follow-up deploy signal, the ship it announces. */
   shipId?: string;
+  /** As stored: a row is never rewritten for a word. */
   title: string;
   summary: string;
+  /** The title and summary in today's words (2026-12-04, additive): equal to `title` and `summary` unless the row predates its kind's words. */
+  readerTitle: string;
+  readerSummary: string;
   before?: number;
   after?: number;
   changePct?: number;

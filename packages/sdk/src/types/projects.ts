@@ -1085,7 +1085,8 @@ export type HeyDevelopmentIntelligence = {
   /** Now against thirty days ago; a side with no reading is null. */
   changes: {
     windowDays: number;
-    buildMomentum: { current: number | null; previous: number | null; sameRules: boolean };
+    /** `currentWithheld` / `previousWithheld` (2026-12-04, additive): why a side is null — a Build Momentum withheld reason, or `not_recorded` when no score was stored then. */
+    buildMomentum: { current: number | null; previous: number | null; sameRules: boolean; currentWithheld: string | null; previousWithheld: string | null };
     liquidityUsd: { current: number | null; previous: number | null };
     /** Market attention band then and now; the daily series began 2026-09-24, so `previous` is null until it reaches back far enough. */
     marketAttention: { current: 'VERY_LOW' | 'LOW' | 'TYPICAL' | 'ELEVATED' | 'HIGH' | null; previous: 'VERY_LOW' | 'LOW' | 'TYPICAL' | 'ELEVATED' | 'HIGH' | null };
