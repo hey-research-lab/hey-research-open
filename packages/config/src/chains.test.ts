@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHAIN_REGISTRY, CHAIN_SLUGS, chainById, chainIdForDefillamaLabel, configuredRpcUrls, enabledChains, homeChain, isPublicChain } from './chains';
+import { CHAIN_REGISTRY, CHAIN_SLUGS, chainById, chainIdForDefillamaLabel, chainSettingsFor, configuredRpcUrls, enabledChains, homeChain, hostCanReadChain, isEvmChain, isPublicChain, NON_EVM_CHAINS_WITH_READ_LANES } from './chains';
 import { ROBINHOOD_CHAIN_ID } from './constants';
 import { homeChainIdFromRawEnv, parseServerEnv, safeParseServerEnv } from './env';
 
@@ -130,6 +130,27 @@ describe('env.chains', () => {
     expect(configuredRpcUrls(env)[792703809]).toBeUndefined();
   });
 
+  it('enables Solana, hidden, since 2026-12-05: its own read lanes exist, its node is its own adapter’s, never an EVM URL', () => {
+    const env = parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: '4663,792703809', HEY_HELIUS_API_KEY: 'helius-test' });
+    expect(env.chains.enabled).toEqual([4663, 792703809]);
+    expect(env.chains.public).toEqual([4663]);
+    expect(chainSettingsFor(env, 792703809)).toEqual(env.chains.settings.solana);
+    expect(configuredRpcUrls(env)[792703809]).toBeUndefined();
+    // Every chain beside it at once, as the host will name them.
+    expect(parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: '4663,8453,1,56,99901,792703809', HEY_CHAINS_PUBLIC: '4663,8453' }).chains.enabled).toEqual([4663, 8453, 1, 56, 99901, 792703809]);
+  });
+
+  it('lets a host read a non-EVM chain only once its own read lanes exist: Solana yes, any other no', () => {
+    expect([...NON_EVM_CHAINS_WITH_READ_LANES]).toEqual([792703809]);
+    expect(hostCanReadChain(792703809)).toBe(true);
+    for (const id of [4663, 8453, 1, 56, 99901]) expect(hostCanReadChain(id), String(id)).toBe(true);
+    // Every registered non-EVM chain is either Solana or refused: a new one needs its own lanes and an entry above.
+    for (const slug of CHAIN_SLUGS) {
+      const id = CHAIN_REGISTRY[slug].id;
+      if (!isEvmChain(id)) expect(hostCanReadChain(id), slug).toBe(NON_EVM_CHAINS_WITH_READ_LANES.has(id));
+    }
+  });
+
   it('accepts a list with spaces and duplicates, home first', () => {
     const env = parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: ' 8453 , 4663,8453', HEY_CHAINS_PUBLIC: '4663' });
     expect(env.chains.enabled).toEqual([4663, 8453]);
@@ -151,8 +172,8 @@ describe('env.chains', () => {
     [{ HEY_CHAINS_ENABLED: '4663,8453', HEY_CHAINS_PUBLIC: '8453' }, 'HEY_CHAINS_PUBLIC'],
     [{ BASE_RPC_URL: 'not a url' }, 'BASE_RPC_URL'],
     [{ ETH_RPC_URL: 'not a url' }, 'ETH_RPC_URL'],
-    // Solana (2026-12-01): registered for its groundwork only; no EVM reader may be handed it until its dark phase.
-    [{ HEY_CHAINS_ENABLED: '4663,792703809' }, 'HEY_CHAINS_ENABLED'],
+    // Solana is enabled hidden since 2026-12-05, never shown: public is a separate ruling.
+    [{ HEY_CHAINS_ENABLED: '4663,792703809', HEY_CHAINS_PUBLIC: '4663,792703809' }, 'HEY_CHAINS_PUBLIC'],
   ])('refuses %o at boot, naming %s', (raw, variable) => {
     const result = safeParseServerEnv({ ...MINIMAL, ...raw });
     expect(result.ok).toBe(false);

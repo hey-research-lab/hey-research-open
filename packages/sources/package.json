@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@hey/config": "workspace:*",
-    "fast-xml-parser": "^5.11.1",
+    "fast-xml-parser": "^5.12.1",
     "undici": "^7.30.1",
     "zod": "^4.6.7"
   },

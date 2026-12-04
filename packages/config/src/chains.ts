@@ -211,6 +211,18 @@ export function isEvmChain(id: number): boolean {
 }
 
 /**
+ * The non-EVM chains whose own read lanes exist, so a host may name them in `HEY_CHAINS_ENABLED` (2026-12-05, founder:
+ * "pastikan solana … start track juga"): Solana alone, whose program, site, repository and evidence lanes were built dark
+ * on 2026-12-02 and read it through its own adapters, never an EVM reader. Any other non-EVM chain is still refused.
+ */
+export const NON_EVM_CHAINS_WITH_READ_LANES: ReadonlySet<number> = new Set([SOLANA_CHAIN_ID]);
+
+/** Whether a host may enable a chain: every EVM chain, and a non-EVM chain only once its own read lanes exist. */
+export function hostCanReadChain(id: number): boolean {
+  return isEvmChain(id) || NON_EVM_CHAINS_WITH_READ_LANES.has(id);
+}
+
+/**
  * A rule asked about a chain it has no ruling for (multichain WP1.8, 2026-11-12). Every rule that decides who is a
  * builder on a chain, who is ranked against whom, or what a market measure means — the chain-evidence rule, the
  * chain-native predicate, the fingerprint markers, the Bitquery adapters — is ruled for Robinhood Chain alone until a

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CHAIN_REGISTRY, chainById, isEvmChain, type ChainSettings } from './chains';
+import { CHAIN_REGISTRY, chainById, hostCanReadChain, isEvmChain, type ChainSettings } from './chains';
 import { ROBINHOOD_CHAIN_ID } from './constants';
 import { isNearMainnetAccountId } from './near-account';
 import { isUrl, URL_MESSAGE, zod3Issues, ZOD_MESSAGES } from './zod-messages';
@@ -1083,11 +1083,16 @@ export const serverEnvSchema = z
         context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', key], message: `${name} must include the home chain (${home}); another chain is added beside it, never in its place` });
       }
     }
-    // Solana (2026-12-01) is registered for its groundwork only: every reader HEY runs per enabled chain is EVM, so a
-    // non-EVM chain is refused here until its own read lanes exist and a ruling opens its dark phase.
-    const notEvm = enabled.filter((id) => id !== home && !isEvmChain(id));
-    if (notEvm.length > 0) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'enabled'], message: `HEY_CHAINS_ENABLED names a chain HEY cannot read yet (not EVM): ${notEvm.join(', ')}` });
+    // A non-EVM chain is refused until its own read lanes exist (2026-12-01). Solana's were built dark on 2026-12-02, and
+    // the founder ordered it tracked, hidden, on 2026-12-05 (`NON_EVM_CHAINS_WITH_READ_LANES`); any other is still refused.
+    const notReadable = enabled.filter((id) => id !== home && !hostCanReadChain(id));
+    if (notReadable.length > 0) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'enabled'], message: `HEY_CHAINS_ENABLED names a chain HEY cannot read yet (not EVM): ${notReadable.join(', ')}` });
+    }
+    // Shown is a separate ruling (2026-12-05): no non-EVM chain is public, so none may be named in HEY_CHAINS_PUBLIC.
+    const notEvmShown = shown.filter((id) => id !== home && !isEvmChain(id));
+    if (notEvmShown.length > 0) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'public'], message: `HEY_CHAINS_PUBLIC names a non-EVM chain no ruling shows yet: ${notEvmShown.join(', ')}` });
     }
     const hidden = shown.filter((id) => !enabled.includes(id));
     if (hidden.length > 0) {
@@ -1130,8 +1135,8 @@ function withChainSettings<
       blockscoutApiKey: meta.explorer.kind === 'blockscout' ? env.chain.blockscoutApiKey : undefined,
     };
   };
-  // Solana's settings carry its registry identifiers and no node: its reads go through its own adapter (`solana-rpc`),
-  // never the EVM RPC or Blockscout settings, and HEY_CHAINS_ENABLED refuses it until its dark phase.
+  // Solana's settings carry its registry identifiers and no node: its reads go through its own adapter (`solana-rpc`,
+  // Helius by `HEY_HELIUS_API_KEY`, then publicnode), never the EVM RPC or Blockscout settings (enabled since 2026-12-05).
   const solana: ChainSettings = {
     chainId: CHAIN_REGISTRY.solana.id,
     dexscreenerSlug: CHAIN_REGISTRY.solana.dexscreenerSlug,
