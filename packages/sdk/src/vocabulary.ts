@@ -178,7 +178,7 @@ export const HEY_UNDER_THE_RADAR_STATES: readonly string[] = ['HELD', 'NOT_HELD'
 export const HEY_UNDER_THE_RADAR_REASONS: readonly string[] = [...HEY_DISCOVERY_GAP_WITHHELD_REASONS, 'not_in_cohort'];
 
 /** Why a page that ships is not a Verified Builder (`verifiedBuilderWithheld`). */
-export const HEY_VERIFIED_BUILDER_WITHHELD_REASONS: readonly string[] = ['integration_record', 'activity_not_measured'];
+export const HEY_VERIFIED_BUILDER_WITHHELD_REASONS: readonly string[] = ['integration_record', 'activity_not_measured', 'single_ship_day'];
 
 /** What HEY's last read of an official X account found (`HeyOfficialX.status`); null is no read, with `statusReason`. */
 export const HEY_OFFICIAL_X_STATUSES: readonly string[] = ['ACTIVE', 'SUSPENDED', 'UNAVAILABLE', 'NOT_FOUND'];

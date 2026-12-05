@@ -98,6 +98,18 @@ describe('GitHub owner profile', () => {
     expect(JSON.stringify(result.data)).not.toMatch(/team@|Earth|followers/);
   });
 
+  it('keeps when the account was created, for the owner rule on Base (2026-12-05, A-8)', async () => {
+    const stub = stubFetch({ status: 200, body: JSON.stringify({ login: 'many', type: 'User', public_repos: 251, created_at: '2021-03-04T05:06:07Z' }), headers: { 'content-type': 'application/json' } });
+    const result = await createGithubOwnerProfileAdapter().fetch({ owner: 'many' }, testContext({ fetchImpl: stub.fetchImpl }));
+    expect(result.data).toEqual({ login: 'many', kind: 'User', publicRepos: 251, createdAt: new Date('2021-03-04T05:06:07Z') });
+  });
+
+  it('leaves an unreadable creation date out (unknown is not a date)', async () => {
+    const stub = stubFetch({ status: 200, body: JSON.stringify({ login: 'odd', type: 'User', created_at: 'not a date' }), headers: { 'content-type': 'application/json' } });
+    const result = await createGithubOwnerProfileAdapter().fetch({ owner: 'odd' }, testContext({ fetchImpl: stub.fetchImpl }));
+    expect(result.data).toEqual({ login: 'odd', kind: 'User' });
+  });
+
   it('leaves the repository count out when GitHub does not give it (unknown is not 0)', async () => {
     const stub = stubFetch({ status: 200, body: JSON.stringify({ login: 'solo', type: 'User' }), headers: { 'content-type': 'application/json' } });
     const result = await createGithubOwnerProfileAdapter().fetch({ owner: 'solo' }, testContext({ fetchImpl: stub.fetchImpl }));

@@ -348,7 +348,18 @@ export function createGithubHeadCommitAdapter(): SourceAdapter<GithubHeadCommitI
  * hundreds is not (`builders/site-link-pointback.ts`). A count of the account's code, never of people.
  */
 export type GithubOwnerProfileInput = { owner: string; baseUrl?: string; token?: string };
-export type GithubOwnerProfile = { login: string; kind: 'User' | 'Organization' | 'Other'; twitterUsername?: string; blog?: string; publicRepos?: number };
+export type GithubOwnerProfile = {
+  login: string;
+  kind: 'User' | 'Organization' | 'Other';
+  twitterUsername?: string;
+  blog?: string;
+  publicRepos?: number;
+  /**
+   * When GitHub created the account (`created_at`, 2026-12-05, A-8's owner rule on Base): with `publicRepos`, how fast a
+   * personal account publishes repositories. A date about the account's code, never about a person.
+   */
+  createdAt?: Date;
+};
 
 const ownerProfileSchema = z
   .object({
@@ -357,10 +368,18 @@ const ownerProfileSchema = z
     twitter_username: z.string().max(64).nullish(),
     blog: z.string().max(2_048).nullish(),
     public_repos: z.number().int().nonnegative().nullish(),
+    created_at: z.string().max(40).nullish(),
   })
   .passthrough();
 
 const X_HANDLE = /^[A-Za-z0-9_]{1,15}$/;
+
+/** GitHub's `created_at` as a date; undefined when absent or unreadable (unknown is not a date). */
+function ownerCreatedAt(value: string | null | undefined): Date | undefined {
+  if (!value) return undefined;
+  const at = new Date(value);
+  return Number.isFinite(at.getTime()) ? at : undefined;
+}
 
 export function createGithubOwnerProfileAdapter(): SourceAdapter<GithubOwnerProfileInput, GithubOwnerProfile> {
   return {
@@ -393,6 +412,7 @@ export function createGithubOwnerProfileAdapter(): SourceAdapter<GithubOwnerProf
               ...opt('twitterUsername', handle && X_HANDLE.test(handle) ? handle : undefined),
               ...opt('blog', blog && blog.length > 0 ? blog : undefined),
               ...opt('publicRepos', typeof raw.public_repos === 'number' ? raw.public_repos : undefined),
+              ...opt('createdAt', ownerCreatedAt(raw.created_at)),
             };
           },
         },

@@ -64,7 +64,7 @@ export type HeyOfficialXStatus = 'ACTIVE' | 'SUSPENDED' | 'UNAVAILABLE' | 'NOT_F
  * list as `@hey/scoring`'s `OFFICIAL_X_LINK_HOLDS`, held to it by `apps/web/src/lib/official-x-holds-parity.test.ts`.
  */
 /** Why HEY withholds the Verified Builder badge (`HeyProject.verifiedBuilderWithheld`); additive, never renamed. */
-export type HeyVerifiedBuilderWithheld = 'integration_record' | 'activity_not_measured' | (string & {});
+export type HeyVerifiedBuilderWithheld = 'integration_record' | 'activity_not_measured' | 'single_ship_day' | (string & {});
 
 export type HeyOfficialXLinkHeld = 'handle_reassigned' | 'links_other_project' | 'not_the_project' | 'copied_pair' | 'account_of_another_page' | (string & {});
 
@@ -181,7 +181,8 @@ export type HeyProject = {
   integrationRecordSentence?: string;
   /**
    * Why HEY withholds the Verified Builder badge from a page that ships (2026-11-12, additive): `integration_record` (no
-   * Robinhood Chain evidence) or `activity_not_measured` (HEY does not measure its building), or null when neither holds.
+   * Robinhood Chain evidence), `activity_not_measured` (HEY does not measure its building) or, since 2026-12-05,
+   * `single_ship_day` (counted ships on one UTC day so far; a new badge needs a second day), or null when none holds.
    */
   verifiedBuilderWithheld?: HeyVerifiedBuilderWithheld | null;
   websiteUrl?: string;

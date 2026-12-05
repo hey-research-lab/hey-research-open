@@ -118,13 +118,16 @@ export const INTEGRATION_RECORD_SENTENCE =
 
 /**
  * Why the gate withholds the Verified Builder badge from a page that ships (`verifiedBuilderWithheld`, additive,
- * 2026-11-12 identity audit M8): an integration record first (R3), then building HEY does not measure. Moved here from
+ * 2026-11-12 identity audit M8): an integration record first (R3), then building HEY does not measure, then counted
+ * building on one UTC day (2026-12-05, A-8). Moved here from
  * the quality gate (2026-11-30, state-machine audit #5) so the registry declares it; the gate re-exports this list.
  */
-export const VERIFIED_BUILDER_WITHHELD_REASONS = ['integration_record', 'activity_not_measured'] as const;
+export const VERIFIED_BUILDER_WITHHELD_REASONS = ['integration_record', 'activity_not_measured', 'single_ship_day'] as const;
 export type VerifiedBuilderWithheldCode = (typeof VERIFIED_BUILDER_WITHHELD_REASONS)[number];
 
 export const VERIFIED_BUILDER_WITHHELD_WORDS: Readonly<Record<VerifiedBuilderWithheldCode, string>> = {
   integration_record: 'Not a Verified Builder — integration record: no Robinhood Chain evidence',
   activity_not_measured: 'Not a Verified Builder — HEY does not measure its building now',
+  // 2026-12-05 (founder "Ikut cadangan kau", A-8): a new badge needs counted building on a second UTC day.
+  single_ship_day: 'Not a Verified Builder yet — counted ships on one UTC day so far; the badge needs a second day',
 };
