@@ -1,7 +1,7 @@
 import type { HeyExplainedFact } from '@hey-research-lab/sdk';
 import { ACTIVITY_STATUS_WORDS, type ActivityStatusWordsKey } from '@hey/scoring/activity-words';
 import { agentClaimStatusOf } from '@hey/scoring/agent-words';
-import { INTEGRATION_RECORD_SENTENCE } from '@hey/scoring/research-level-words';
+import { INTEGRATION_RECORD_SENTENCE, verifiedBuilderWithheldSentence } from '@hey/scoring/research-level-words';
 
 import { ageBucket, familyFreshness, type RefreshTier } from '../freshness';
 import type { AgentClaim, AgentEvidenceRef, AgentResponseOf, AgentUnknown } from '../schema';
@@ -44,6 +44,8 @@ export type BuilderStatusInput = {
    * Robinhood Chain builder's.
    */
   integrationRecord?: boolean;
+  /** Why the gate withholds the Verified Builder badge (2026-12-06, state-machine audit B-8): the stored code; its one sentence follows the status. */
+  verifiedBuilderWithheld?: string | null;
   isEvidenceId?: (id: string) => boolean;
 };
 
@@ -134,10 +136,13 @@ export function composeBuilderStatus(ctx: AgentComposeContext, input: BuilderSta
   const tokenClause = input.tokenVerification?.status === 'MISMATCH' ? ' The token HEY tracks for it is not the one its own site names, so this building does not apply to that token.' : '';
   // The page's own sentence for an integration record (2026-11-09 data-trust audit, lane E issue 1).
   const integrationClause = input.integrationRecord === true ? ` ${INTEGRATION_RECORD_SENTENCE}` : '';
+  // Why the badge is withheld (B-8): the registry's one sentence, never twice beside the integration sentence.
+  const withheld = verifiedBuilderWithheldSentence(input.verifiedBuilderWithheld, { besideIntegrationSentence: input.integrationRecord === true });
+  const withheldClause = withheld ? ` ${withheld}` : '';
   const answer =
     activity.state === 'UNKNOWN'
-      ? derivedText(`${project.slug}: HEY does not measure its building. ${activity.reason} This is a gap in HEY's sources, not a finding about the team.${integrationClause}${tokenClause}`)
-      : derivedText(`${project.slug}: ${status} under HEY's activity rule (${version}). ${activity.reason}${integrationClause}${tokenClause} This is a record of development, not a view on the token.`);
+      ? derivedText(`${project.slug}: HEY does not measure its building. ${activity.reason} This is a gap in HEY's sources, not a finding about the team.${integrationClause}${withheldClause}${tokenClause}`)
+      : derivedText(`${project.slug}: ${status} under HEY's activity rule (${version}). ${activity.reason}${integrationClause}${withheldClause}${tokenClause} This is a record of development, not a view on the token.`);
 
   return envelope(ctx, {
     capability: 'builder_status',

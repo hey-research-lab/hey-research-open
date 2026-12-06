@@ -30,7 +30,7 @@ import { evidenceBackingWords, looksLikeEvidenceId, quoteExternal, stillBuilding
 import { UNKNOWN_HEADS } from '@hey/scoring/market-status-words';
 import { DISCOVERY_GAP_WITHHELD_WORDS, STILL_BUILDING_WITHHELD_WORDS as SCORING_STILL_BUILDING_WITHHELD_WORDS, withheldMarketWords } from '@hey/scoring/withheld-words';
 import { tokenVerificationLabelFor } from '@hey/scoring/verification-words';
-import { INTEGRATION_RECORD_SENTENCE, showsVerifiedBuilder } from '@hey/scoring/research-level-words';
+import { INTEGRATION_RECORD_SENTENCE, showsVerifiedBuilder, verifiedBuilderWithheldSentence } from '@hey/scoring/research-level-words';
 
 import { activityTag, atPrecision, buildMomentumNotMeasuredWords, composedWords, derivedWords, entryWords, liquidityWords, money, officialXWords, quotedName, recordTag, shownOf, STILL_BUILDING_MEANING, stillBuildingEvidence, summaryWords, TAG_LEGEND, tokenMarketWords, valuationWord } from './render';
 
@@ -206,6 +206,9 @@ export function renderSnapshot(s: HeyProjectSnapshot, now?: Date): string {
   // An integration record in the page's own sentence (2026-11-09 data-trust audit, lane E issue 1); a project with no chain evidence says so.
   if (i.integrationRecord === true) lines.push(`- DERIVED ${INTEGRATION_RECORD_SENTENCE}`);
   else if (i.chainEvidence === false) lines.push('- DERIVED HEY holds no Robinhood Chain evidence for this project (no token, contract or registry listing on the chain): it is not counted among Robinhood Chain builders.');
+  // Why the badge is withheld (2026-12-06, state-machine audit B-8): the registry's one sentence, never twice beside the integration sentence.
+  const withheld = verifiedBuilderWithheldSentence(b.verifiedBuilderWithheld, { besideIntegrationSentence: i.integrationRecord === true });
+  if (withheld) lines.push(`- DERIVED ${withheld}`);
   lines.push(`- FACT first recorded by HEY ${i.firstRecordedByHeyAt.slice(0, 10)} (HEY's knowledge time)${i.externalListedAt ? `; listed by ${i.externalListedSource ?? 'an outside registry'} ${i.externalListedAt.slice(0, 10)} (their date, not HEY's)` : ''}`);
   lines.push(i.token ? `- FACT token: chain ${i.token.chainId}, contract ${i.token.contractAddress}` : '- FACT no token recorded — this is a project page, not a token.');
   // The official X account, in the project line's own words (2026-10-22 audit INV-7): a held link is a rule HEY applied.

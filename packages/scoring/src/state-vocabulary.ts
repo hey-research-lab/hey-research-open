@@ -607,11 +607,12 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
   {
     id: 'api-error-reason',
     title: 'Which case an error answers',
-    meaning: 'Sent as `reason` on the error envelope beside its `error` code, which keeps its meaning: a held key or partner, a route group a partner key is not permitted, the Terminal’s holder routes, a page published on another chain only, the logo route’s refusals.',
+    meaning:
+      'Sent as `reason` on the error envelope beside its `error` code, which keeps its meaning: a held key or partner, a route group a partner key is not permitted, the Terminal’s holder routes, a page published on another chain only, other chains HEY could not check just now, a named chain whose stage HEY could not read, the logo route’s refusals. The agent contract’s `error.reason` reads the same codes (2026-12-06).',
     codes: API_ERROR_REASONS,
-    notKnown: [],
+    notKnown: ['published_elsewhere_not_read', 'chain_unread'],
     words: (code) => API_ERROR_REASON_WORDS[code as (typeof API_ERROR_REASONS)[number]] ?? '',
-    fields: ['Error.reason'],
+    fields: ['Error.reason', 'AgentIntelligenceResponse.error.reason'],
     sdkList: 'HEY_API_ERROR_REASONS',
   },
   {

@@ -20,7 +20,11 @@ import { ShipWeeksChart, type ShipWeekSeriesData } from './ship-weeks';
  * The words come from the caller; nothing here reads a database, a score or a market. The name is the row's (and the
  * card's) one HEY link, to `href`.
  */
-export type ChainMark = { id: number; label: string; icon: string };
+/**
+ * `markTile`: a transparent dark mark (Ethereum's diamond) drawn on a light tile so it reads in both themes, unmodified.
+ * `icon` absent: a chain HEY holds no mark for is named in text alone (never a broken image, never a thrown error).
+ */
+export type ChainMark = { id: number; label: string; icon?: string | undefined; markTile?: boolean };
 
 export type ChainTrackedProject = {
   slug: string;
@@ -55,7 +59,17 @@ export function ChainChip({ chain, className }: { chain: ChainMark; className?: 
       data-testid="chain-chip"
       data-chain-id={chain.id}
     >
-      <img src={chain.icon} alt="" aria-hidden="true" width={12} height={12} className="shrink-0 rounded-[3px]" style={{ width: 12, height: 12 }} />
+      {chain.icon ? (
+      <img
+        src={chain.icon}
+        alt=""
+        aria-hidden="true"
+        width={12}
+        height={12}
+        className={chain.markTile ? 'shrink-0 rounded-[3px] bg-white p-px ring-1 ring-inset ring-hey-border' : 'shrink-0 rounded-[3px]'}
+        style={{ width: 12, height: 12 }}
+      />
+      ) : null}
       {chain.label}
     </span>
   );

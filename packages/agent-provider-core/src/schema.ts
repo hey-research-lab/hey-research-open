@@ -254,6 +254,12 @@ const researchData = z
          * is not UNKNOWN or HEY cannot say why. Absent when the snapshot did not carry it.
          */
         activityUnknownReason: code.nullable().optional(),
+        /**
+         * Why the gate withholds the Verified Builder badge (2026-12-06, state-machine audit B-8, additive): the snapshot's
+         * `build.verifiedBuilderWithheld` code and its one sentence; absent when the badge is not withheld.
+         */
+        verifiedBuilderWithheld: code.optional(),
+        verifiedBuilderWithheldLabel: z.string().max(200).optional(),
         activityMeasured: z.boolean().nullable(),
         lastMeaningfulShipAt: iso.nullable(),
         meaningfulEvents30d: z.number().int().min(0).nullable(),
@@ -568,9 +574,11 @@ const errorSchema = z
     candidatesTotal: z.object({ count: z.number().int().min(0), atLeast: z.boolean() }).strict().optional(),
     /**
      * Why a `not_found` is not a statement about HEY's index (2026-11-30, additive): `published_on_another_chain` — the
-     * website publishes the page on another chain (Base), and the agent contract reads Robinhood Chain only for now.
+     * website publishes the page on another chain (Base), and the agent contract reads Robinhood Chain only for now;
+     * `published_elsewhere_not_read` (2026-12-06) — HEY could not check its other chains just now. An open machine code
+     * since 2026-12-06 (state-machine audit B-10): its known values are the registry's `api-error-reason`.
      */
-    reason: z.literal('published_on_another_chain').optional(),
+    reason: code.optional(),
     /** With that reason: each chain the page is published on and its standing there ("Verified Builder on Base"). */
     publishedOn: z
       .array(z.object({ chainId: z.number().int().positive(), chain: z.string().min(1).max(60), standing: z.string().min(1).max(120) }).strict())

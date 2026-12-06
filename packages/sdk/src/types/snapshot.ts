@@ -3,7 +3,7 @@
  * (2026-09-26). Each is read from HEY's own tables; none calls a provider.
  * Absent means HEY does not know; a withheld figure says it is withheld.
  */
-import type { HeyBuilderSourcesUnavailable, HeyBuildMomentumWithheld, HeyCodeWeek, HeyDiscoveryGapWithheld, HeyOfficialX, HeyProject, HeyProjectActivity, HeyShipEntryLinks, HeyStillBuildingState, HeyStillBuildingWithheld, HeyUnderTheRadar } from './projects';
+import type { HeyBuilderSourcesUnavailable, HeyBuildMomentumWithheld, HeyCodeWeek, HeyDiscoveryGapWithheld, HeyOfficialX, HeyProject, HeyProjectActivity, HeyShipEntryLinks, HeyStillBuildingState, HeyStillBuildingWithheld, HeyUnderTheRadar, HeyVerifiedBuilderWithheld } from './projects';
 import type { HeyPeerContext } from './graph';
 import type { HeyUsageSummary } from './usage';
 import type { HeyChangePrecision, HeyChangeType } from './changes';
@@ -591,6 +591,10 @@ export type HeyProjectSnapshot = {
     hasBuilderSource?: boolean;
     /** Additive (2026-11-13): with `hasBuilderSource` false, a builder source HEY holds only as context; sent beside it. */
     heldBuilderSource?: boolean;
+    /** Why HEY withholds the Verified Builder badge (2026-12-06, additive): the stored code, as `HeyProject.verifiedBuilderWithheld`; absent when not withheld. */
+    verifiedBuilderWithheld?: HeyVerifiedBuilderWithheld;
+    /** That reason in HEY's words, one sentence; absent for a code the server's build does not know. */
+    verifiedBuilderWithheldSentence?: string;
     /** Additive (2026-11-11): every builder source stopped answering, and since when, with the one dated line; null when it does not hold. */
     builderSourcesUnavailable: HeyBuilderSourcesUnavailable | null;
   };

@@ -131,3 +131,15 @@ export const VERIFIED_BUILDER_WITHHELD_WORDS: Readonly<Record<VerifiedBuilderWit
   // 2026-12-05 (founder "Ikut cadangan kau", A-8): a new badge needs counted building on a second UTC day.
   single_ship_day: 'Not a Verified Builder yet — counted ships on one UTC day so far; the badge needs a second day',
 };
+
+/**
+ * The one sentence a reader surface prints where the badge would show, after the activity status (2026-12-06, state-machine
+ * audit B-8): the page, the snapshot, the agent contract, the MCP text and the bot card. Display only. Undefined for no
+ * reason, or one this build does not know (its code still travels on the API). An integration record keeps its own fuller
+ * sentence ({@link INTEGRATION_RECORD_SENTENCE}) where a surface already prints it; pass `besideIntegrationSentence` there.
+ */
+export function verifiedBuilderWithheldSentence(reason: string | null | undefined, options: { besideIntegrationSentence?: boolean } = {}): string | undefined {
+  if (!reason || !(VERIFIED_BUILDER_WITHHELD_REASONS as readonly string[]).includes(reason)) return undefined;
+  if (reason === 'integration_record' && options.besideIntegrationSentence) return undefined;
+  return `${VERIFIED_BUILDER_WITHHELD_WORDS[reason as VerifiedBuilderWithheldCode]}.`;
+}

@@ -1,7 +1,13 @@
 import type { HeyChangeUpsert, HeyPublishedNamesakes } from '@hey-research-lab/sdk';
 import { activityPresentation } from '@hey/scoring/activity-words';
 import { entryLinksLabel } from '@hey/scoring/verification-words';
-import { PUBLISHED_ON_ANOTHER_CHAIN, publishedOnAnotherChainMessage, type ChainPublication } from '@hey/scoring/chain-words';
+import {
+  PUBLISHED_ELSEWHERE_NOT_READ,
+  PUBLISHED_ELSEWHERE_NOT_READ_SENTENCE,
+  PUBLISHED_ON_ANOTHER_CHAIN,
+  publishedOnAnotherChainMessage,
+  type ChainPublication,
+} from '@hey/scoring/chain-words';
 
 import type { AgentCapability } from '../capabilities';
 import { MACHINE_TEXT_VERSION, derivedText, externalText, heyText, isSafeUrl, type AgentText } from '../text';
@@ -507,6 +513,30 @@ export function publishedOnAnotherChainRefusal<C extends AgentCapability>(
     ...base,
     error: { ...base.error!, reason: PUBLISHED_ON_ANOTHER_CHAIN, publishedOn: elsewhere.publishedOn.slice(0, 8).map((entry) => ({ ...entry })), pageUrl: elsewhere.pageUrl },
   } as AgentResponseOf<C>;
+}
+
+/**
+ * A not-found answer when HEY could not check its other chains (2026-12-06, state-machine audit B-3): the code the path
+ * already answered (machine rule 10), its message qualified as covering Robinhood Chain only, and
+ * `error.reason: published_elsewhere_not_read` (additive). Never "nothing published" (machine rule 4).
+ */
+export function elsewhereNotReadRefusal<C extends AgentCapability>(ctx: AgentComposeContext, capability: C, code: string, message: string): AgentResponseOf<C> {
+  const base = refusal(ctx, capability, 'not_found', code, `${message} ${PUBLISHED_ELSEWHERE_NOT_READ_SENTENCE}`);
+  return { ...base, error: { ...base.error!, reason: PUBLISHED_ELSEWHERE_NOT_READ } } as AgentResponseOf<C>;
+}
+
+/**
+ * Several pages published on another chain only that a `q` matches (2026-12-06, state-machine audit B-4): the ambiguity
+ * shape (`status: ambiguous`, the candidates, HEY picks none) with `error.reason: published_on_another_chain` and a
+ * sentence saying where they are, never "HEY holds no published project".
+ */
+export function ambiguousElsewhereRefusal<C extends AgentCapability>(ctx: AgentComposeContext, capability: C, candidates: readonly AmbiguousCandidate[]): AgentResponseOf<C> {
+  const base = ambiguousRefusal(ctx, capability, candidates);
+  const slugs = candidates.slice(0, 8).map((candidate) => candidate.slug);
+  const message = derivedText(
+    `No page on Robinhood Chain matches that name or ticker; on another chain only, these do: ${slugs.join(', ')}. HEY does not guess: open one's page. The agent contract reads Robinhood Chain only for now.`,
+  );
+  return { ...base, answer: message, error: { ...base.error!, message, reason: PUBLISHED_ON_ANOTHER_CHAIN } } as AgentResponseOf<C>;
 }
 
 /** The slug-only URL of a project's API resource. */

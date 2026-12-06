@@ -1,7 +1,7 @@
 import type { HeyProjectSnapshot, HeySummaryLine } from '@hey-research-lab/sdk';
 import { agentClaimStatusOf } from '@hey/scoring/agent-words';
 import type { DiscoveryGapWithheldReason, StillBuildingWithheldReason } from '@hey/scoring/withheld-words';
-import { INTEGRATION_RECORD_SENTENCE } from '@hey/scoring/research-level-words';
+import { INTEGRATION_RECORD_SENTENCE, verifiedBuilderWithheldSentence } from '@hey/scoring/research-level-words';
 import { tokenReasonSentence } from '@hey/scoring/verification-words';
 
 import { ageBucket, familyFreshness, SNAPSHOT_SOURCE_FAMILY, type AgentFreshnessEntry, type RefreshTier } from '../freshness';
@@ -487,7 +487,10 @@ export function composeResearch(ctx: AgentComposeContext, input: ResearchInput):
    * Robinhood Chain evidence and is not a Verified Builder. The page's own sentence, never a second wording.
    */
   const integrationWords = snapshot.identity.integrationRecord === true ? ` ${INTEGRATION_RECORD_SENTENCE}` : '';
-  const answer = derivedText(`${plainLead ? `${plainLead} ` : ''}${machineLead}${integrationWords}${radarWords}${tokenWords} ${unknownWords}`);
+  // Why the badge is withheld (2026-12-06, state-machine audit B-8): the registry's one sentence, after the status; never twice beside the integration sentence.
+  const withheldSentence = snapshot.build.verifiedBuilderWithheldSentence ?? verifiedBuilderWithheldSentence(snapshot.build.verifiedBuilderWithheld);
+  const withheldWords = withheldSentence && !(snapshot.build.verifiedBuilderWithheld === 'integration_record' && integrationWords) ? ` ${withheldSentence}` : '';
+  const answer = derivedText(`${plainLead ? `${plainLead} ` : ''}${machineLead}${integrationWords}${withheldWords}${radarWords}${tokenWords} ${unknownWords}`);
 
   const u = snapshot.usage;
   return envelope(ctx, {
@@ -521,6 +524,7 @@ export function composeResearch(ctx: AgentComposeContext, input: ResearchInput):
         activityStatus: status,
         // The snapshot's own words and reason (2026-11-13, additive): never re-derived here.
         ...(b.activity ? { activityLabel: b.activity.label, activityUnknownReason: b.activity.unknownReason } : {}),
+        ...(b.verifiedBuilderWithheld ? { verifiedBuilderWithheld: b.verifiedBuilderWithheld, ...(withheldSentence ? { verifiedBuilderWithheldLabel: withheldSentence } : {}) } : {}),
         activityMeasured: b.activityMeasured ?? null,
         lastMeaningfulShipAt: b.lastShippedAt ?? null,
         meaningfulEvents30d: events30d,

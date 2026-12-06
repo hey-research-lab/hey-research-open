@@ -88,6 +88,15 @@ export function chainActivityScored(row: { homePublished: boolean; activityScore
 /** The additive reason a 404 carries for a page published only on another chain (2026-11-30, state-machine words). */
 export const PUBLISHED_ON_ANOTHER_CHAIN = 'published_on_another_chain';
 
+/**
+ * The additive reason a not-found answer carries when HEY could not check its other chains (2026-12-06, state-machine audit
+ * B-3): the answer is about Robinhood Chain only, never "nothing published" (machine rule 4).
+ */
+export const PUBLISHED_ELSEWHERE_NOT_READ = 'published_elsewhere_not_read';
+
+/** The sentence beside that reason, on the API's 404s, the agent contract, `/search`, `/scan` and the bot. */
+export const PUBLISHED_ELSEWHERE_NOT_READ_SENTENCE = 'That covers Robinhood Chain only: HEY could not check its other chains just now. Try again shortly.';
+
 /** A page's standing on one chain, always naming the chain (D2: per chain, never pooled). */
 export function chainStandingLabel(state: 'QUALIFIED' | 'VERIFIED_BUILDER', chain: string): string {
   return chainStandingWordsOn(state, chain).label;

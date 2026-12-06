@@ -149,6 +149,9 @@ export type HeyAgentResearchData = {
     activityLabel?: string;
     /** Why an UNKNOWN status is unknown (2026-11-13, additive): the snapshot's `build.activity.unknownReason`; null when not UNKNOWN or HEY cannot say why. */
     activityUnknownReason?: string | null;
+    /** Why HEY withholds the Verified Builder badge (2026-12-06, additive): the snapshot's code (`HEY_VERIFIED_BUILDER_WITHHELD_REASONS`, open) and its one sentence. */
+    verifiedBuilderWithheld?: 'integration_record' | 'activity_not_measured' | 'single_ship_day' | (string & {});
+    verifiedBuilderWithheldLabel?: string;
     activityMeasured: boolean | null;
     lastMeaningfulShipAt: string | null;
     meaningfulEvents30d: number | null;
@@ -364,8 +367,12 @@ type HeyAgentBase = {
     movedTo?: string;
     candidates?: HeyAgentCandidate[];
     candidatesTotal?: { count: number; atLeast: boolean };
-    /** A `not_found` for a page the website publishes only on another chain (2026-11-30, additive): the agent contract reads Robinhood Chain only for now. */
-    reason?: 'published_on_another_chain';
+    /**
+     * Which case the error answers (additive): `published_on_another_chain` (2026-11-30) — the website publishes the page
+     * on another chain only, and the agent contract reads Robinhood Chain for now; `published_elsewhere_not_read`
+     * (2026-12-06) — HEY could not check its other chains just now. Open (`HEY_API_ERROR_REASONS`): ignore a value you do not know.
+     */
+    reason?: 'published_on_another_chain' | 'published_elsewhere_not_read' | (string & {});
     /** With that reason: each chain the page is published on and its standing there ("Verified Builder on Base"). */
     publishedOn?: { chainId: number; chain: string; standing: string }[];
     /** With that reason: the project's page on HEY's website. */

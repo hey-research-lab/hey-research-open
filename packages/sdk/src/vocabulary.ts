@@ -229,6 +229,8 @@ export const HEY_API_ERROR_REASONS: readonly string[] = [
   'route_not_permitted',
   'not_terminal_account',
   'published_on_another_chain',
+  'published_elsewhere_not_read',
+  'chain_unread',
   'missing_url',
   'host_not_allowed',
   'bad_size',

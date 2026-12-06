@@ -227,6 +227,14 @@ describe('find_projects', () => {
     expect(renderSnapshot(fx.snapshot, NOW)).not.toContain('Integration record');
   });
 
+  it('a snapshot says why the badge is withheld, in the registry’s words, never twice beside the integration sentence (2026-12-06, B-8)', () => {
+    const text = renderSnapshot({ ...fx.snapshot, build: { ...fx.snapshot.build, verifiedBuilderWithheld: 'single_ship_day' } }, NOW);
+    expect(text).toContain('- DERIVED Not a Verified Builder yet — counted ships on one UTC day so far; the badge needs a second day.');
+    const integration = renderSnapshot({ ...fx.snapshot, identity: { ...fx.snapshot.identity, integrationRecord: true }, build: { ...fx.snapshot.build, verifiedBuilderWithheld: 'integration_record' } }, NOW);
+    expect(integration).not.toContain('Not a Verified Builder — integration record');
+    expect(renderSnapshot(fx.snapshot, NOW)).not.toContain('Not a Verified Builder');
+  });
+
   it('tells an empty result from a page past the end (M2 G9)', () => {
     expect(renderProjects(page<HeyProject>([], { total: 0 }), NOW)).toContain('No published project matches that.');
     const past = renderProjects(page<HeyProject>([], { total: 40, query: { offset: 48, limit: 24 } }), NOW);
