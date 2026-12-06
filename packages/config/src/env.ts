@@ -257,6 +257,16 @@ export const serverEnvSchema = z
         .pipe(z.number().int('HEY_BASE_WEBSITE_DAILY_READS is a whole number').min(0).max(5_000).optional()),
     }),
 
+    /**
+     * HEY_BASE_SITE_TOKENS (2026-12-06, Base's site-token writer, `chains/base/site-tokens.ts`): exactly `write` lets the
+     * hourly READ_CHAIN_CONTRACTS job record and withdraw Base tokens and keep its person list; anything else, or unset,
+     * and the job only probes, decides and logs counts (it ships off). A person reads `pnpm data:base-tokens` on
+     * production before it is set. Worker only.
+     */
+    baseSiteTokens: z.object({
+      write: optionalString.transform((value) => value === 'write'),
+    }),
+
     market: z.object({
       dexscreenerBaseUrl: requiredUrlWithDefault(DEFAULT_DEXSCREENER_BASE_URL),
       geckoterminalBaseUrl: requiredUrlWithDefault(DEFAULT_GECKOTERMINAL_BASE_URL),
@@ -1190,6 +1200,7 @@ function shapeEnv(raw: RawEnv) {
       bsc: { rpcUrl: raw.BSC_RPC_URL, rpcFallbackUrl: raw.BSC_RPC_FALLBACK_URL },
     },
     baseBudgets: { websiteDailyReads: raw.HEY_BASE_WEBSITE_DAILY_READS },
+    baseSiteTokens: { write: raw.HEY_BASE_SITE_TOKENS },
     market: {
       dexscreenerBaseUrl: raw.DEXSCREENER_BASE_URL,
       coingeckoApiKey: raw.COINGECKO_API_KEY,
@@ -1371,6 +1382,7 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'chains.bsc.rpcUrl': 'BSC_RPC_URL',
   'chains.bsc.rpcFallbackUrl': 'BSC_RPC_FALLBACK_URL',
   'baseBudgets.websiteDailyReads': 'HEY_BASE_WEBSITE_DAILY_READS',
+  'baseSiteTokens.write': 'HEY_BASE_SITE_TOKENS',
   'market.dexscreenerBaseUrl': 'DEXSCREENER_BASE_URL',
   'market.coingeckoApiKey': 'COINGECKO_API_KEY',
   'market.bitqueryApiKey': 'BITQUERY_API_KEY',

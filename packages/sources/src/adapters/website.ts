@@ -29,6 +29,12 @@ export type WebsiteInput = {
    * only the verdict does (`badge`).
    */
   badge?: BadgeTarget;
+  /**
+   * Whether to read how the page names the Base contracts it links on Base's explorer (2026-12-06, Base's site-token
+   * writer): each linked address is put through {@link contractMentionsIn}, the home screening's one set of tests, on the
+   * body already fetched, and only the verdict leaves the adapter (`baseLinkMentions`). No second request.
+   */
+  baseLinkMentions?: boolean;
 };
 
 export type WebsiteMetadata = HtmlMetadata & {
@@ -58,6 +64,12 @@ export type WebsiteMetadata = HtmlMetadata & {
   disclaimed?: string[];
   /** Whether the page shows the requested `badge`; absent when none was asked for. */
   badge?: { found: boolean };
+  /**
+   * Of the Base contracts the page links (`baseContractUrls`), lower-cased: those it names only inside a list of addresses
+   * and those it disowns, by {@link contractMentionsIn}. Present only when `baseLinkMentions` was asked; every linked
+   * address in neither list is named as itself.
+   */
+  baseLinkMentions?: { listed: string[]; disclaimed: string[] };
   /**
    * The page's own script files, when `mentions` were asked and the page names none of them (2026-11-09, data-trust
    * audit lane C P1-1): at most `MAX_SITE_SCRIPTS` `<script src>` and `<link rel=modulepreload>` files on the page's
@@ -192,13 +204,15 @@ export function createWebsiteAdapter(): SourceAdapter<WebsiteInput, WebsiteMetad
             const wanted = input.mentions ?? [];
             const haystack = wanted.length > 0 ? body.toLowerCase() : '';
             const mentions = wanted.length > 0 ? contractMentionsIn(haystack, wanted) : undefined;
+            const meta = extractHtmlMetadata(body, finalUrl);
             return {
-              ...extractHtmlMetadata(body, finalUrl),
+              ...meta,
               url: finalUrl,
               contentHash: hashContent(body),
               ...(mentions ?? {}),
               ...(mentions && mentions.mentioned.length === 0 ? { scriptUrls: sameHostScriptUrls(body, finalUrl) } : {}),
               ...(input.badge ? { badge: { found: findBadgePlacement(body, 'html', input.badge).found } } : {}),
+              ...(input.baseLinkMentions ? { baseLinkMentions: linkedContractMentions(body, meta.baseContractUrls) } : {}),
             };
           },
         },
@@ -215,6 +229,17 @@ export function createWebsiteAdapter(): SourceAdapter<WebsiteInput, WebsiteMetad
 export function contractMentionsIn(haystack: string, wanted: readonly string[]): { mentioned: string[]; listed: string[]; disclaimed: string[] } {
   const mentioned = wanted.map((needle) => needle.toLowerCase()).filter((needle) => needle.length > 0 && haystack.includes(needle));
   return { mentioned, listed: listedMentions(haystack, mentioned), disclaimed: disclaimedMentions(haystack, mentioned) };
+}
+
+/**
+ * How a page names the contracts it links (2026-12-06, Base's site-token writer): the address each link carries, put through
+ * {@link contractMentionsIn} on the lower-cased body. Pure.
+ */
+export function linkedContractMentions(body: string, linkUrls: readonly string[]): { listed: string[]; disclaimed: string[] } {
+  const addresses = [...new Set(linkUrls.map((url) => /0x[0-9a-fA-F]{40}/.exec(url)?.[0]?.toLowerCase()).filter((address): address is string => address !== undefined))];
+  if (addresses.length === 0) return { listed: [], disclaimed: [] };
+  const { listed, disclaimed } = contractMentionsIn(body.toLowerCase(), addresses);
+  return { listed, disclaimed };
 }
 
 /**

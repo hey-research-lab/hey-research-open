@@ -83,6 +83,9 @@
   "baseBudgets": {
     "websiteDailyReads": "[undefined]"
   },
+  "baseSiteTokens": {
+    "write": false
+  },
   "market": {
     "dexscreenerBaseUrl": "https://api.dexscreener.com",
     "geckoterminalBaseUrl": "https://api.geckoterminal.com/api/v2",
