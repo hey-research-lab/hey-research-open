@@ -459,9 +459,15 @@ export const serverEnvSchema = z
      *
      *  - HEY_HELIUS_API_KEY: Helius's key, the primary Solana node once a ruling opens Solana. Worker only; never logged,
      *    never sent to a browser. Unset, nothing reads Helius. The second reader is solana-rpc.publicnode.com (keyless).
+     *  - HEY_SOLANA_SEED_OWNER_TIE (2026-12-06, founder "ok buat nombor 1"; `chains/solana/seed-owner-tie.ts`): Solana's
+     *    second tie, a program a seeded GitHub owner's own repository declares. It ships off. Exactly `on`: the hourly
+     *    lane reads and judges it and the evidence answer counts it. Exactly `read`: the lane reads and judges it on
+     *    Solana's own keys and the answer does not count it (so `pnpm data:solana-seed-tie` shows real numbers first).
+     *    Anything else, or unset: off — the lane reads nothing for it and nothing counts. Worker only.
      */
     solana: z.object({
       heliusApiKey: optionalString,
+      seedOwnerTie: optionalString.transform((value): 'off' | 'read' | 'on' => (value === 'on' ? 'on' : value === 'read' ? 'read' : 'off')),
     }),
 
     /*
@@ -1236,6 +1242,7 @@ function shapeEnv(raw: RawEnv) {
     },
     solana: {
       heliusApiKey: raw.HEY_HELIUS_API_KEY,
+      seedOwnerTie: raw.HEY_SOLANA_SEED_OWNER_TIE,
     },
     nodereal: {
       apiKey: raw.HEY_NODEREAL_API_KEY,
@@ -1408,6 +1415,7 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'securityReview.partnerX402fiToken': 'HEY_REVIEW_PARTNER_X402FI_TOKEN',
   'twitterapiIo.enabled': 'TWITTERAPI_IO_ENABLED',
   'solana.heliusApiKey': 'HEY_HELIUS_API_KEY',
+  'solana.seedOwnerTie': 'HEY_SOLANA_SEED_OWNER_TIE',
   'nodereal.apiKey': 'HEY_NODEREAL_API_KEY',
   'twitterapiIo.apiKey': 'TWITTERAPI_IO_KEY',
   'twitterapiIo.dailyCredits': 'TWITTERAPI_IO_DAILY_CREDITS',

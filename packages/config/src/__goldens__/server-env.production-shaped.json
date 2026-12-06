@@ -120,7 +120,8 @@
     "partnerX402fiToken": "[undefined]"
   },
   "solana": {
-    "heliusApiKey": "[undefined]"
+    "heliusApiKey": "[undefined]",
+    "seedOwnerTie": "off"
   },
   "nodereal": {
     "apiKey": "[undefined]"
