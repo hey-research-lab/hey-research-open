@@ -51,6 +51,8 @@ import {
   SCAN_RESEARCH_STATES,
   SCAN_UNAVAILABLE_REASON_WORDS,
   SCAN_UNAVAILABLE_REASONS,
+  SOURCE_TERMS_WITHHELD_REASONS,
+  SOURCE_TERMS_WITHHELD_WORDS,
   TOKEN_LOOKUP_STATUS_WORDS,
   TOKEN_LOOKUP_STATUSES,
   WEBHOOK_DISABLED_CAUSE_WORDS,
@@ -636,6 +638,17 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     words: (code) => SCAN_UNAVAILABLE_REASON_WORDS[code as (typeof SCAN_UNAVAILABLE_REASONS)[number]] ?? '',
     fields: [],
     sdkList: 'HEY_SCAN_UNAVAILABLE_REASONS',
+  },
+  {
+    id: 'source-terms-withheld',
+    title: 'Why a third-party source’s figures are not served here',
+    meaning:
+      'Why HEY serves no DefiLlama figure on its machine surfaces (2026-12-08): the field is null and this reason stands beside it — `protocolEconomicsWithheld` on the snapshot, `defiTvlWithheld` and `externalListedWithheld` on the project detail, `tvlDaysWithheld` on the market route — and `coverage.protocolEconomics` reads `WITHHELD` with it. The project page shows the value locked with its source. Withheld, never zero or none.',
+    codes: SOURCE_TERMS_WITHHELD_REASONS,
+    notKnown: SOURCE_TERMS_WITHHELD_REASONS,
+    words: (code) => SOURCE_TERMS_WITHHELD_WORDS[code as (typeof SOURCE_TERMS_WITHHELD_REASONS)[number]] ?? '',
+    fields: ['ProjectSnapshot.protocolEconomicsWithheld', 'ProjectDetail.defiTvlWithheld', 'ProjectDetail.externalListedWithheld'],
+    sdkList: 'HEY_SOURCE_TERMS_WITHHELD_REASONS',
   },
   {
     id: 'proof-of-ship-tie-kind',

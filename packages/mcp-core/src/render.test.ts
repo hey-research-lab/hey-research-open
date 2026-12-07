@@ -446,7 +446,17 @@ describe('get_project_snapshot', () => {
   });
 
   it('keeps knowledge time apart from an outside listing date', () => {
-    expect(text).toContain('FACT first recorded by HEY 2026-06-01 (HEY\'s knowledge time); listed by defillama 2022-10-19 (their date, not HEY\'s)');
+    // DefiLlama's listing date is withheld on the API (2026-12-08): the line names HEY's knowledge time alone.
+    expect(text).toContain('FACT first recorded by HEY 2026-06-01 (HEY\'s knowledge time)\n');
+    expect(text).not.toContain('listed by defillama');
+    const { externalListedWithheld: _withheld, ...identity } = fx.snapshot.identity;
+    const other = renderSnapshot({ ...fx.snapshot, identity: { ...identity, externalListedAt: '2026-05-01T00:00:00.000Z', externalListedSource: 'virtuals' } }, NOW);
+    expect(other).toContain('FACT first recorded by HEY 2026-06-01 (HEY\'s knowledge time); listed by virtuals 2026-05-01 (their date, not HEY\'s)');
+  });
+
+  it('prints no DefiLlama figure, one line saying value locked is on the project page (2026-12-08)', () => {
+    expect(text).toContain('## Protocol economics (registry context, never building)\n- Value locked: shown on the project page with its source (DefiLlama); not served here under the source’s terms.');
+    expect(text).not.toMatch(/TVL \$|fees 24h|revenue 24h/);
   });
 
   it('says an unindexed events day is unknown, HoodLock is the only locker read, and Market Integrity is withheld', () => {
@@ -818,8 +828,14 @@ describe('get_token_market', () => {
   });
 
   it('says what an empty value-locked series is, never zero (P7)', () => {
-    expect(text).toContain('UNKNOWN value locked: HEY holds no DefiLlama TVL row for this project in the window');
-    const read = renderTokenMarket({ ...fx.tokenMarket, tvlDays: [{ day: '2026-09-20', tvlUsd: 2_400_000, protocolName: 'HoodLock' }], tvlRead: { state: 'STALE', day: '2026-09-20', observedAt: '2026-09-20T06:00:00Z' } }, NOW);
+    // The API withholds DefiLlama's series since 2026-12-08: one line, no figure.
+    expect(text).toContain('Value locked: shown on the project page with its source (DefiLlama); not served here under the source’s terms.');
+    expect(text).not.toMatch(/value locked \(DefiLlama/);
+    // A server from before the withholding still reads as it did.
+    const { tvlDaysWithheld: _withheld, ...older } = fx.tokenMarket;
+    const none = renderTokenMarket({ ...older, tvlDays: [], tvlRead: { state: 'NONE_HELD', reason: 'no_tvl_row_in_window' } }, NOW);
+    expect(none).toContain('UNKNOWN value locked: HEY holds no DefiLlama TVL row for this project in the window');
+    const read = renderTokenMarket({ ...older, tvlDays: [{ day: '2026-09-20', tvlUsd: 2_400_000, protocolName: 'HoodLock' }], tvlRead: { state: 'STALE', day: '2026-09-20', observedAt: '2026-09-20T06:00:00Z' } }, NOW);
     expect(read).toContain('FACT (stale) value locked (DefiLlama, «HoodLock», 2026-09-20, stale): latest $2.40M.');
   });
 

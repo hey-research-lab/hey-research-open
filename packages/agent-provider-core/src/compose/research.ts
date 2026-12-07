@@ -156,7 +156,7 @@ export function summaryClaim(line: HeySummaryLine, ctx: AgentComposeContext, isE
   };
 }
 
-/** The snapshot's per-source freshness, plus usage, peers and economics where the snapshot carries them, in the contract's words. */
+/** The snapshot's per-source freshness, plus usage, peers and economics where the snapshot carries them (economics is null on the API since 2026-12-08, withheld under DefiLlama's terms), in the contract's words. */
 export function snapshotFreshness(snapshot: HeyProjectSnapshot, now: Date, tier?: RefreshTier): AgentFreshness[] {
   const out: AgentFreshnessEntry[] = snapshot.freshness.map((entry) =>
     familyFreshness(SNAPSHOT_SOURCE_FAMILY[entry.source], {

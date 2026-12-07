@@ -561,9 +561,11 @@ export type HeyProjectDetail = HeyProject & {
   firstSeenAt: string;
   /** When HEY first recorded the project: knowledge time, never an outside date (2026-09-26). */
   firstRecordedByHeyAt: string;
-  /** The date an outside registry or launchpad gives the project, and which (`defillama`, `virtuals`, …). Absent when HEY holds none. */
+  /** The date an outside registry or launchpad gives the project, and which (`virtuals`, …). Absent when HEY holds none. */
   externalListedAt?: string;
   externalListedSource?: string;
+  /** Present instead when that date is DefiLlama's listing date, not served under its terms (2026-12-08): `source_terms`. */
+  externalListedWithheld?: string;
   /** Ownership: claimed by a verified builder, or self-reported at submission. */
   isClaimed: boolean;
   submitted: boolean;
@@ -654,7 +656,10 @@ export type HeyProjectDetail = HeyProject & {
     eventKinds?: number;
   };
   /** TVL DefiLlama reports for the project's protocol on this chain. Context; never a ranking input. */
-  defiTvl?: { tvlUsd: number; protocol: string; protocolName: string; matchedBy: string; source: 'defillama'; observedAt: string };
+  /** Since 2026-12-08 always `null` on the API under DefiLlama's terms, with `defiTvlWithheld`; the project page shows it with its source. */
+  defiTvl?: { tvlUsd: number; protocol: string; protocolName: string; matchedBy: string; source: 'defillama'; observedAt: string } | null;
+  /** Why `defiTvl` is null (2026-12-08, additive): `source_terms` (`HEY_SOURCE_TERMS_WITHHELD_REASONS`). */
+  defiTvlWithheld?: string;
   /** The tracked token's market state, kept apart from activity. Never a verdict on the team. */
   tokenMarket?: {
     status: string;
@@ -849,15 +854,24 @@ export type HeyTokenMarket = {
   checks: { key: string; label: string; finding: string; provenance?: string; checkedAt?: string; tone: 'plain' | 'noted' }[];
   /** `callers` is how many distinct addresses called the contract that day, when HEY read it: a count, never the addresses. `events` is null on a blind-spot day (2026-09-26). */
   onchainDays: HeyOnchainDay[];
-  tvlDays: { day: string; tvlUsd: number; protocolName: string }[];
+  /**
+   * DefiLlama's daily value locked. Since 2026-12-08 not served on the API under DefiLlama's terms: `null`, with
+   * `tvlDaysWithheld: 'source_terms'`; the market page draws it with its source.
+   */
+  tvlDays: { day: string; tvlUsd: number; protocolName: string }[] | null;
+  /** Why `tvlDays` is null (2026-12-08, additive): `source_terms` (`HEY_SOURCE_TERMS_WITHHELD_REASONS`). Optional for older answers. */
+  tvlDaysWithheld?: string;
   /**
    * What `tvlDays` is a reading of (2026-10-16, additive): an empty `tvlDays`
    * is not "no value locked". `MEASURED` or `STALE` with the newest row's day
    * and read time; `NONE_HELD` when HEY holds no DefiLlama TVL row for the
    * project in the window (not listed, not matched or not read) — unknown,
-   * never zero.
+   * never zero. Since 2026-12-08 `WITHHELD` with `source_terms`.
    */
-  tvlRead: { state: 'MEASURED' | 'STALE'; day: string; observedAt: string } | { state: 'NONE_HELD'; reason: 'no_tvl_row_in_window' };
+  tvlRead:
+    | { state: 'MEASURED' | 'STALE'; day: string; observedAt: string }
+    | { state: 'NONE_HELD'; reason: 'no_tvl_row_in_window' }
+    | { state: 'WITHHELD'; reason: string };
   url: string;
   disclaimer: string;
 };

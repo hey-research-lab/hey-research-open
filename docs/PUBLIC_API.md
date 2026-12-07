@@ -695,7 +695,8 @@ when HEY found no lock. SDK: `HeyPairLockScope`. OpenAPI: `#/components/schemas/
 - **`firstRecordedByHeyAt`** — when HEY first recorded the project: its row, or an earlier
   candidate record of its token. HEY's knowledge time, never an outside date.
 - **`externalListedAt`** and **`externalListedSource`** — the date an outside registry or launchpad
-  gives the project (`defillama`, `virtuals`, `pair_fund`, …). Absent when HEY holds none.
+  gives the project (`virtuals`, `pair_fund`, …). Absent when HEY holds none. A DefiLlama listing date is withheld since
+  2026-12-08: `externalListedWithheld: "source_terms"` in its place.
 - **`firstSeenAt` is a deprecated alias.** On registry and launchpad pages it held the outside
   date, so uniswap-v3 read as "first seen by HEY" in 2022. It is kept unchanged so no caller breaks;
   read the two fields above instead. `sort=newest` now orders by `firstRecordedByHeyAt`.
@@ -1478,7 +1479,9 @@ sections below them; nothing in `summary` is computed a second way.
 
 Two context blocks, added 2026-09-27 (additive; both absent when HEY holds nothing to say):
 
-- `protocolEconomics` — for a project matched to a DefiLlama protocol: `protocols[]` (at most
+- `protocolEconomics` — **withheld since 2026-12-08:** always `null` with `protocolEconomicsWithheld: "source_terms"`
+  (DefiLlama's terms; the project page shows the value locked with its source), and
+  `coverage.protocolEconomics` reads `WITHHELD`. Before, for a project matched to a DefiLlama protocol: `protocols[]` (at most
   five, largest TVL first), each `{ protocol, protocolName, category?, tvlUsd, tvlDay, matchedBy,
   fees24h, revenue24h, dexVolume24h, economicsDay?, auditLinks[], methodologyUrl?, parentProtocol? }`,
   plus `source: "defillama"` and `contextOnly: true`. Each metric is `{ state: "MEASURED", valueUsd }`
@@ -1754,7 +1757,8 @@ follow-up contract is, the reason is `source_verified_project_authored_other_con
 `changes_since_first_read_template_interface` for a template's interface.
 
 `locks` reads HoodLock only: `hoodlock_only_none_found` is a reading of HoodLock, not of every
-locker. `protocolEconomics` is `NOT_APPLICABLE` (`no_protocol_listing`) for a project no DefiLlama
+locker. `protocolEconomics` reads `WITHHELD` (`source_terms`) on every project since 2026-12-08 (DefiLlama's terms). Before,
+it was `NOT_APPLICABLE` (`no_protocol_listing`) for a project no DefiLlama
 protocol is matched to — never a deficiency; `NO_SOURCE` (`not_tracked_by_registry`) when the
 registry tracks none of fees, revenue or volume for it; `SOURCE_UNAVAILABLE`, `STALE` (older than
 three days) or `MEASURED` (`registry_context_only`) otherwise. `freshness[]` gives each source's last read and its limit. The answer also carries the
@@ -2177,6 +2181,9 @@ Added 2026-09-25, all optional and absent when HEY holds nothing:
   counting every unlisted address at the smallest listed balance they reach under 95%, or a
   HoodLock locker HEY reads is missing) — or `coverage_not_measured`, when HEY could not tell.
   Never a zero: the figures are not measured.
+- `tvlDays` and `tvlRead` — **withheld since 2026-12-08:** `tvlDays: null` with `tvlDaysWithheld: "source_terms"` and
+  `tvlRead: { state: "WITHHELD", reason: "source_terms" }` (DefiLlama's terms; the market page draws the series with its
+  source). What follows describes the answer before that day.
 - `tvlRead` (2026-10-16, always present) — what `tvlDays[]` is a reading of, so an empty series is
   never read as "no value locked": `{ state: "MEASURED" | "STALE", day, observedAt }` for the newest
   row, or `{ state: "NONE_HELD", reason: "no_tvl_row_in_window" }` when HEY holds no DefiLlama TVL row
@@ -2803,7 +2810,8 @@ The points HEY persisted for a project, day by day. `series` is a comma list of 
   `state: "UNAVAILABLE"` on a deployment whose change ledger is not live yet. Market Integrity has
   no history series; its events are on `/api/changes` and its route once published.
 - A series that cannot apply (a project with no token) is `state: "NOT_APPLICABLE"` with a reason.
-- `tvl` with no DefiLlama row for the project in the window is `state: "UNAVAILABLE"` with a reason
+- `tvl` reads `state: "WITHHELD"`, `reason: "source_terms"`, with no points since 2026-12-08 (DefiLlama's terms).
+  Before: `tvl` with no DefiLlama row for the project in the window is `state: "UNAVAILABLE"` with a reason
   that opens with `no_tvl_row_in_window` (2026-10-16), the market read's `tvlRead` `NONE_HELD`: it
   was `MEASURED` with no points, which read as a measured series with nothing locked.
 

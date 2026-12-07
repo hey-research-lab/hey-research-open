@@ -120,7 +120,11 @@ export type HeyPeerDimension = {
   unit: 'score' | 'count' | 'days' | 'usd';
   windowDays: number | null;
   definition: string;
-  state: 'MEASURED' | 'NOT_MEASURED';
+  /**
+   * `WITHHELD` (2026-12-08, additive): the three `protocol_*` metrics restate DefiLlama's figures and are not served on the
+   * API under its terms (`reason: source_terms`); value, median, range, percentile and comparison are null.
+   */
+  state: 'MEASURED' | 'NOT_MEASURED' | 'WITHHELD';
   reason: string;
   value: number | null;
   /** Measured members of the cohort for this metric. */

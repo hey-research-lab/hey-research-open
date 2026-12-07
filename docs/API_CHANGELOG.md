@@ -13,6 +13,32 @@ own. Changes before 2026-10-16 are dated where they happened, in the reference.
 
 The TypeScript SDK keeps its own changelog in its package; its entries are summarised here.
 
+## 2026-12-08 — DefiLlama's figures are not served on the API
+
+### Changed
+
+- DefiLlama's data is withheld on every machine surface under its terms (founder approval, 2026-12-08; DefiLlama's team,
+  3 and 8 December): the API, the MCP, the agent contract, A2A, Ask HEY over the API and the scan answer. Each field keeps
+  its key, `null`, with an additive reason `source_terms` (the `source-terms-withheld` vocabulary, SDK
+  `HEY_SOURCE_TERMS_WITHHELD_REASONS`):
+  - `GET /api/projects/{slug}/snapshot`: `protocolEconomics: null` with `protocolEconomicsWithheld`, for every project;
+    `coverage.protocolEconomics` reads `{ state: "WITHHELD", reason: "source_terms" }`; the Research Summary carries no
+    fundamentals line and no DefiLlama audit count; `security.audits` names no registry-listed audit and `readFrom` no
+    `defillama`; the three `protocol_*` `peerContext` dimensions read `WITHHELD` with every figure null;
+    `identity.externalListedWithheld` stands in for a DefiLlama listing date.
+  - `GET /api/projects/{slug}`: `defiTvl: null` with `defiTvlWithheld`; `externalListedWithheld` in place of a DefiLlama
+    listing date (a launchpad's date is served as before).
+  - `GET /api/projects/{slug}/market`: `tvlDays: null` with `tvlDaysWithheld`; `tvlRead` reads `{ state: "WITHHELD",
+    reason: "source_terms" }`.
+  - `GET /api/projects/{slug}/history`: the `tvl` series reads `state: "WITHHELD"`, `reason: "source_terms"`, no points.
+  - `GET /api/projects/{slug}/coverage`: `protocolEconomics` reads `WITHHELD`.
+  - A card's `logoUrl` (and the partner card's `logo_url`) is left out when it is hosted by DefiLlama.
+  - `/api/evidence/{id}` resolves no audit receipt that only DefiLlama's listing names.
+- The MCP prints one line where it printed TVL, fees and revenue: "Value locked: shown on the project page with its source
+  (DefiLlama); not served here under the source's terms."
+- Unchanged: the project page's "Known so far" value locked and the market page's value-locked chart, both credited
+  "Source: DefiLlama" with a link to the protocol's DefiLlama page.
+
 ## 2026-12-07 — Ethereum, opt-in on the machine surfaces
 
 ### Added

@@ -242,6 +242,13 @@ export const HEY_WEBHOOK_DISABLED_CAUSES: readonly string[] = ['owner', 'deliver
 /** Why HEY's live scan did not answer (`unavailableReason` on `POST /api/scan`): never a statement about the address. */
 export const HEY_SCAN_UNAVAILABLE_REASONS: readonly string[] = ['caller_allowance', 'budget', 'address_daily_limit', 'not_configured', 'chain_refused', 'chain_timeout'];
 
+/**
+ * Why a DefiLlama-sourced field is null on the API (2026-12-08): `protocolEconomicsWithheld`, `defiTvlWithheld`,
+ * `externalListedWithheld`, `tvlDaysWithheld`. Served under the source's terms on the project page only; withheld, never
+ * zero or "none".
+ */
+export const HEY_SOURCE_TERMS_WITHHELD_REASONS: readonly string[] = ['source_terms'];
+
 /** What ties a Proof of Ship payout address (`ties[].kind`). */
 export const HEY_PROOF_OF_SHIP_TIE_KINDS: readonly string[] = ['wallet_claim', 'token_deployer'];
 

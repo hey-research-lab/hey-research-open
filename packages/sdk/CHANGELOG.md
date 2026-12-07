@@ -4,6 +4,20 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed (DefiLlama's figures withheld on the API, 2026-12-08)
+
+DefiLlama's data is no longer served on HEY's API under its terms; the project page and the market page show the value
+locked with "Source: DefiLlama". The types follow the API, additively, with one widening:
+
+- `HeyProjectSnapshot.protocolEconomics` may be `null`, with `protocolEconomicsWithheld?: string` (`source_terms`);
+  `identity.externalListedWithheld?: string` stands in for a DefiLlama listing date.
+- `HeyProjectDetail.defiTvl` may be `null`, with `defiTvlWithheld?: string`; `externalListedWithheld?: string`.
+- `HeyTokenMarket.tvlDays` may be `null`, with `tvlDaysWithheld?: string`; `tvlRead` gains `{ state: 'WITHHELD', reason }`.
+- `HeyHistory` series and `HeyPeerDimension` gain the `WITHHELD` state.
+- `HEY_SOURCE_TERMS_WITHHELD_REASONS` lists the reason.
+
 ## 0.5.1 — 2026-12-07
 
 ### Fixed

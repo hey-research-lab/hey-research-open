@@ -153,3 +153,23 @@ export const SCAN_UNAVAILABLE_REASON_WORDS: Readonly<Record<ScanUnavailableReaso
   chain_refused: 'The chain refused HEY’s read just now; try again in a minute',
   chain_timeout: 'The chain did not answer in time; try again',
 };
+
+/**
+ * Why HEY serves no figure from a third-party source on its machine surfaces (2026-12-08, founder approval: "boleh
+ * mulakan"). DefiLlama's team (3 Dec and 8 Dec 2026) allows its Robinhood Chain value locked on HEY's free project pages,
+ * credited "Source: DefiLlama" with a link to the protocol's DefiLlama page, and internal use of its listing to find
+ * and cross-check projects, never a republication of its data; it reviews anything served through an API or MCP
+ * separately. So the API, the MCP, the agent contract, A2A and the bot carry none of it: the field stays, null, with
+ * `source_terms` beside it (`protocolEconomicsWithheld`, `tvlDaysWithheld`, `defiTvlWithheld`,
+ * `externalListedWithheld`), and the coverage entry reads `WITHHELD` with that reason. Withheld, never zero or "none".
+ */
+export const SOURCE_TERMS_WITHHELD_REASONS = ['source_terms'] as const;
+export type SourceTermsWithheldReason = (typeof SOURCE_TERMS_WITHHELD_REASONS)[number];
+
+export const SOURCE_TERMS_WITHHELD_WORDS: Readonly<Record<SourceTermsWithheldReason, string>> = {
+  source_terms: 'Not served here under the source’s terms: the project page shows its value locked with its source',
+};
+
+/** The one line a machine answer prints in place of DefiLlama's figures (2026-12-08): plain, no figure, no "verified". */
+export const REGISTRY_FIGURES_NOT_SERVED_LINE =
+  'Value locked: shown on the project page with its source (DefiLlama); not served here under the source’s terms.';

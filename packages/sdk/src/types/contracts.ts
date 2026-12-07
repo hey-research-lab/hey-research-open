@@ -230,7 +230,7 @@ export type HeyHistory = {
   to: string;
   series: {
     name: HeyHistorySeriesName;
-    state: 'MEASURED' | 'NOT_APPLICABLE' | 'UNAVAILABLE';
+    state: 'MEASURED' | 'NOT_APPLICABLE' | 'UNAVAILABLE' | 'WITHHELD';
     collectedFrom: string | null;
     unit: string;
     points: HeyHistoryPoint[];

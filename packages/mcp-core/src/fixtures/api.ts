@@ -196,8 +196,8 @@ export const snapshot: HeyProjectSnapshot = {
     primaryNarrative: { slug: 'ai-agents', name: 'AI Agents' },
     token: { chainId: 4663, contractAddress: '0xcab100000000000000000000000000000000cb07' },
     firstRecordedByHeyAt: '2026-06-01T00:00:00.000Z',
-    externalListedAt: '2022-10-19T00:00:00.000Z',
-    externalListedSource: 'defillama',
+    // DefiLlama's listing date is not served on the API under its terms (2026-12-08).
+    externalListedWithheld: 'source_terms',
     url: `${BASE}/project/agentos`,
   },
   build: {
@@ -223,6 +223,9 @@ export const snapshot: HeyProjectSnapshot = {
     },
     url: `${BASE}/api/projects/agentos/market`,
   },
+  // DefiLlama's figures are not served on the API under its terms (2026-12-08).
+  protocolEconomics: null,
+  protocolEconomicsWithheld: 'source_terms',
   developerFootprint: {
     repositories: { state: 'MEASURED', reason: 'repository_metadata_read', asOf: '2026-09-26T00:00:00.000Z', official: 2, metadataRead: 2 },
     productionDeployment: { state: 'MEASURED', at: '2026-09-20T14:00:00.000Z', environment: 'Production', readAt: '2026-09-26T00:00:00.000Z' },
@@ -298,7 +301,7 @@ export const snapshot: HeyProjectSnapshot = {
     distribution: { state: 'STALE' },
     locks: { state: 'NO_SOURCE', reason: 'hoodlock_only_none_found' },
     marketIntegrity: { state: 'WITHHELD' },
-    protocolEconomics: { state: 'NOT_APPLICABLE', reason: 'no_protocol_listing' },
+    protocolEconomics: { state: 'WITHHELD', reason: 'source_terms' },
     timeline: { state: 'MEASURED' },
     officialDocs: { state: 'MEASURED', reason: 'official_docs' },
     apiDocs: { state: 'NO_SOURCE', reason: 'no_api_description_linked' },
@@ -461,8 +464,9 @@ export const tokenMarket: HeyTokenMarket = {
   lifecycle: { deployedAt: '2026-08-01T12:00:00.000Z', launchpadLaunchAt: { at: '2026-08-01T13:00:00.000Z', source: 'virtuals', basis: 'launchpad_claim' }, launchStage: 'DEX', launchStageObservedAt: '2026-08-03T00:00:00.000Z', firstTradeDay: '2026-08-02', tradeIndexFrom: '2026-06-18', firstTradeCensored: false },
   checks: [{ key: 'proxy', label: 'Proxy', finding: 'No proxy pattern detected at the last check.', tone: 'plain', provenance: 'RPC storage read' }],
   onchainDays: [{ day: '2026-09-24', events: null, truncated: false, calls: 1204, source: 'bitquery', window: 'utc_day' }],
-  tvlDays: [],
-  tvlRead: { state: 'NONE_HELD', reason: 'no_tvl_row_in_window' },
+  tvlDays: null,
+  tvlDaysWithheld: 'source_terms',
+  tvlRead: { state: 'WITHHELD', reason: 'source_terms' },
   url: `${BASE}/project/agentos/market`,
   disclaimer: DISCLAIMER,
 };

@@ -95,6 +95,8 @@ const DECLARED: Readonly<Record<string, Declared>> = {
   'api-words.WEBHOOK_DISABLED_CAUSE_WORDS': { vocabulary: 'webhook-disabled-cause', relation: 'equal' },
   'api-words.SCAN_UNAVAILABLE_REASONS': { vocabulary: 'scan-unavailable-reason', relation: 'equal' },
   'api-words.SCAN_UNAVAILABLE_REASON_WORDS': { vocabulary: 'scan-unavailable-reason', relation: 'equal' },
+  'api-words.SOURCE_TERMS_WITHHELD_REASONS': { vocabulary: 'source-terms-withheld', relation: 'equal' },
+  'api-words.SOURCE_TERMS_WITHHELD_WORDS': { vocabulary: 'source-terms-withheld', relation: 'equal' },
   'chain-words.CHAIN_ACTIVITY_WITHHELD_REASONS': { vocabulary: 'chain-activity-withheld', relation: 'equal' },
   'chain-words.CHAIN_ACTIVITY_WITHHELD_WORDS': { vocabulary: 'chain-activity-withheld', relation: 'equal' },
   'launch-origin-words.LAUNCH_STAGE_WORDS': { vocabulary: 'launch-stage', relation: 'equal' },

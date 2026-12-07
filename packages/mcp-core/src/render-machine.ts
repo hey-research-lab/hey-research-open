@@ -31,6 +31,7 @@ import { UNKNOWN_HEADS } from '@hey/scoring/market-status-words';
 import { DISCOVERY_GAP_WITHHELD_WORDS, STILL_BUILDING_WITHHELD_WORDS as SCORING_STILL_BUILDING_WITHHELD_WORDS, withheldMarketWords } from '@hey/scoring/withheld-words';
 import { tokenVerificationLabelFor } from '@hey/scoring/verification-words';
 import { INTEGRATION_RECORD_SENTENCE, showsVerifiedBuilder, verifiedBuilderWithheldSentence } from '@hey/scoring/research-level-words';
+import { REGISTRY_FIGURES_NOT_SERVED_LINE, SOURCE_TERMS_WITHHELD_WORDS } from '@hey/scoring/api-words';
 
 import { activityTag, atPrecision, buildMomentumNotMeasuredWords, composedWords, derivedWords, entryWords, liquidityWords, money, officialXWords, quotedName, recordTag, shownOf, STILL_BUILDING_MEANING, stillBuildingEvidence, summaryWords, TAG_LEGEND, tokenMarketWords, valuationWord } from './render';
 
@@ -129,6 +130,7 @@ export const REASON_WORDS: Readonly<Record<string, string>> = {
   not_tracked_by_registry: 'the registry lists the protocol but does not track this metric',
   no_protocol_listing: 'matched to no DefiLlama protocol',
   registry_context_only: 'a registry figure, context only',
+  source_terms: SOURCE_TERMS_WITHHELD_WORDS.source_terms.toLowerCase(),
   no_api_description_linked: 'the official site links no API description (HEY reads one only when linked)',
   api_description_disallowed: 'the site asks crawlers not to read its API description',
   no_baseline_yet: 'one reading so far: the first read is a baseline, never a change',
@@ -292,7 +294,8 @@ export function renderSnapshot(s: HeyProjectSnapshot, now?: Date): string {
   }
 
   lines.push('', '## Protocol economics (registry context, never building)');
-  lines.push(...economicsLines(s.protocolEconomics, s.coverage?.protocolEconomics));
+  // DefiLlama's figures are not served on the API under its terms (2026-12-08): one line, no figure.
+  lines.push(...(s.protocolEconomics === null || s.protocolEconomicsWithheld ? [`- ${REGISTRY_FIGURES_NOT_SERVED_LINE}`] : economicsLines(s.protocolEconomics, s.coverage?.protocolEconomics)));
 
   lines.push('', '## Developer footprint (context, never a ship)');
   lines.push(...(s.developerFootprint ? footprintLines(s.developerFootprint) : ["- UNKNOWN developer footprint: HEY could not read this project's coverage."]));
@@ -421,7 +424,8 @@ function metricWords(label: string, metric: HeyEconomicsMetric): string {
 }
 
 /** What DefiLlama measures of a matched protocol (2026-09-27), each metric in its own state; absent says why, from coverage. */
-export function economicsLines(e: HeyProtocolEconomics | undefined, coverage: HeyCoverageEntry | undefined): string[] {
+export function economicsLines(e: HeyProtocolEconomics | null | undefined, coverage: HeyCoverageEntry | undefined): string[] {
+  if (coverage?.state === 'WITHHELD' && coverage.reason === 'source_terms') return [`- ${REGISTRY_FIGURES_NOT_SERVED_LINE}`];
   if (!e || e.protocols.length === 0) {
     if (!coverage) return ["- UNKNOWN protocol economics: HEY could not read this project's coverage."];
     return [`- ${coverageTag(coverage.state)} protocol economics: ${coverage.state}${coverage.reason ? ` (${reasonWords(coverage.reason)})` : ''}`];

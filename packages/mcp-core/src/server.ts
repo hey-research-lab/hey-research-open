@@ -717,7 +717,7 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
       {
         ...describe('get_project_snapshot', [
           'Where does this Robinhood Chain project stand? One read by slug — the Research Summary, identity, activity status and Build Momentum, last ships, market context with its kind or why it is withheld, on-chain use, 7-day usage (calls; caller addresses per day, not people),',
-          'verification, HoodLock locks, latest changes with evidence ids, freshness and what HEY does not know. Context blocks, never building: paid promotion (presence and dates), DefiLlama protocol economics (measured, not tracked or unread), developer footprint. Not price advice.',
+          'verification, HoodLock locks, latest changes with evidence ids, freshness and what HEY does not know. Context blocks, never building: paid promotion (presence and dates), developer footprint; DefiLlama figures are not served here (the project page shows value locked with its source). Not price advice.',
         ]),
         inputSchema: { slug },
       },

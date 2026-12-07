@@ -562,6 +562,8 @@ export type HeyProjectSnapshot = {
     firstRecordedByHeyAt: string;
     externalListedAt?: string;
     externalListedSource?: string;
+    /** Present instead when that date is DefiLlama's, not served under its terms (2026-12-08): `source_terms`. */
+    externalListedWithheld?: string;
     url: string;
   };
   build: {
@@ -619,8 +621,14 @@ export type HeyProjectSnapshot = {
     promotion?: HeyMarketPromotion;
     url: string;
   };
-  /** Absent when the project is matched to no DefiLlama protocol (`coverage.protocolEconomics` says why). */
-  protocolEconomics?: HeyProtocolEconomics;
+  /**
+   * DefiLlama's figures. Since 2026-12-08 not served on the API under DefiLlama's terms: `null`, with
+   * `protocolEconomicsWithheld: 'source_terms'`, and `coverage.protocolEconomics` reads `WITHHELD`. The project page shows
+   * the value locked with its source. (Before: absent when no protocol was matched.)
+   */
+  protocolEconomics?: HeyProtocolEconomics | null;
+  /** Why `protocolEconomics` is null (2026-12-08, additive): `source_terms` (`HEY_SOURCE_TERMS_WITHHELD_REASONS`). */
+  protocolEconomicsWithheld?: string;
   /** Absent only when HEY could not read the project's coverage. */
   developerFootprint?: HeyDeveloperFootprint;
   onchain?: {

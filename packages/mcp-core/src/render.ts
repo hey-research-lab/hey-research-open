@@ -7,6 +7,7 @@ import { showsVerifiedBuilderFlag } from '@hey/scoring/research-level-words';
 import { tokenVerificationLabelFor } from '@hey/scoring/verification-words';
 import { isOfficialXLinkHeld, OFFICIAL_X_LINK_HOLD_WORDS } from '@hey/scoring/x-account-words';
 import { BUILD_MOMENTUM_WITHHELD_WORDS, buildMomentumWithheldReason } from '@hey/scoring/withheld-words';
+import { REGISTRY_FIGURES_NOT_SERVED_LINE } from '@hey/scoring/api-words';
 import type {
   HeyAccelerating,
   HeyAskAnswer,
@@ -693,10 +694,14 @@ export function renderTokenMarket(market: HeyTokenMarket, now: Date): string {
    * A server that predates the field prints the series alone, as before.
    */
   const tvlRead = market.tvlRead as HeyTokenMarket['tvlRead'] | undefined;
-  const newestTvl = market.tvlDays[market.tvlDays.length - 1];
-  if (newestTvl) {
-    const read = tvlRead && tvlRead.state !== 'NONE_HELD' ? `, ${tvlRead.day}${tvlRead.state === 'STALE' ? ', stale' : ''}` : '';
-    lines.push(`FACT${tvlRead?.state === 'STALE' ? ' (stale)' : ''} value locked (DefiLlama, ${quoteExternal(market.tvlDays[0]!.protocolName, 'defillama')}${read}): latest ${money(newestTvl.tvlUsd)}.`);
+  const tvlDays = market.tvlDays ?? [];
+  const newestTvl = tvlDays[tvlDays.length - 1];
+  if (market.tvlDays === null || tvlRead?.state === 'WITHHELD') {
+    // DefiLlama's value locked is not served on the API under its terms (2026-12-08): one line, no figure.
+    lines.push(REGISTRY_FIGURES_NOT_SERVED_LINE);
+  } else if (newestTvl) {
+    const read = tvlRead && (tvlRead.state === 'MEASURED' || tvlRead.state === 'STALE') ? `, ${tvlRead.day}${tvlRead.state === 'STALE' ? ', stale' : ''}` : '';
+    lines.push(`FACT${tvlRead?.state === 'STALE' ? ' (stale)' : ''} value locked (DefiLlama, ${quoteExternal(tvlDays[0]!.protocolName, 'defillama')}${read}): latest ${money(newestTvl.tvlUsd)}.`);
   } else if (tvlRead?.state === 'NONE_HELD') {
     lines.push('UNKNOWN value locked: HEY holds no DefiLlama TVL row for this project in the window — not listed, not matched or not read; never zero.');
   }

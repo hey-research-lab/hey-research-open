@@ -585,7 +585,7 @@ describe('the free-data wave on existing tools, not new ones (2026-09-27)', () =
     expect(tools).toHaveLength(13);
     expect(tools.map((tool) => tool.name).join(' ')).not.toMatch(/defillama|dexscreener|sourcify|osv|deps|package|footprint|promotion/i);
     const described = (name: string) => tools.find((tool) => tool.name === name)!.description ?? '';
-    expect(described('get_project_snapshot')).toMatch(/Context blocks, never building: paid promotion .*DefiLlama protocol economics .*developer footprint/);
+    expect(described('get_project_snapshot')).toMatch(/Context blocks, never building: paid promotion .*developer footprint; DefiLlama figures are not served here/);
     expect(described('get_contract')).toMatch(/whose code it is .*Sourcify.*signature candidate — a guess, never a name/);
     // get_project_coverage is folded into research_answer (round 4) and still answers, with every dimension.
     expect(described('research_answer')).toMatch(/unknowns \(every coverage state\)/);
