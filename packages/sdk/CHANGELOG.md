@@ -4,6 +4,15 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
 [Semantic Versioning](https://semver.org/).
 
+## 0.5.1 — 2026-12-07
+
+### Fixed
+
+- 0.5.0 was published from the source folder with `npm publish`, which does not apply `publishConfig`: its
+  `package.json` pointed `main` and `exports` at `src/index.ts`, which the tarball does not carry, so it could not be
+  imported. 0.5.1 is the same code, packed with pnpm so `main`, `module`, `types` and `exports` point at `dist`. 0.5.0 is
+  deprecated.
+
 ## 0.5.0 — 2026-12-07
 
 ### Added (Ethereum on the machine surfaces)
