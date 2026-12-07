@@ -8,6 +8,8 @@
  * `apps/web/src/lib/public-api-contract.changes.test.ts`.
  */
 
+import type { HeyChainId } from './projects';
+
 /** How much of an event's time HEY knows; one vocabulary on every surface. */
 export type HeyChangePrecision = 'EXACT' | 'DATE' | 'WEEK' | 'WINDOW' | 'OBSERVED' | 'SCHEDULED' | (string & {});
 
@@ -148,10 +150,11 @@ export type HeyChangesQuery = {
   /** A page's `nextCursor`, continuing in the mode that issued it (2026-10-17): sync for a sync cursor, browse for a browse one. Never with `after` or `before`. */
   cursor?: string;
   /**
-   * 0.4.0 (multichain WP3.3): the chains whose events to read, each one HEY indexes now (`8453`, or `[4663, 8453]`).
-   * Absent is Robinhood Chain (4663), as always; a chain that is not live is not read and is named in `ignoredParameters`.
+   * 0.4.0 (multichain WP3.3): the chains whose events to read, each one HEY indexes now (`8453`, `1` for Ethereum since
+   * 0.5.0, or `[4663, 8453, 1]`). Absent is Robinhood Chain (4663), as always; a chain that is not live is not read and is
+   * named in `ignoredParameters`.
    */
-  chain?: number | readonly number[];
+  chain?: HeyChainId | readonly HeyChainId[];
   /** 1–100, default 50. */
   limit?: number;
 };

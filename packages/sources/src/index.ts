@@ -50,6 +50,7 @@ export * from './adapters/ponspad';
 export * from './adapters/rpc';
 export * from './adapters/rpc-storage';
 export * from './adapters/rpc-transaction';
+export * from './adapters/rpc-code';
 export * from './adapters/bitquery-deployment';
 export * from './adapters/bitquery-pools';
 export * from './adapters/bitquery-upgrades';

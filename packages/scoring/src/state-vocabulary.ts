@@ -309,7 +309,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     id: 'chain-standing',
     title: 'A project’s standing on one chain',
     meaning:
-      'The gate’s state for a project on one chain, held per chain: one chain’s evidence never lends the badge on another (D2). Every machine default is Robinhood Chain (D9); since 2026-11-30 a call that names chain 8453 reads Base’s own standing (WP3.3). The website labels every chain fact by its chain.',
+      'The gate’s state for a project on one chain, held per chain: one chain’s evidence never lends the badge on another (D2). Every machine default is Robinhood Chain (D9); since 2026-11-30 a call that names chain 8453 reads Base’s own standing (WP3.3), and since 2026-12-07 one that names chain 1 reads Ethereum’s. The website labels every chain fact by its chain.',
     codes: CHAIN_STANDINGS,
     notKnown: [],
     words: (code) => (CHAIN_STANDINGS as readonly string[]).includes(code) ? chainStandingWordsOn(code as ChainStanding, 'that chain').label : '',

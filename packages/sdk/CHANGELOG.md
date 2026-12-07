@@ -4,7 +4,20 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.5.0 — 2026-12-07
+
+### Added (Ethereum on the machine surfaces)
+
+Ethereum (chain id 1) is opt-in on the machine surfaces, exactly as Base became on 2026-11-30 (founder ruling, 2026-12-07).
+Every default is still Robinhood Chain (4663): a call that names no chain answers exactly as before. A chain HEY does not
+index now still answers as before.
+
+- `HeyChainId` (`4663 | 8453 | 1`, open): the chain a call may name. `projects.onChain`, `chain()`, `scanCard`,
+  `scanCards`, `builderCard` and `changes.list({ chain })` take it; a plain `number` still type-checks.
+- `projects.onChain(1, …)`, `changes.list({ chain: 1 })` (or `[4663, 8453, 1]`), `chain(1)`, `scanCard(1, token)` and
+  `builderCard(1, token)` read Ethereum's own pages where HEY indexes it now: `verified_builder` is Ethereum's verdict,
+  the market reads "Not measured on Ethereum yet", and HEY collects no chain days there yet (`notCollected`).
+- `HeyWebhookSubscription.chains` may name `1` once Ethereum is live on the host.
 
 ### Added
 

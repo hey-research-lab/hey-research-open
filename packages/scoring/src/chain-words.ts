@@ -14,8 +14,13 @@
 export const CHAIN_STANDINGS = ['HIDDEN_CANDIDATE', 'QUALIFIED', 'VERIFIED_BUILDER'] as const;
 export type ChainStanding = (typeof CHAIN_STANDINGS)[number];
 
-/** The chains a page may be labelled with, by id, as every surface names them. A new chain joins by its own ruling. */
+/**
+ * The chains a page may be labelled with, by id, as every surface names them. A new chain joins by its own ruling: Base
+ * (2026-11-30), Ethereum (2026-12-07, founder "proceed": opt-in on the machine surfaces), each a chain the machine
+ * surfaces read (`MACHINE_SURFACE_CHAINS`).
+ */
 export const CHAIN_NAMES: Readonly<Record<number, string>> = {
+  1: 'Ethereum',
   4663: 'Robinhood Chain',
   8453: 'Base',
 };
@@ -63,8 +68,12 @@ export const notMeasuredOnChainNamed = (chain: string): string => `Not measured 
 export const notMeasuredOnChainHelpNamed = (chain: string): string =>
   `HEY has not set ${chain}’s own market lines yet, so no market status, Discovery Gap, Under the Radar or Still Building is measured there.`;
 
-/** The beta's one line on the machine surfaces (the 2026-11-14 ruling: web first; reworded with WP3.3, 2026-11-30: Base is opt-in on the API and MCP). */
-export const MACHINE_SURFACES_HOME_ONLY = 'Base on HEY is in beta. The API and MCP read Base only where a call names chain 8453; every default, each project answer and the agent contract read Robinhood Chain for now.';
+/**
+ * The beta's one line on the machine surfaces (the 2026-11-14 ruling: web first; reworded with WP3.3, 2026-11-30: Base is
+ * opt-in on the API and MCP; reworded 2026-12-07, founder "proceed": Ethereum is opt-in too).
+ */
+export const MACHINE_SURFACES_HOME_ONLY =
+  'Base and Ethereum on HEY are in beta. The API and MCP read them only where a call names their chain (8453 for Base, 1 for Ethereum); every default, each project answer and the agent contract read Robinhood Chain for now.';
 
 /**
  * A page HEY publishes only on another chain that the scorer has not judged yet carries no activity status. Since
@@ -73,7 +82,7 @@ export const MACHINE_SURFACES_HOME_ONLY = 'Base on HEY is in beta. The API and M
  */
 export const ACTIVITY_NOT_SCORED_ON_CHAIN = 'Activity status not scored yet';
 export const ACTIVITY_NOT_SCORED_ON_CHAIN_HELP =
-  'HEY has not scored this page’s activity status yet. It shows its counted ships and its Base evidence until the first score.';
+  'HEY has not scored this page’s activity status yet. It shows its counted ships and its evidence on that chain until the first score.';
 
 /**
  * Whether a page's stored activity status is a measurement HEY publishes on a chain's surfaces (founder, 2026-11-30, "ok
@@ -105,8 +114,9 @@ export function chainStandingLabel(state: 'QUALIFIED' | 'VERIFIED_BUILDER', chai
 export type ChainPublication = { chainId: number; chain: string; standing: string };
 
 /**
- * "Published on Base. Base on HEY is in beta. The API and MCP read Base only where a call names chain 8453; every default, each project answer and the agent contract read Robinhood Chain for now. The
- * page is https://…/project/x." — the standing on each chain, the beta line, and the page.
+ * "Published on Base. Base and Ethereum on HEY are in beta. The API and MCP read them only where a call names their chain …;
+ * every default, each project answer and the agent contract read Robinhood Chain for now. The page is
+ * https://…/project/x." — the standing on each chain, the beta line, and the page.
  */
 export function publishedOnAnotherChainMessage(publishedOn: readonly ChainPublication[], pageUrl: string): string {
   const standings = publishedOn.map((entry) => entry.standing).join('; ');

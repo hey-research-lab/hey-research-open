@@ -52,6 +52,7 @@ import type {
   HeyProjectDetail,
   HeyProjectIntelligence,
   HeyProjectsQuery,
+  HeyChainId,
   HeyChainProjectPage,
   HeyChainProjectsQuery,
   HeyScanCard,
@@ -431,10 +432,10 @@ export class HeyClient {
     list: (query: HeyProjectsQuery = {}): Promise<HeyPage<HeyProject>> => this.get('/api/projects', query),
     /**
      * `GET /api/projects?chain=` (0.4.0, multichain WP3.3): the pages HEY publishes on another chain it indexes now
-     * (Base, 8453), each with its standing there. Robinhood Chain's catalogue stays `list`. A chain that is not live
-     * answers Robinhood Chain's catalogue with `chain` in `ignoredParameters`.
+     * (Base, 8453; Ethereum, 1, since 0.5.0), each with its standing there. Robinhood Chain's catalogue stays `list`. A
+     * chain that is not live answers Robinhood Chain's catalogue with `chain` in `ignoredParameters`.
      */
-    onChain: (chainId: number, query: HeyChainProjectsQuery = {}): Promise<HeyChainProjectPage> => this.get('/api/projects', { ...query, chain: chainId }),
+    onChain: (chainId: HeyChainId, query: HeyChainProjectsQuery = {}): Promise<HeyChainProjectPage> => this.get('/api/projects', { ...query, chain: chainId }),
     /** `GET /api/projects/{slug}`: the dossier. */
     get: (slug: string): Promise<HeyProjectDetail> => this.get(`/api/projects/${pathSegment(slug)}`),
     /** `GET /api/projects/{slug}/market`: HEY's own daily index of the token; `days` 1–400, default 30. */
@@ -598,12 +599,12 @@ export class HeyClient {
   };
 
   /** `GET /api/v1/scan?chain=&token=`: the partner card; `found: false` means print nothing. */
-  scanCard(chain: number, token: string): Promise<HeyScanCard> {
+  scanCard(chain: HeyChainId, token: string): Promise<HeyScanCard> {
     return this.get('/api/v1/scan', { chain, token });
   }
 
   /** `GET /api/v1/scan?chain=&tokens=` (2026-09-26): up to 30 partner cards in input order. Keyed only; one request per token. */
-  scanCards(chain: number, tokens: readonly string[]): Promise<HeyScanBulk> {
+  scanCards(chain: HeyChainId, tokens: readonly string[]): Promise<HeyScanBulk> {
     return this.get('/api/v1/scan', { chain, tokens });
   }
 
@@ -612,7 +613,7 @@ export class HeyClient {
    * card — builder activity by contract, snake_case, explicit nulls. A
    * contract HEY has not published throws `not_found`; another chain `bad_request`.
    */
-  builderCard(chain: number, token: string): Promise<HeyBuilderCard> {
+  builderCard(chain: HeyChainId, token: string): Promise<HeyBuilderCard> {
     return this.get('/api/v1/builder', { chain, token });
   }
 
@@ -765,10 +766,10 @@ export class HeyClient {
 
   /**
    * `GET /api/chain`: a chain day by day; `days` 1–400, default 14. Robinhood Chain unless a chain is named (0.4.0):
-   * `chain(8453)` or `chain({ chain: 8453, days: 7 })` asks another chain HEY indexes now, where HEY collects no days yet
-   * (`notCollected`).
+   * `chain(8453)`, `chain(1)` (Ethereum, 0.5.0) or `chain({ chain: 8453, days: 7 })` asks another chain HEY indexes now,
+   * where HEY collects no days yet (`notCollected`).
    */
-  chain(options: number | { days?: number; chain?: number } = {}): Promise<HeyChain> {
+  chain(options: HeyChainId | { days?: number; chain?: HeyChainId } = {}): Promise<HeyChain> {
     const read = typeof options === 'number' ? { chain: options } : options;
     return this.get('/api/chain', { days: read.days, chain: read.chain });
   }

@@ -361,9 +361,10 @@
           "type": "number",
           "enum": [
             4663,
-            8453
+            8453,
+            1
           ],
-          "description": "Default 4663 (Robinhood Chain); 8453 is Base. On 8453: query, limit, offset only."
+          "description": "Default 4663 (Robinhood Chain); 8453 is Base, 1 is Ethereum. On 8453 or 1: query, limit, offset only."
         }
       },
       "additionalProperties": false
@@ -550,9 +551,10 @@
           "type": "number",
           "enum": [
             4663,
-            8453
+            8453,
+            1
           ],
-          "description": "Default 4663 (Robinhood Chain); 8453 is Base."
+          "description": "Default 4663 (Robinhood Chain); 8453 is Base, 1 is Ethereum."
         }
       },
       "additionalProperties": false
@@ -840,9 +842,10 @@
           "type": "number",
           "enum": [
             4663,
-            8453
+            8453,
+            1
           ],
-          "description": "Default 4663 (Robinhood Chain); 8453 is Base."
+          "description": "Default 4663 (Robinhood Chain); 8453 is Base, 1 is Ethereum."
         },
         "slug": {
           "type": "string",
@@ -1057,9 +1060,10 @@
           "type": "number",
           "enum": [
             4663,
-            8453
+            8453,
+            1
           ],
-          "description": "days only. Default 4663 (Robinhood Chain); 8453 is Base."
+          "description": "days only. Default 4663 (Robinhood Chain); 8453 is Base, 1 is Ethereum."
         }
       },
       "additionalProperties": false

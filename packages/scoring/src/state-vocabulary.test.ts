@@ -65,12 +65,13 @@ describe('the public state vocabularies', () => {
 
   it('words a per-chain machine on every chain it names, each naming its chain', () => {
     const standing = stateVocabulary('chain-standing')!;
-    expect(standing.perChain?.chains.map((chain) => chain.id)).toEqual([4663, 8453]);
+    expect(standing.perChain?.chains.map((chain) => chain.id)).toEqual([1, 4663, 8453]);
     for (const chain of standing.perChain!.chains) {
       for (const code of standing.codes) expect(standing.perChain!.words(code, chain.id), `${code} on ${chain.name}`).toContain(chain.name);
     }
     expect(standing.perChain!.words('VERIFIED_BUILDER', 8453)).toBe('Verified Builder on Base');
-    expect(standing.perChain!.words('VERIFIED_BUILDER', 1)).toBe('');
+    expect(standing.perChain!.words('VERIFIED_BUILDER', 1)).toBe('Verified Builder on Ethereum');
+    expect(standing.perChain!.words('VERIFIED_BUILDER', 56)).toBe('');
   });
 
   it('declares the three states of a list machine: absent (not read), empty, and its codes', () => {

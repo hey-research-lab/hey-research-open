@@ -334,9 +334,10 @@
           "type": "number",
           "enum": [
             4663,
-            8453
+            8453,
+            1
           ],
-          "description": "Default 4663 (Robinhood Chain); 8453 is Base."
+          "description": "Default 4663 (Robinhood Chain); 8453 is Base, 1 is Ethereum."
         }
       },
       "additionalProperties": false
@@ -553,9 +554,10 @@
           "type": "number",
           "enum": [
             4663,
-            8453
+            8453,
+            1
           ],
-          "description": "Default 4663 (Robinhood Chain); 8453 is Base."
+          "description": "Default 4663 (Robinhood Chain); 8453 is Base, 1 is Ethereum."
         },
         "slug": {
           "type": "string",

@@ -13,6 +13,28 @@ own. Changes before 2026-10-16 are dated where they happened, in the reference.
 
 The TypeScript SDK keeps its own changelog in its package; its entries are summarised here.
 
+## 2026-12-07 — Ethereum, opt-in on the machine surfaces
+
+### Added
+
+- Ethereum (chain id 1) is read where a call names it and HEY indexes it now (the host shows it and HEY tracks it), exactly
+  as Base (8453) has been since 2026-11-30: `GET /api/projects?chain=1` lists the pages HEY publishes on Ethereum, each
+  with its standing there ("Verified Builder on Ethereum"); `GET /api/changes?chain=1` (or `4663,8453,1`) reads the events
+  on Ethereum by the ledger's one chain rule; `GET /api/chain?chain=1` answers no days with `notCollected`;
+  `/api/v1/scan?chain=1` and `/api/v1/builder?chain=1` read Ethereum's own pages, `verified_builder` its verdict there,
+  the market "Not measured on Ethereum yet", an issuer's token saying whose it is; `/api/token/1/{address}` and
+  `/api/contracts/1/{address}` answer for it; webhook `chains` may name `1`; a project published only on Ethereum answers
+  the 404 with `reason: published_on_another_chain`. The OpenAPI `chain` enums and the MCP `chainId` inputs are `4663`,
+  `8453` and `1`. The machine identity lists Ethereum in `chains` (`servedByApi: true`), llms.txt names it under "Other
+  chains (opt-in)", the weekly report gains its `byChain` section and the datasets `ships-ethereum.ndjson` with its CSV
+  twin (`hooks-ethereum.ndjson` is named as not produced). SDK 0.5.0 adds `HeyChainId`.
+
+### Changed
+
+- Nothing a call that names no chain reads: every default stays Robinhood Chain (4663), forever. No market, Discovery Gap,
+  Under the Radar or Still Building is measured on Ethereum (its lines are not ruled), and Proof of Ship stays Robinhood
+  Chain's. The beta line beside a page published on another chain now names Base and Ethereum.
+
 ## 2026-12-01 — Every state field open, with its known values; the reason beside a token check; renamed pages answer on the bot
 
 ### Added

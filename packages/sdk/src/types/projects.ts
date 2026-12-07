@@ -426,7 +426,14 @@ export type HeyCatalogueChain = {
 };
 
 /**
- * A page HEY publishes on another chain (0.4.0, multichain WP3.3), as `GET /api/projects?chain=8453` lists it: its
+ * A chain id a call may name (0.5.0): Robinhood Chain (4663), every default, forever; Base (8453, since 0.4.0); Ethereum
+ * (1, since 2026-12-07). Open, so a chain HEY indexes later type-checks; a chain HEY does not index now answers as before.
+ */
+export type HeyChainId = 4663 | 8453 | 1 | (number & {});
+
+/**
+ * A page HEY publishes on another chain (0.4.0, multichain WP3.3), as `GET /api/projects?chain=8453` (or `chain=1`, Ethereum,
+ * 2026-12-07) lists it: its
  * standing on that chain, the evidence HEY holds there and its latest counted ship. No market figure, Discovery Gap,
  * Under the Radar, Still Building or Build Momentum is measured there yet (`notMeasured`), never 0.
  */
@@ -441,7 +448,7 @@ export type HeyChainProject = {
   chainId: number;
   chain: string;
   standing: 'QUALIFIED' | 'VERIFIED_BUILDER' | (string & {});
-  /** "Verified Builder on Base", "Published on Base". */
+  /** "Verified Builder on Base", "Published on Ethereum". */
   standingLabel: string;
   verifiedBuilderOnChain: boolean;
   verifiedBuilderAt: string | null;

@@ -1,0 +1,34 @@
+{
+  "note": "eth_getCode answers recorded from rpc.mainnet.chain.robinhood.com on 2026-12-07 for the BN254 precompile read: an EIP-1167 clone (0x0172…00c1) and an EIP-1967 proxy (0x0000…6a56), as the node returned them. Entries 3 and 4 are added by hand to exercise the two other answers a batch can carry: an address that holds no code (0x) and a call the node refused.",
+  "request": [
+    "0x0172fd20b8e89cb577a6edd3b800ee7b2a5b00c1",
+    "0x0000317bec33af037b5fab2028f52d14658f6a56",
+    "0x000000000000000000000000000000000000dead",
+    "0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5"
+  ],
+  "response": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": "0x363d3d373d3d3d363d73581f7b996e6d3e436c537989157c9cb36421419b5af43d82803e903d91602b57fd5bf3"
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": "0x60806040527f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc54600090819081906001600160a01b0316368280378136915af43d82803e15604b573d90f35b3d90fdfea26469706673582212204f464404565f6a5cebc1e26168fa17b8c2ec5ef09232967e7e26d049fa98521664736f6c63430008190033"
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": "0x"
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "error": {
+        "code": -32603,
+        "message": "request timed out"
+      }
+    }
+  ]
+}

@@ -16,6 +16,7 @@ import {
   type HeyProjectSurface,
   type HeyProjectsQuery,
 } from '@hey-research-lab/sdk';
+import { chainNameOf } from '@hey/scoring/chain-words';
 
 import {
   renderAccelerating,
@@ -180,10 +181,11 @@ void ALL_EXPLAIN;
 const ADDRESS = /^0[xX][a-fA-F0-9]{40}$/;
 /**
  * The chains a tool may name (multichain WP3.3, 2026-11-30): Robinhood Chain (4663), every tool's default forever (D9),
- * and Base (8453), which the API reads where HEY indexes it now. A chain the API does not index answers as before.
+ * Base (8453) and, since 2026-12-07, Ethereum (1), which the API reads where HEY indexes them now. A chain the API does not
+ * index answers as before. Held to `MACHINE_SURFACE_CHAINS` by `chain-surfaces.test.ts`.
  */
-const CHAIN_ID = z.union([z.literal(4663), z.literal(8453)]);
-const CHAIN_HELP = 'Default 4663 (Robinhood Chain); 8453 is Base.';
+const CHAIN_ID = z.union([z.literal(4663), z.literal(8453), z.literal(1)]);
+const CHAIN_HELP = 'Default 4663 (Robinhood Chain); 8453 is Base, 1 is Ethereum.';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /**
  * A project slug as HEY writes them (2026-10-25): a letter or digit, then letters, digits and hyphens. A slug
@@ -630,7 +632,7 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
           sort: z.enum(['activity', 'shipped', 'shipped7d', 'shipped30d', 'marketCap', 'newest', 'liquidity', 'volume24h']).optional().describe('Default activity; shipped = newest ship first; shipped7d / shipped30d = most meaningful ships in the last 7 / 30 days.'),
           limit: z.number().int().min(1).max(48).optional().describe('Default 24.'),
           offset: z.number().int().min(0).optional().describe('The offset a previous answer gave.'),
-          chainId: CHAIN_ID.optional().describe(`${CHAIN_HELP} On 8453: query, limit, offset only.`),
+          chainId: CHAIN_ID.optional().describe(`${CHAIN_HELP} On 8453 or 1: query, limit, offset only.`),
         },
       },
       async (args) => {
@@ -644,7 +646,7 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
             const address = args.query.trim().toLowerCase();
             return run('find_projects', apiUrl('/api/v1/scan', { chain: chainId, token: address }), async () => {
               const card = await client.scanCard(chainId, address);
-              return api(card, renderChainScanCard(card, chainId === 8453 ? 'Base' : `chain ${chainId}`));
+              return api(card, renderChainScanCard(card, chainNameOf(chainId) ?? `chain ${chainId}`));
             });
           }
           const query = { ...(args.query ? { q: args.query } : {}), limit: args.limit ?? 24, ...(args.offset !== undefined ? { offset: args.offset } : {}) };
