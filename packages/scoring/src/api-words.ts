@@ -173,3 +173,11 @@ export const SOURCE_TERMS_WITHHELD_WORDS: Readonly<Record<SourceTermsWithheldRea
 /** The one line a machine answer prints in place of DefiLlama's figures (2026-12-08): plain, no figure, no "verified". */
 export const REGISTRY_FIGURES_NOT_SERVED_LINE =
   'Value locked: shown on the project page with its source (DefiLlama); not served here under the source’s terms.';
+
+/**
+ * The Research Terminal's words where DefiLlama's TVL, fees, revenue or DEX volume used to print (2026-12-08): the
+ * Terminal is holder-gated, and DefiLlama cleared its figures for HEY's free project pages only. Never 0 or "none".
+ */
+export const REGISTRY_FIGURES_WITHHELD_TEXT = 'Not served here under the source’s terms';
+export const REGISTRY_FIGURES_SOURCE_TEXT = 'Source: DefiLlama';
+export const REGISTRY_FIGURES_WITHHELD_SENTENCE = `TVL, fees and revenue: ${REGISTRY_FIGURES_WITHHELD_TEXT.toLowerCase()}. ${REGISTRY_FIGURES_SOURCE_TEXT}.`;
