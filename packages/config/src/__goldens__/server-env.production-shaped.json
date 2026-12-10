@@ -119,6 +119,13 @@
     "partnerX402fiUrl": "[undefined]",
     "partnerX402fiToken": "[undefined]"
   },
+  "pay": {
+    "enabled": false,
+    "secret": "[undefined]",
+    "gasKey": "[undefined]",
+    "receiverBase": "[undefined]",
+    "receiverRobinhood": "[undefined]"
+  },
   "solana": {
     "heliusApiKey": "[undefined]",
     "seedOwnerTie": "off"

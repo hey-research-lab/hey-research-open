@@ -565,3 +565,41 @@ describe('Bankr (2026-12-01)', () => {
     expect(body.params[0]?.topics).toEqual([bankr.eventTopic0]);
   });
 });
+
+describe('Pons v3 (2026-12-10)', () => {
+  it('decodes saved live logs from the Pons v3 factory: the token from topics[1], the meme hook as the launch protocol’s', async () => {
+    const v3 = factoryById('PONS_V3')!;
+    // The range spans four 2M-block windows: the saved logs answer the first, the rest are empty.
+    const empty = { status: 200, body: JSON.stringify({ jsonrpc: '2.0', id: 1, result: [] }) };
+    const stub = stubFetch([{ status: 200, body: readFixture('pons-v3-launch.json') }, empty, empty, empty]);
+    const result = await scanFactory(
+      v3,
+      { rpcUrl: 'https://rpc.example', fromBlock: 127_500_000, toBlock: 134_289_778, sleep: noSleep },
+      testContext({ fetchImpl: stub.fetchImpl }),
+    );
+    // topics[2] is the launcher, topics[3] the pair token (zero for ETH; the token AMD on MEME): never a launch.
+    expect(result.launches.map((launch) => [launch.contractAddress, launch.blockNumber])).toEqual([
+      ['0x00e8ed7fe3d428e659036f76bc2b8b6a4c395cf7', 127_500_126],
+      ['0x0a513152e3408443195871226e33af83007fa7e8', 127_515_711],
+      ['0x49329d229909386caac09a529a76071dd0a12628', 133_268_337],
+      ['0x8eeab6c3edca183fc30c9ed1abcd0c0e3b29189b', 134_289_778],
+    ]);
+    for (const launch of result.launches) {
+      expect(launch).toMatchObject({ sourceId: 'PONS_V3', chainId: 4663, factoryAddress: '0x134216de473810945cd63d6c874e7a5c42e64ced', version: 'V3' });
+      // The event carries no strings: the scan reads the name and ticker from the token.
+      expect(launch.name).toBeUndefined();
+      expect(launch.symbol).toBeUndefined();
+    }
+    expect(result.launches[2]?.txHash).toBe('0x99e7343f2280de4adba0a2ae84285de6cbd6b5be2f0b5e4820674b7fd8c875b4');
+    // One claim per launch, each on the meme hook, its asset the launch's token.
+    expect(result.launchHookClaims).toHaveLength(4);
+    for (const [index, claim] of result.launchHookClaims.entries()) {
+      expect(claim).toMatchObject({ protocol: 'pons_v3', hook: '0xb496109611aafb4f4b3792fff19f7bc80e5d65cc', asset: result.launches[index]!.contractAddress });
+    }
+    expect(result.lifecycle).toEqual([]);
+    const body = JSON.parse(String(stub.requests[0]?.init?.body)) as { params: { address: string; topics: string[] }[] };
+    expect(body.params[0]?.address).toBe('0x134216dE473810945cD63d6c874e7a5c42E64ced');
+    expect(body.params[0]?.topics).toEqual([v3.eventTopic0]);
+    expect(stub.requests).toHaveLength(4);
+  });
+});

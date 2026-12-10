@@ -111,7 +111,8 @@ export function chainStandingLabel(state: 'QUALIFIED' | 'VERIFIED_BUILDER', chai
   return chainStandingWordsOn(state, chain).label;
 }
 
-export type ChainPublication = { chainId: number; chain: string; standing: string };
+/** `servedByApi` (2026-12-10, consistency audit B-2, additive): whether the API reads the chain; false for a chain the website alone shows. */
+export type ChainPublication = { chainId: number; chain: string; standing: string; servedByApi?: boolean };
 
 /**
  * "Published on Base. Base and Ethereum on HEY are in beta. The API and MCP read them only where a call names their chain …;
@@ -120,7 +121,10 @@ export type ChainPublication = { chainId: number; chain: string; standing: strin
  */
 export function publishedOnAnotherChainMessage(publishedOn: readonly ChainPublication[], pageUrl: string): string {
   const standings = publishedOn.map((entry) => entry.standing).join('; ');
-  return `${standings || 'Published on another chain'}. ${MACHINE_SURFACES_HOME_ONLY} The page is ${pageUrl}.`;
+  // A chain the website alone shows (BNB Smart Chain, Elysium): said, never "holds nothing" (2026-12-10, B-2).
+  const notRead = [...new Set(publishedOn.filter((entry) => entry.servedByApi === false).map((entry) => entry.chain))];
+  const apiLine = notRead.length > 0 ? ` The API does not read ${notRead.join(' or ')} yet.` : '';
+  return `${standings || 'Published on another chain'}.${apiLine} ${MACHINE_SURFACES_HOME_ONLY} The page is ${pageUrl}.`;
 }
 
 /**

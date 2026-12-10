@@ -581,7 +581,17 @@ const errorSchema = z
     reason: code.optional(),
     /** With that reason: each chain the page is published on and its standing there ("Verified Builder on Base"). */
     publishedOn: z
-      .array(z.object({ chainId: z.number().int().positive(), chain: z.string().min(1).max(60), standing: z.string().min(1).max(120) }).strict())
+      .array(
+        z
+          .object({
+            chainId: z.number().int().positive(),
+            chain: z.string().min(1).max(60),
+            standing: z.string().min(1).max(120),
+            /** Whether the API reads the chain (2026-12-10, additive): false for a chain the website alone shows. */
+            servedByApi: z.boolean().optional(),
+          })
+          .strict(),
+      )
       .max(8)
       .optional(),
     /** With that reason: the project's page on HEY's website. */

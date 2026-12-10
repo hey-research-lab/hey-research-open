@@ -46,6 +46,8 @@ export type ChainTrackedProject = {
   /** A muted line under the standing (what is not measured on that chain). */
   standingNote?: string | undefined;
   latestShip: { title: string; href: string | null; at: string; when: string; day?: string | undefined } | null;
+  /** The words the empty market cells carry where the chain's market is not read (D7; 2026-12-10, C-12). */
+  marketNotMeasured?: string | undefined;
   weeks: ShipWeekSeriesData | undefined;
   /** The card's foot: a fact on the left, a reference on the right. */
   foot?: { left: string; leftTitle?: string | undefined; right?: string | undefined } | undefined;
@@ -175,7 +177,9 @@ export function ChainTrackedListRow({ project }: { project: ChainTrackedProject 
       </td>
 
       {/* No market is read on this chain (D7): the empty cells the list draws when it has no check and no figure. */}
-      <td role="cell" className="v2-cell-check" data-testid="row-token-check" />
+      <td role="cell" className="v2-cell-check" data-testid="row-token-check">
+        {project.marketNotMeasured ? <span className="text-[12px] leading-4 text-hey-muted">{project.marketNotMeasured}</span> : null}
+      </td>
       <td role="cell" className="v2-col-value v2-cell-value" />
     </tr>
   );

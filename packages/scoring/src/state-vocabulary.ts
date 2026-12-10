@@ -186,7 +186,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     codes: UNKNOWN_ACTIVITY_REASONS,
     notKnown: UNKNOWN_ACTIVITY_REASONS,
     words: (code) => UNKNOWN_ACTIVITY_REASON_WORDS[code as (typeof UNKNOWN_ACTIVITY_REASONS)[number]]?.label ?? '',
-    fields: ['ProjectActivity.unknownReason'],
+    fields: ['ProjectActivity.unknownReason', 'ChainProject.activityUnknownReason'],
     sdkList: 'HEY_UNKNOWN_ACTIVITY_REASONS',
   },
   {

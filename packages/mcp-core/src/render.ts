@@ -447,7 +447,8 @@ export function renderChainProjects(page: HeyChainProjectPage, now?: Date): stri
       project.evidence.token ? `token ${project.evidence.token.symbol ? quoteExternal(project.evidence.token.symbol, 'ticker') : project.evidence.token.contractAddress}` : undefined,
       project.evidence.contractDeploys > 0 ? `${project.evidence.contractDeploys} contract deploys` : undefined,
       project.evidence.contractSources > 0 ? `${project.evidence.contractSources} contract sources published` : undefined,
-      project.evidence.registryListed ? 'listed by DefiLlama' : undefined,
+      // Neutral words: no provider is named on a machine surface (2026-12-08); the gate's own term (2026-12-10, B-4).
+      project.evidence.registryTie || project.evidence.registryListed ? 'a protocol registry lists it on this chain' : undefined,
     ].filter((value): value is string => value !== undefined);
     if (evidence.length > 0) parts.push(`${chain} evidence: ${evidence.join(', ')}`);
     if (project.alsoOnRobinhoodChain) parts.push('also on Robinhood Chain');

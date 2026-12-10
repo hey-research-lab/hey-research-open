@@ -19,6 +19,7 @@ export * from './factories/metadata';
 export * from './factories/dex-pools';
 export * from './factories/pons-lifecycle';
 export * from './factories/bankr';
+export * from './factories/pons-v3';
 export * from './adapters/pairfund';
 export * from './adapters/dexscreener';
 export * from './adapters/dexscreener-search';

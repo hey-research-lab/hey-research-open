@@ -50,7 +50,7 @@ describe('launch factory registry', () => {
       expect(factory.launchpad).toMatch(/^[a-z][a-z0-9-]*$/);
     }
     // One key per launchpad, however many deployments it has.
-    expect(LAUNCH_FACTORIES.filter((f) => f.launchpad === 'pons')).toHaveLength(5);
+    expect(LAUNCH_FACTORIES.filter((f) => f.launchpad === 'pons')).toHaveLength(6);
     expect(LAUNCH_FACTORIES.filter((f) => f.launchpad === 'robinlaunch').length).toBeGreaterThan(10);
     // hood.fun's main and community launchpads emit the same event and share one card name.
     expect(LAUNCH_FACTORIES.filter((f) => f.launchpad === 'hoodfun').map((f) => f.id)).toEqual(['HOODFUN', 'HOODFUN_COMMUNITY', 'HOODFUN_LEGACY']);
@@ -221,10 +221,43 @@ describe('launch factory registry', () => {
     // Every launch names Bankr's one hook, as the launch protocol's; the protocol resolves back to this factory.
     expect(bankr.launchHook).toEqual({ protocol: 'bnkr_v4', hook: '0xf8Df392d399aF9c1235B02e5df8c56fEdb7978Cc' });
     expect(factoryById(bankr.launchHook!.protocol.toUpperCase())).toBe(bankr);
-    expect(LAUNCH_FACTORIES.filter((factory) => factory.launchHook).map((factory) => factory.id)).toEqual(['BNKR_V4']);
+    expect(LAUNCH_FACTORIES.filter((factory) => factory.launchHook).map((factory) => factory.id)).toEqual(['PONS_V3', 'BNKR_V4']);
     expect(factoryByAddress(4663, '0x2f2fdede5b61d9b624462fb9e138913fd2620427')?.id).toBe('BNKR_V4');
     // Never an id Long.xyz's BANKR prefix takes.
     expect(bankr.id.startsWith('BANKR')).toBe(false);
+  });
+
+  it('reads Pons v3 from its own factory, its instant-launch event, never V2’s lifecycle or claim path (2026-12-10)', () => {
+    const v3 = factoryById('PONS_V3')!;
+    expect(v3).toMatchObject({
+      name: 'Pons',
+      launchpad: 'pons',
+      version: 'V3',
+      chainId: 4663,
+      factoryAddress: '0x134216dE473810945cD63d6c874e7a5c42E64ced',
+      tokenTopicIndex: 1,
+      enabled: true,
+      sourceUrl: 'https://ponsfamily.com/',
+    });
+    // keccak256("TokenLaunchedInstant(address,address,address,uint256,uint256,int24)"), the verified ABI's event, read on its logs.
+    expect(v3.eventTopic0).toBe('0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea29341800846f331');
+    // Not V2's TokenLaunched, and not the LaunchHook log the factory emits beside each launch.
+    expect(v3.eventTopic0).not.toBe(factoryById('PONS_V2')!.eventTopic0);
+    expect(v3.eventTopic0).not.toBe('0x85233385d7c2d337976a76494ae7c60c53442ad0843d53bbbcbe028bdc35c851');
+    // Scanning starts at the proxy's deployment block, before the first launch at 127,500,126.
+    expect(v3.startBlock).toBe(126_736_309);
+    expect(v3.startBlock).toBeLessThanOrEqual(127_500_126);
+    expect(v3.verification).toMatch(/census 2026-12-10/);
+    expect(v3.eventStrings).toBeUndefined();
+    // No V2 lifecycle topics: v3's ABI has none of them.
+    expect(v3.lifecycleTopics).toBeUndefined();
+    expect(v3.lifecycleStartBlock).toBeUndefined();
+    // Every launch names the meme hook as the launch protocol's; the protocol resolves back to this factory.
+    expect(v3.launchHook).toEqual({ protocol: 'pons_v3', hook: '0xB496109611aAFb4F4B3792fff19F7bc80e5D65Cc' });
+    expect(factoryById(v3.launchHook!.protocol.toUpperCase())).toBe(v3);
+    expect(factoryByAddress(4663, '0x134216de473810945cd63d6c874e7a5c42e64ced')?.id).toBe('PONS_V3');
+    // The factory, not its implementation, is what a launch names (`launchFactory()` on the tokens).
+    expect(factoryByAddress(4663, '0xeac1ebbac47a044efcfd82bd337c0e23ad59d7a0')).toBeUndefined();
   });
 
   it('reads a launch lifecycle only on the Pons V2 factory, beside its launch topic (2026-10-15)', () => {

@@ -374,7 +374,8 @@ type HeyAgentBase = {
      */
     reason?: 'published_on_another_chain' | 'published_elsewhere_not_read' | (string & {});
     /** With that reason: each chain the page is published on and its standing there ("Verified Builder on Base"). */
-    publishedOn?: { chainId: number; chain: string; standing: string }[];
+    /** `servedByApi` (2026-12-10, additive): whether the API reads the chain; false for a chain the website alone shows. */
+    publishedOn?: { chainId: number; chain: string; standing: string; servedByApi?: boolean }[];
     /** With that reason: the project's page on HEY's website. */
     pageUrl?: string;
   };

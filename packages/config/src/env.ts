@@ -444,6 +444,48 @@ export const serverEnvSchema = z
     }),
 
     /*
+     * HEY Pay (2026-12-10, founder; CLAUDE.md "HEY Pay"): HEY's own x402 paywall and facilitator. Off by default, and
+     * off unless every part is set — no money can move until the founder configures it:
+     *
+     *  - HEY_PAY_ENABLED: exactly "true" turns the paid routes on (a kill switch that leaves everything else in place).
+     *    Unset, every paid route answers 503 `not_configured` and the worker settles nothing.
+     *  - HEY_PAY_SECRET (web + worker): at least 32 characters. Seals a signed payment authorization while it waits for
+     *    settlement (cleared once settled or failed) and keys the digest that makes one authorization one payment. Never
+     *    logged, never returned.
+     *  - HEY_PAY_GAS_KEY: the gas wallet's private key, 0x and 64 hex characters, its own key — never the Proof of Ship,
+     *    validator or review key. Worker only. It holds only gas; it never receives a payment. Secret: never logged,
+     *    never returned, never in a fixture; a malformed value is refused at boot without quoting it.
+     *  - HEY_PAY_RECEIVER_BASE / HEY_PAY_RECEIVER_ROBINHOOD (web + worker): HEY's 2-of-3 Safe on each chain, where every
+     *    payment settles. A chain with no receiver is not offered; with neither, pay does not start.
+     */
+    pay: z.object({
+      enabled: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
+      secret: optionalString.pipe(z.string().min(MIN_SESSION_SECRET_LENGTH, `HEY_PAY_SECRET must be at least ${MIN_SESSION_SECRET_LENGTH} characters`).optional()),
+      gasKey: optionalString.pipe(
+        z
+          .string()
+          .regex(/^0x[0-9a-fA-F]{64}$/, 'HEY_PAY_GAS_KEY must be 0x followed by 64 hex characters')
+          .optional(),
+      ),
+      receiverBase: optionalString
+        .transform((value) => value?.toLowerCase())
+        .pipe(
+          z
+            .string()
+            .regex(/^0x(?!0{40}$)[0-9a-f]{40}$/, 'HEY_PAY_RECEIVER_BASE must be 0x followed by 40 hex characters (not the zero address)')
+            .optional(),
+        ),
+      receiverRobinhood: optionalString
+        .transform((value) => value?.toLowerCase())
+        .pipe(
+          z
+            .string()
+            .regex(/^0x(?!0{40}$)[0-9a-f]{40}$/, 'HEY_PAY_RECEIVER_ROBINHOOD must be 0x followed by 40 hex characters (not the zero address)')
+            .optional(),
+        ),
+    }),
+
+    /*
      * twitterapi.io (2026-10-18, founder: "ok buat"; CLAUDE.md cost rule 7, amended): a metered,
      * pay-per-use read of projects' OFFICIAL X accounts — their state and their newest own posts, as
      * identity context and discovery leads. Off unless both are set:
@@ -1240,6 +1282,13 @@ function shapeEnv(raw: RawEnv) {
       partnerX402fiUrl: raw.HEY_REVIEW_PARTNER_X402FI_URL,
       partnerX402fiToken: raw.HEY_REVIEW_PARTNER_X402FI_TOKEN,
     },
+    pay: {
+      enabled: raw.HEY_PAY_ENABLED,
+      secret: raw.HEY_PAY_SECRET,
+      gasKey: raw.HEY_PAY_GAS_KEY,
+      receiverBase: raw.HEY_PAY_RECEIVER_BASE,
+      receiverRobinhood: raw.HEY_PAY_RECEIVER_ROBINHOOD,
+    },
     solana: {
       heliusApiKey: raw.HEY_HELIUS_API_KEY,
       seedOwnerTie: raw.HEY_SOLANA_SEED_OWNER_TIE,
@@ -1413,6 +1462,11 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'securityReview.attesterAddress': 'HEY_REVIEW_ATTESTER_ADDRESS',
   'securityReview.partnerX402fiUrl': 'HEY_REVIEW_PARTNER_X402FI_URL',
   'securityReview.partnerX402fiToken': 'HEY_REVIEW_PARTNER_X402FI_TOKEN',
+  'pay.enabled': 'HEY_PAY_ENABLED',
+  'pay.secret': 'HEY_PAY_SECRET',
+  'pay.gasKey': 'HEY_PAY_GAS_KEY',
+  'pay.receiverBase': 'HEY_PAY_RECEIVER_BASE',
+  'pay.receiverRobinhood': 'HEY_PAY_RECEIVER_ROBINHOOD',
   'twitterapiIo.enabled': 'TWITTERAPI_IO_ENABLED',
   'solana.heliusApiKey': 'HEY_HELIUS_API_KEY',
   'solana.seedOwnerTie': 'HEY_SOLANA_SEED_OWNER_TIE',

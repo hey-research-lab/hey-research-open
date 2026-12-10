@@ -140,7 +140,7 @@ export type HeyWeeklyReport = {
   headline: string;
   overview: {
     published: number;
-    /** Verified Builders on any chain (the catalogue's count), labelled as such on every surface. */
+    /** Verified Builders in Robinhood Chain's catalogue (the catalogue's count; 2026-12-10, C-7: never another chain's badges). */
     verifiedBuilders: number;
     /** Verified Builders with Robinhood Chain evidence (2026-10-14, report v5, additive): the count a headline leads with. Absent on older reports. */
     verifiedBuildersChainEvidence?: number;

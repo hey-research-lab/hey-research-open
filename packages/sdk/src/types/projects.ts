@@ -459,6 +459,8 @@ export type HeyChainProject = {
   activityStatusWithheld?: 'not_scored_on_chain' | (string & {});
   activityStatusLabel?: string;
   activityStatusHelp?: string;
+  /** Additive (2026-12-10): why an UNKNOWN status is unknown, the reason `/api/projects/{slug}` gives; absent otherwise. */
+  activityUnknownReason?: HeyUnknownActivityReason;
   /** Additive (2026-11-30): Build Momentum where HEY measures it; absent with `buildMomentumWithheld` otherwise, never 0. */
   buildMomentum?: number;
   buildMomentumWithheld?: HeyBuildMomentumWithheld;
@@ -467,6 +469,8 @@ export type HeyChainProject = {
     contractDeploys: number;
     contractSources: number;
     registryListed: boolean;
+    /** Additive (2026-12-10): a protocol registry lists the project on this chain, tied to its own site (the gate's term). */
+    registryTie: boolean;
   };
   latestShip: { title: string; url: string | null; publishedAt: string; eventType: string } | null;
   websiteUrl?: string;
