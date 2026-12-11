@@ -339,11 +339,63 @@ const hardhatSchema = z.object({
   address: z.string(),
   transactionHash: z.string().nullish(),
   contractName: z.string().nullish(),
+  // A proxied deployment's main record carries its implementation's address (2026-12-11): read for the record's names only.
+  implementation: z.string().nullish(),
   receipt: z
     .object({ transactionHash: z.string().nullish(), contractAddress: z.string().nullish(), from: z.string().nullish(), status: z.union([z.number(), z.string()]).nullish() })
     .passthrough()
     .nullish(),
 }).passthrough();
+
+/**
+ * The proxy contracts hardhat-deploy deploys for a proxied deployment (2026-12-11, founder delegation "kau siapkan semua"),
+ * read from its own source (`hardhat-deploy` 0.12.4: `_getProxyInfo` in `src/helpers.ts`, `extendedArtifacts/`): the
+ * default `EIP173Proxy`, `EIP173ProxyWithReceive`, `TransparentUpgradeableProxy` (its `OpenZeppelinTransparentProxy`),
+ * `OptimizedTransparentUpgradeableProxy` (`OptimizedTransparentProxy`) and `ERC1967Proxy` (`UUPS`). The `UUPSProxy` it once
+ * had is commented out there, so it is not one.
+ */
+export const HARDHAT_DEPLOY_PROXY_CONTRACT_NAMES = [
+  'EIP173Proxy',
+  'EIP173ProxyWithReceive',
+  'TransparentUpgradeableProxy',
+  'OptimizedTransparentUpgradeableProxy',
+  'ERC1967Proxy',
+] as const;
+
+/** hardhat-deploy's own proxy admin: saved as `DefaultProxyAdmin`, deployed from its `ProxyAdmin` artifact. */
+const HARDHAT_DEPLOY_DEFAULT_PROXY_ADMIN = { record: 'DefaultProxyAdmin', contract: 'ProxyAdmin' } as const;
+const IMPLEMENTATION_SUFFIX = '_Implementation';
+/** `<Name>_Proxy` (hardhat-deploy's own proxy record) or `<Name>Proxy`; the name starts with a letter or digit. */
+const PROXY_RECORD_NAME = /^[A-Za-z0-9][A-Za-z0-9_]*?_?Proxy$/;
+
+/**
+ * Pure: every name a hardhat-deploy record gives the contract at its address (2026-11-27; widened 2026-12-11 by
+ * hardhat-deploy's own naming of a proxied deployment, `deployments.deploy(name, { proxy })`):
+ *
+ *  - the file's name and the record's own `contractName`, as before;
+ *  - `<Name>_Implementation.json` is the implementation hardhat-deploy compiled from `<Name>`: it also names `<Name>`;
+ *  - `<Name>_Proxy.json` (hardhat-deploy's proxy record) or `<Name>Proxy.json`, and the main `<Name>.json` of a proxied
+ *    deployment (hardhat-deploy writes its `implementation` field there alone, at the proxy's address), also name
+ *    {@link HARDHAT_DEPLOY_PROXY_CONTRACT_NAMES};
+ *  - `DefaultProxyAdmin.json` also names `ProxyAdmin`, the artifact hardhat-deploy deploys under that name.
+ *
+ * Exact names only — never a substring or fuzzy match — and only for hardhat-deploy records: a Foundry broadcast names the
+ * compiled contract itself, and a hand-kept file's key is the team's own word.
+ */
+export function hardhatDeployRecordNames(fileName: string | undefined, record: { contractName?: string | undefined; implementation?: string | null | undefined }): string[] {
+  const names: string[] = [];
+  const add = (value: string | undefined) => {
+    if (value && !names.includes(value)) names.push(value);
+  };
+  add(fileName);
+  add(record.contractName);
+  if (fileName?.endsWith(IMPLEMENTATION_SUFFIX) && fileName.length > IMPLEMENTATION_SUFFIX.length) add(fileName.slice(0, -IMPLEMENTATION_SUFFIX.length));
+  const proxyRecord = fileName !== undefined && PROXY_RECORD_NAME.test(fileName);
+  const proxiedMain = normalAddress(record.implementation) !== undefined;
+  if (proxyRecord || proxiedMain) for (const proxy of HARDHAT_DEPLOY_PROXY_CONTRACT_NAMES) add(proxy);
+  if (fileName === HARDHAT_DEPLOY_DEFAULT_PROXY_ADMIN.record) add(HARDHAT_DEPLOY_DEFAULT_PROXY_ADMIN.contract);
+  return names;
+}
 
 /** A hardhat-deploy deployment record; null when it is not one, or records no deploying transaction. */
 export function parseHardhatDeployment(text: string, path: string, options: DeployRecordParseOptions = {}): DeployedContract | null {
@@ -358,9 +410,8 @@ export function parseHardhatDeployment(text: string, path: string, options: Depl
   if (status === 0 || status === '0' || status === '0x0') return null;
   const name = bounded(path.split('/').pop()?.replace(/\.json$/i, ''));
   if (name && MOCK_NAME.test(name)) return null;
-  // The file's name, and the record's own `contractName` when it carries one (2026-11-27).
-  const named = bounded(parsed.data.contractName);
-  const names = [...new Set([name, named].filter((value): value is string => value !== undefined))];
+  // The file's name, the record's own `contractName` (2026-11-27), and hardhat-deploy's own proxy naming (2026-12-11).
+  const names = hardhatDeployRecordNames(name, { contractName: bounded(parsed.data.contractName), implementation: parsed.data.implementation });
   const sender = normalAddress(parsed.data.receipt?.from);
   const contract: DeployedContract = {
     address,

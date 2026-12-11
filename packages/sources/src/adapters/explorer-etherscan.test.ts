@@ -1,10 +1,39 @@
 import { describe, expect, it } from 'vitest';
 
 import { readFixture, stubFetch, testContext } from '../testing';
-import { abiSignatures, createAddressTxListAdapter, createContractCreationAdapter, createContractSourceAdapter, explorerProxyClaim } from './explorer-etherscan';
+import { abiSignatures, createAddressTxListAdapter, createContractCreationAdapter, createContractSourceAdapter, explorerEnvelopeSaysNoneFound, explorerProxyClaim } from './explorer-etherscan';
 
 const api = { baseUrl: 'https://api.blockscout.com', chainId: 4663, apiKey: 'proapi_secret' };
 const TOKEN = '0xb33eb16782776b4d738c0fd643577cb0284db610';
+
+describe('the strict creation read (2026-12-11, Base’s creation reader)', () => {
+  it('tells an empty answer from a refusal: "no data found" is an empty list, a rate-limit envelope is an error', async () => {
+    const strict = createContractCreationAdapter({ strict: true });
+    const none = stubFetch({ status: 200, body: readFixture('explorer-getcontractcreation-none.json') });
+    const empty = await strict.fetch({ ...api, addresses: [TOKEN] }, testContext({ fetchImpl: none.fetchImpl }));
+    expect(empty.status).toBe('fresh');
+    expect(empty.data).toEqual([]);
+
+    const limited = stubFetch({ status: 200, body: readFixture('explorer-ratelimit.json') });
+    const refused = await strict.fetch({ ...api, addresses: [TOKEN] }, testContext({ fetchImpl: limited.fetchImpl }));
+    expect(refused.status).toBe('error');
+    expect(refused.data).toBeUndefined();
+
+    // Rows read as before.
+    const listed = stubFetch({ status: 200, body: readFixture('explorer-getcontractcreation.json') });
+    const rows = await strict.fetch({ ...api, addresses: [TOKEN] }, testContext({ fetchImpl: listed.fetchImpl }));
+    expect(rows.data?.map((row) => row.address)).toContain(TOKEN);
+  });
+
+  it('reads each envelope shape by one rule', () => {
+    expect(explorerEnvelopeSaysNoneFound({ status: '1', message: 'OK', result: [] })).toBe(true);
+    expect(explorerEnvelopeSaysNoneFound({ status: '0', message: 'No data found', result: null })).toBe(true);
+    expect(explorerEnvelopeSaysNoneFound({ status: '0', message: 'NOTOK', result: 'No records found' })).toBe(true);
+    expect(explorerEnvelopeSaysNoneFound({ status: '0', message: 'NOTOK', result: 'Max rate limit reached' })).toBe(false);
+    expect(explorerEnvelopeSaysNoneFound({ status: '0', message: 'NOTOK', result: 'Invalid API Key' })).toBe(false);
+    expect(explorerEnvelopeSaysNoneFound({ status: '0', message: 'NOTOK', result: null })).toBe(false);
+  });
+});
 
 describe('explorer etherscan-style reads (Blockscout PRO)', () => {
   it('reads who created a contract, through which factory, and when', async () => {

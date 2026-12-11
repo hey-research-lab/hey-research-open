@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { hasData } from '../adapter';
 import { readFixture, stubFetch, testContext } from '../testing';
 import {
+  HARDHAT_DEPLOY_PROXY_CONTRACT_NAMES,
+  hardhatDeployRecordNames,
   isLibraryRepository,
   isReferenceKey,
   namesAnotherRepository,
@@ -141,6 +143,32 @@ describe('what a record says', () => {
     // `deployments.save` of an address someone else deployed carries no transaction.
     expect(parseHardhatDeployment(JSON.stringify({ address: '0x5E8c1A3b7D9f2C4e6A8b0D2F4a6C8e0B2d4F6a81', abi: [] }), 'deployments/robinhood/USDG.json')).toBeNull();
     expect(parseHardhatDeployment(readFixture('hardhat-deploy-token.json'), 'deployments/robinhood/MockToken.json')).toBeNull();
+  });
+
+  it('hardhat-deploy: a proxied deployment’s records name the contracts hardhat-deploy put there, exactly (2026-12-11)', () => {
+    // The implementation record names the contract it was compiled from.
+    expect(hardhatDeployRecordNames('Vault_Implementation', {})).toEqual(['Vault_Implementation', 'Vault']);
+    // The proxy record, the `<Name>Proxy` convention and the main record carrying `implementation` name the standard proxies.
+    expect(hardhatDeployRecordNames('Vault_Proxy', {})).toEqual(['Vault_Proxy', ...HARDHAT_DEPLOY_PROXY_CONTRACT_NAMES]);
+    expect(hardhatDeployRecordNames('VaultProxy', { contractName: 'VaultProxy' })).toEqual(['VaultProxy', ...HARDHAT_DEPLOY_PROXY_CONTRACT_NAMES]);
+    expect(hardhatDeployRecordNames('Vault', { implementation: '0x5E8c1A3b7D9f2C4e6A8b0D2F4a6C8e0B2d4F6a81' })).toEqual(['Vault', ...HARDHAT_DEPLOY_PROXY_CONTRACT_NAMES]);
+    expect([...HARDHAT_DEPLOY_PROXY_CONTRACT_NAMES]).toEqual(['EIP173Proxy', 'EIP173ProxyWithReceive', 'TransparentUpgradeableProxy', 'OptimizedTransparentUpgradeableProxy', 'ERC1967Proxy']);
+    expect(HARDHAT_DEPLOY_PROXY_CONTRACT_NAMES).not.toContain('UUPSProxy');
+    expect(hardhatDeployRecordNames('DefaultProxyAdmin', {})).toEqual(['DefaultProxyAdmin', 'ProxyAdmin']);
+    // Nothing else is widened: a plain record, a bad `implementation`, a bare suffix, a substring.
+    expect(hardhatDeployRecordNames('Vault', { contractName: 'HarborVault' })).toEqual(['Vault', 'HarborVault']);
+    expect(hardhatDeployRecordNames('Vault', { implementation: 'not an address' })).toEqual(['Vault']);
+    expect(hardhatDeployRecordNames('_Implementation', {})).toEqual(['_Implementation']);
+    expect(hardhatDeployRecordNames('_Proxy', {})).toEqual(['_Proxy']);
+    expect(hardhatDeployRecordNames('ProxyAdmin', {})).toEqual(['ProxyAdmin']);
+    expect(hardhatDeployRecordNames('Proxied', {})).toEqual(['Proxied']);
+
+    // Through the parser, with provenance: the proxy record's names reach the contract; the home reader's answer is unchanged.
+    const record = JSON.parse(readFixture('hardhat-deploy-token.json')) as Record<string, unknown>;
+    const proxied = JSON.stringify({ ...record, implementation: '0x1111111111111111111111111111111111111111' });
+    expect(parseHardhatDeployment(proxied, 'deployments/base/Rig.json', { provenance: true })?.names).toEqual(['Rig', ...HARDHAT_DEPLOY_PROXY_CONTRACT_NAMES]);
+    expect(parseHardhatDeployment(readFixture('hardhat-deploy-token.json'), 'deployments/base/Rig_Implementation.json', { provenance: true })?.names).toEqual(['Rig_Implementation', 'Rig']);
+    expect(parseHardhatDeployment(proxied, 'deployments/robinhood/Rig.json')).not.toHaveProperty('names');
   });
 
   it('Ignition: a module’s contracts, never a reference to an asset', () => {

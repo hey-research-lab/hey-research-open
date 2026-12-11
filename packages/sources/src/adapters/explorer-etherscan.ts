@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { type SourceAdapter, type SourceContext, type SourceResult } from '../adapter';
 import { explorerApiUrl, explorerNotKeyed, isKeyedExplorerApi, redactResultUrl, type ExplorerApi } from '../http/explorer-api';
+import { SourceError } from '../errors';
 import { performSourceFetch } from '../http/perform';
 
 /**
@@ -64,7 +65,30 @@ const toInt = (value: string | number | null | undefined): number | undefined =>
   return Number.isFinite(parsed) ? parsed : undefined;
 };
 
-export function createContractCreationAdapter(): SourceAdapter<ContractCreationInput, ContractCreation[]> {
+/**
+ * The empty answer of the Etherscan-style form (2026-12-11): `status: "0"` with no list, and either no `result` or a
+ * "no data / records / contracts found" message. Anything else beside `status: "0"` and a string `result` — "NOTOK",
+ * "Max rate limit reached", a key refusal — is a refusal, not an answer.
+ */
+const NONE_FOUND = /\bno\s+(data|records?|contracts?)\s+found\b/i;
+
+/** Pure: whether an Etherscan-style envelope with no list says nothing was found (true) or refused the request (false). */
+export function explorerEnvelopeSaysNoneFound(raw: { status?: string | null; message?: string | null; result?: unknown }): boolean {
+  if (Array.isArray(raw.result)) return true;
+  if (raw.result === null || raw.result === undefined) return raw.status !== '0' || NONE_FOUND.test(raw.message ?? '') || (raw.message ?? '') === '';
+  return typeof raw.result === 'string' && (NONE_FOUND.test(raw.result) || NONE_FOUND.test(raw.message ?? ''));
+}
+
+export type ContractCreationAdapterOptions = {
+  /**
+   * A refused envelope (`NOTOK`, a rate limit, a key refusal) is an error, never an empty list (2026-12-11, Base's creation
+   * reader, which counts an empty answer toward setting a contract aside and must never count a refusal). Off by default:
+   * the other callers' answers are unchanged (the gap the 2026-09-19 test pins).
+   */
+  strict?: boolean;
+};
+
+export function createContractCreationAdapter(options: ContractCreationAdapterOptions = {}): SourceAdapter<ContractCreationInput, ContractCreation[]> {
   return {
     name: 'blockscout',
     canHandle(input) {
@@ -81,8 +105,11 @@ export function createContractCreationAdapter(): SourceAdapter<ContractCreationI
           schema: creationSchema,
           parse: (body) => JSON.parse(body) as unknown,
           cacheTtlSeconds: CACHE_TTL_SECONDS,
-          normalize: (raw): ContractCreation[] =>
-            rows(raw.result)
+          normalize: (raw): ContractCreation[] => {
+            if (options.strict && !explorerEnvelopeSaysNoneFound(raw)) {
+              throw new SourceError('UPSTREAM_ERROR', `explorer refused the creation read: ${String(raw.message ?? '')} ${typeof raw.result === 'string' ? raw.result : ''}`.trim().slice(0, 200));
+            }
+            return rows(raw.result)
               .filter((row) => ADDRESS.test(row.contractAddress) && ADDRESS.test(row.contractCreator))
               .map((row) => {
                 const block = toInt(row.blockNumber);
@@ -95,7 +122,8 @@ export function createContractCreationAdapter(): SourceAdapter<ContractCreationI
                   ...(block === undefined ? {} : { blockNumber: block }),
                   ...(seconds === undefined ? {} : { createdAt: new Date(seconds * 1000) }),
                 };
-              }),
+              });
+          },
         },
       );
       return redactResultUrl(result);
