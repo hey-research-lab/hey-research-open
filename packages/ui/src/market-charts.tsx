@@ -44,8 +44,8 @@ const nextId = () => `hey-chart-${(uid += 1)}`;
 export function ChartNote({ message, hint, className }: { message: string; hint?: string; className?: string }) {
   return (
     <div className={cn('rounded-[6px] border border-dashed border-hey-border px-4 py-5 text-center', className)}>
-      <p className="text-[13.5px] text-hey-secondary">{message}</p>
-      {hint ? <p className="mt-0.5 text-[12.5px] text-hey-muted">{hint}</p> : null}
+      <p className="text-t-ui text-hey-secondary">{message}</p>
+      {hint ? <p className="mt-0.5 text-t-meta text-hey-muted">{hint}</p> : null}
     </div>
   );
 }
@@ -80,17 +80,17 @@ export function ChartPanel({
         </span>
         {value ? (
           valueSpeech ? (
-            <span className="text-[13px] font-medium tabular-nums" title={valueSpeech}>
+            <span className="text-t-ui font-medium tabular-nums" title={valueSpeech}>
               <span aria-hidden="true">{value}</span>
               <span className="sr-only">{valueSpeech}</span>
             </span>
           ) : (
-            <span className="text-[13px] font-medium tabular-nums">{value}</span>
+            <span className="text-t-ui font-medium tabular-nums">{value}</span>
           )
         ) : null}
       </figcaption>
       <div className="mt-2.5">{children}</div>
-      {note ? <p className="mt-1.5 text-[12px] text-hey-muted">{note}</p> : null}
+      {note ? <p className="mt-1.5 text-t-meta text-hey-muted">{note}</p> : null}
     </figure>
   );
 }
@@ -151,7 +151,7 @@ export function DailyLineChart({
         ))}
       </svg>
       {/* The chart's label already reads every day aloud; these marks are for the eye (2026-10-16, audit #166). */}
-      <p aria-hidden="true" className="mt-1 flex justify-between text-[11px] tabular-nums text-hey-muted">
+      <p aria-hidden="true" className="mt-1 flex justify-between text-t-micro tabular-nums text-hey-muted">
         <span>{shortDay(points[0]!.day)}</span>
         <span>high {format(max) ?? max}</span>
         <span>{shortDay(last.day)}</span>
@@ -237,7 +237,7 @@ export function DailyBarsChart({
           );
         })}
       </div>
-      <p className="mt-1 flex justify-between gap-3 text-[11px] tabular-nums text-hey-muted">
+      <p className="mt-1 flex justify-between gap-3 text-t-micro tabular-nums text-hey-muted">
         <span>{shortDay(first.day)}</span>
         {secondaryLabel ? (
           <span className="flex items-center gap-1.5">

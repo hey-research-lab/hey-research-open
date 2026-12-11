@@ -22,13 +22,14 @@ export function SectionHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{title}</h2>
-        {subtitle ? <p className="mt-1.5 text-[15px] text-hey-secondary">{subtitle}</p> : null}
+        {/* The public site's one section heading (design audit 2026-12-11, F2): 18/24, never larger than the page's h1. */}
+        <h2 className="text-t-heading font-semibold tracking-[-0.01em] text-hey-ink text-balance">{title}</h2>
+        {subtitle ? <p className="mt-1 max-w-[68ch] text-t-body text-hey-secondary">{subtitle}</p> : null}
       </div>
       {href ? (
         <a
           href={href}
-          className="hey-hit-lg shrink-0 text-sm font-medium text-hey-ink underline decoration-hey-border-strong underline-offset-4 transition-colors hover:decoration-hey-ink"
+          className="hey-hit-lg shrink-0 text-t-ui text-hey-secondary underline decoration-hey-border-strong underline-offset-4 transition-colors hover:text-hey-ink hover:decoration-hey-ink"
         >
           {linkLabel} →
         </a>

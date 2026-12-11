@@ -196,7 +196,7 @@ export function ProjectListRow({ project, weeks, now, disclosure, preview, hideS
           </span>
         </span>
         {/* Its own line at the name's edge, never squeezed beside the name into a narrow box. */}
-        {project.brandNotice ? <BrandNotice notice={project.brandNotice} className="v2-row-brand px-2 py-0.5 text-[12px]" /> : null}
+        {project.brandNotice ? <BrandNotice notice={project.brandNotice} className="v2-row-brand px-2 py-0.5 text-t-meta" /> : null}
       </th>
 
       {hideStatus ? null : (
@@ -204,7 +204,7 @@ export function ProjectListRow({ project, weeks, now, disclosure, preview, hideS
           <ActivityChip status={project.activityStatus} variant="surface" unknownReason={facts.unknownReason ?? null} />
           {/* Every builder source stopped answering (2026-11-11, Rule B): the short dated line under the status. */}
           {facts.buildersGone ? (
-            <span className="mt-1 block text-[12px] leading-4 text-hey-muted" data-testid="row-builder-sources-gone">
+            <span className="mt-1 block text-t-meta leading-4 text-hey-muted" data-testid="row-builder-sources-gone">
               {facts.buildersGone}
             </span>
           ) : null}

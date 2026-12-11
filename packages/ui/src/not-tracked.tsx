@@ -100,7 +100,7 @@ export function NotTrackedListRow({ project }: { project: NotTrackedProject }) {
       <td role="cell" className="v2-cell-status" data-testid="row-status">
         {/* The chip fits the column; its reason is the short muted line under it, as a row's dated line under its status. */}
         <NotTrackedChip reason={project.notMeasured.reason} help={project.notMeasured.help} withReason={false} />
-        <span className="mt-1 block text-[12px] leading-4 text-hey-muted" data-testid="row-not-measured-reason">
+        <span className="mt-1 block text-t-meta leading-4 text-hey-muted" data-testid="row-not-measured-reason">
           {project.notMeasured.reason}
         </span>
       </td>
@@ -141,12 +141,12 @@ export function NotTrackedCard({ project, className }: { project: NotTrackedProj
       data-slug={project.slug}
       data-tracked="false"
       data-interactive=""
-      className={cn('lg-card group relative flex h-full min-w-0 flex-col gap-3 p-4 sm:p-5', className)}
+      className={cn('lg-card p-4 sm:p-5 group relative flex h-full min-w-0 flex-col gap-3 ', className)}
     >
       <div className="flex items-start gap-3">
-        <ProjectLogo name={project.name} slug={project.slug} logoUrl={project.logoUrl} size={44} className="rounded-[10px] ring-1 ring-inset ring-hey-border" />
+        <ProjectLogo name={project.name} slug={project.slug} logoUrl={project.logoUrl} size={44} className="rounded-card ring-1 ring-inset ring-hey-border" />
         <div className="min-w-0 flex-1 pt-0.5">
-          <h3 className="text-[16.5px] font-semibold leading-[1.25] tracking-[-0.01em] text-hey-ink">
+          <h3 className="text-t-lead font-semibold leading-[1.25] tracking-[-0.01em] text-hey-ink">
             {/* The whole card is the target; the link stays the accessible one (the default card's rule). */}
             <a
               href={project.href}
@@ -156,7 +156,7 @@ export function NotTrackedCard({ project, className }: { project: NotTrackedProj
             </a>
           </h3>
           {project.subline ? (
-            <p className="mt-1 truncate text-[13px] leading-5 text-hey-secondary" data-testid="card-narrative" {...(project.sublineTitle ? { title: project.sublineTitle } : {})}>
+            <p className="mt-1 truncate text-t-ui leading-5 text-hey-secondary" data-testid="card-narrative" {...(project.sublineTitle ? { title: project.sublineTitle } : {})}>
               {project.subline}
             </p>
           ) : null}
@@ -169,7 +169,7 @@ export function NotTrackedCard({ project, className }: { project: NotTrackedProj
         <NotTrackedChip reason={project.notMeasured.reason} help={project.notMeasured.help} className="max-w-full flex-wrap gap-y-0.5" />
         {ship ? (
           // Named, not linked (DISC-7): the card's one link is its name; the source is one press away on the project's page.
-          <p className="min-w-0 grow basis-[9rem] text-[13px] leading-5" data-testid="card-latest-signal" title={ship.title}>
+          <p className="min-w-0 grow basis-[9rem] text-t-ui leading-5" data-testid="card-latest-signal" title={ship.title}>
             <span className="font-medium text-hey-ink">{ship.title}</span>{' '}
             <time dateTime={ship.at} data-testid="card-last-ship" className="whitespace-nowrap tabular-nums text-hey-muted" {...(ship.day ? { title: ship.day } : {})}>
               · {ship.when}
@@ -179,14 +179,14 @@ export function NotTrackedCard({ project, className }: { project: NotTrackedProj
       </div>
 
       {project.description ? (
-        <p className="line-clamp-2 text-[13.5px] leading-[1.5] text-hey-secondary" data-testid="description">
+        <p className="line-clamp-2 text-t-ui leading-[1.5] text-hey-secondary" data-testid="description">
           {project.description}
         </p>
       ) : null}
 
       {project.foot ? (
         <div className="mt-auto border-t border-hey-border pt-3">
-          <p className="flex min-w-0 items-baseline justify-between gap-3 text-[13px]" data-testid="card-foot">
+          <p className="flex min-w-0 items-baseline justify-between gap-3 text-t-ui" data-testid="card-foot">
             <span className="min-w-0 truncate text-hey-secondary" {...(project.foot.leftTitle ? { title: project.foot.leftTitle } : {})}>
               {project.foot.left}
             </span>

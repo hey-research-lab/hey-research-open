@@ -190,7 +190,7 @@ export function PublicDailyCandleChart({
             Daily candles
           </h2>
           {answer ? (
-            <p className="mt-2 max-w-2xl text-[14.5px] text-hey-ink" data-testid="public-daily-chart-answer">
+            <p className="mt-2 max-w-2xl text-t-body text-hey-ink" data-testid="public-daily-chart-answer">
               {answer}
             </p>
           ) : null}
@@ -228,19 +228,19 @@ export function PublicDailyCandleChart({
   return frame(
     <>
       {stale ? (
-        <p className="mb-3 max-w-2xl text-[13px] text-hey-secondary" data-testid="public-daily-chart-stale">
+        <p className="mb-3 max-w-2xl text-t-ui text-hey-secondary" data-testid="public-daily-chart-stale">
           Colours are off: {stale.reason} The candles below are history, not the market now.
         </p>
       ) : null}
 
       {/* Price axis title, then the plot with its price ticks. */}
-      <p className="text-[11.5px] text-hey-muted" data-testid="public-daily-chart-y-title">
+      <p className="text-t-meta text-hey-muted" data-testid="public-daily-chart-y-title">
         Price ({unit})
       </p>
       <div className="mt-1 grid min-w-0 grid-cols-[4rem_minmax(0,1fr)] gap-x-2">
         <div className="relative h-[180px]" aria-hidden="true">
           {model.ticks.map(([value, label]) => (
-            <span key={value} className="absolute right-0 -translate-y-1/2 text-[11px] tabular-nums text-hey-muted" style={{ top: `${topPct(value)}%` }}>
+            <span key={value} className="absolute right-0 -translate-y-1/2 text-t-micro tabular-nums text-hey-muted" style={{ top: `${topPct(value)}%` }}>
               {label}
             </span>
           ))}
@@ -267,7 +267,7 @@ export function PublicDailyCandleChart({
         <span aria-hidden="true" />
         <div className="relative h-5 min-w-0 overflow-hidden" aria-hidden="true" data-testid="public-daily-chart-x-axis">
           {model.months.map(([i, label]) => (
-            <span key={`${i}-${label}`} className="absolute top-1 whitespace-nowrap text-[11px] tabular-nums text-hey-muted" style={edgeStyle(((i + 0.5) / n) * 100)}>
+            <span key={`${i}-${label}`} className="absolute top-1 whitespace-nowrap text-t-micro tabular-nums text-hey-muted" style={edgeStyle(((i + 0.5) / n) * 100)}>
               {label}
             </span>
           ))}
@@ -276,7 +276,7 @@ export function PublicDailyCandleChart({
         {/* Ship lane: on the date axis by time, never on a price. */}
         {model.lane.length > 0 ? (
           <>
-            <span className="self-center text-right text-[11px] text-hey-muted">Ships</span>
+            <span className="self-center text-right text-t-micro text-hey-muted">Ships</span>
             <div className="relative min-w-0 overflow-hidden" style={{ height: `${(Math.max(...rows) + 1) * 22}px` }} data-testid="public-daily-chart-ships">
               {model.lane.map((event, k) => {
                 const at = ((event.i + (event.f ?? 0.5)) / n) * 100;
@@ -289,7 +289,7 @@ export function PublicDailyCandleChart({
                   <span className="absolute inset-x-0 top-[9px] h-[6px] rounded-t-[2px] border border-b-0 border-hey-ink-soft" aria-hidden="true" />
                 ) : null;
                 const number = (
-                  <span className="relative inline-flex size-[18px] items-center justify-center rounded-full border border-hey-ink-soft bg-hey-surface text-[10px] font-medium tabular-nums text-hey-ink">
+                  <span className="relative inline-flex size-[18px] items-center justify-center rounded-full border border-hey-ink-soft bg-hey-surface text-t-micro font-medium tabular-nums text-hey-ink">
                     {k + 1}
                   </span>
                 );
@@ -322,12 +322,12 @@ export function PublicDailyCandleChart({
           </>
         ) : null}
       </div>
-      <p className="mt-1 text-right text-[11.5px] text-hey-muted" data-testid="public-daily-chart-x-title">
+      <p className="mt-1 text-right text-t-meta text-hey-muted" data-testid="public-daily-chart-x-title">
         Date (UTC day)
       </p>
 
       {/* The legend: never colour alone. */}
-      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] text-hey-secondary" data-testid="public-daily-chart-legend">
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-t-meta text-hey-secondary" data-testid="public-daily-chart-legend">
         {coloured ? (
           <>
             <li className="flex items-center gap-1.5">
@@ -352,7 +352,7 @@ export function PublicDailyCandleChart({
 
       {/* The ships the marks number, in words. */}
       {model.lane.length > 0 ? (
-        <ol className="mt-3 space-y-1 text-[13px] text-hey-secondary" data-testid="public-daily-chart-ship-list">
+        <ol className="mt-3 space-y-1 text-t-ui text-hey-secondary" data-testid="public-daily-chart-ship-list">
           {model.lane.map((event, k) => (
             <li key={event.id} className="flex min-w-0 gap-2">
               <span className="w-5 shrink-0 text-right tabular-nums text-hey-muted">{k + 1}</span>
@@ -374,7 +374,7 @@ export function PublicDailyCandleChart({
         </ol>
       ) : null}
 
-      <p className="mt-3 max-w-2xl text-[12.5px] text-hey-muted">
+      <p className="mt-3 max-w-2xl text-t-meta text-hey-muted">
         One candle per UTC day from HEY&apos;s own daily index: the day&apos;s first, highest, lowest and last price from the source that ranked highest that
         day. Price only — the valuation is not drawn. Market context, never a buy signal, and never an input to activity status or any HEY score.
       </p>

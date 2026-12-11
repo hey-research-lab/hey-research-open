@@ -33,7 +33,7 @@ export type CodeActivityData =
 /** The panel's heading; the page owns the outline, so it is an h2 like the column's other blocks. */
 function CodeHeading() {
   return (
-    <h2 id="public-code-heading" className="flex items-center gap-2 text-[13px] font-semibold text-hey-secondary">
+    <h2 id="public-code-heading" className="flex items-center gap-2 text-t-ui font-semibold text-hey-secondary">
       <GitBranch aria-hidden="true" size={14} strokeWidth={1.9} />
       Public code activity
     </h2>
@@ -63,8 +63,8 @@ export function PublicCodeCard({
     return (
       <section aria-labelledby="public-code-heading" className={className} data-testid="public-code">
         <CodeHeading />
-        <p className="mt-2 text-[15px] font-medium text-hey-ink">{data.quiet ? 'Quiet' : 'Not measurable'}</p>
-        <p className="mt-1 text-[13px] text-hey-secondary">{data.reason}</p>
+        <p className="mt-2 text-t-prose font-medium text-hey-ink">{data.quiet ? 'Quiet' : 'Not measurable'}</p>
+        <p className="mt-1 text-t-ui text-hey-secondary">{data.reason}</p>
       </section>
     );
   }
@@ -74,14 +74,14 @@ export function PublicCodeCard({
       <CodeHeading />
       <p className="mt-2 flex items-baseline gap-1.5" data-testid="public-code-score">
         <span className="text-[22px] font-semibold leading-none tabular-nums text-hey-ink">{data.score}</span>
-        <span className="text-[13px] text-hey-muted">/ 100</span>
+        <span className="text-t-ui text-hey-muted">/ 100</span>
       </p>
-      <p className="mt-1.5 text-[13px] text-hey-secondary">
+      <p className="mt-1.5 text-t-ui text-hey-secondary">
         A reading of the public repositories over {data.windowDays} days — active days, releases, contributors and how
         recent — kept apart from Build Momentum.
       </p>
 
-      <dl className="mt-4 space-y-2 text-[14px]">
+      <dl className="mt-4 space-y-2 text-t-body">
         {/*
           * "Days with recorded activity", not "active dev days" (2026-09-06).
           *
@@ -114,7 +114,7 @@ export function PublicCodeCard({
       {children}
 
       {data.dimensions.some((dimension) => !dimension.measured) ? (
-        <p className="mt-3 text-[13px] text-hey-muted">
+        <p className="mt-3 text-t-ui text-hey-muted">
           {data.dimensions
             .filter((dimension) => !dimension.measured)
             .map((dimension) => dimension.label)
@@ -186,7 +186,7 @@ export function CodeHeatmap({
   return (
     <div className={className}>
       {bare ? null : (
-        <p className="text-[11px] font-medium uppercase tracking-wide text-hey-muted">
+        <p className="text-t-meta font-medium text-hey-muted">
           Code activity
         </p>
       )}
@@ -204,7 +204,7 @@ export function CodeHeatmap({
           />
         ))}
       </div>
-      <p className="mt-2 text-[13px] text-hey-secondary">
+      <p className="mt-2 text-t-ui text-hey-secondary">
         Observed development days. Commit volume is capped and never ranked.
       </p>
     </div>

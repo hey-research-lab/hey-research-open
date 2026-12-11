@@ -49,9 +49,14 @@ describe('a caller-supplied sizing class is the only one emitted', () => {
     expect(matching(element!, /^w-/)).toEqual(['w-full']);
   });
 
-  it('Container emits one max-width when the caller sets one', () => {
+  it('Container emits one max-width per element when the caller sets one, the narrow column left-aligned in the shell', () => {
     const element = Container({ children: null, width: 'max-w-2xl', className: 'py-10' });
-    expect(matching(element, /^max-w-/)).toEqual(['max-w-2xl']);
+    // The shell keeps its width and centring; the narrow column is its child, on the shell's left edge (F3, 2026-12-11).
+    expect(matching(element, /^max-w-/)).toEqual(['max-w-shell']);
+    const column = element.props.children as typeof element;
+    expect(matching(column, /^max-w-/)).toEqual(['max-w-2xl']);
+    expect(matching(column, /^m[xr]-auto$/)).toEqual(['mr-auto']);
+    expect(matching(column, /^py-/)).toEqual(['py-10']);
   });
 
   it('Container falls back to the shell width', () => {

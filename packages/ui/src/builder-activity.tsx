@@ -73,10 +73,10 @@ export function BuilderActivity({
 
   return (
     <div className={className}>
-      <p className="text-[11px] font-medium uppercase tracking-wide text-hey-muted">{label}</p>
+      <p className="text-t-meta font-medium text-hey-muted">{label}</p>
       <div className="mt-1.5 flex items-center gap-2.5">
         <BuilderActivityStrip weeks={weeks} />
-        <span className="text-[13px] text-hey-secondary">
+        <span className="text-t-ui text-hey-secondary">
           <span className="font-medium tabular-nums text-hey-ink">
             {active}/{weeks.length}
           </span>{' '}

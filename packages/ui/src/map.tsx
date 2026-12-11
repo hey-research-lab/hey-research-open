@@ -414,7 +414,7 @@ export function EcosystemMapChart({
               x={node.x}
               y={node.y + node.r + 15}
               textAnchor="middle"
-              className="fill-hey-secondary text-[10px]"
+              className="fill-hey-secondary text-t-micro"
             >
               {mapLabelText(node.name)}
             </text>
@@ -529,7 +529,7 @@ export function MapClusterList({
         <details key={group.key} open={index === 0} className="group/cluster" data-testid="map-cluster">
           <summary className="hey-hit flex cursor-pointer list-none items-center justify-between gap-3 py-2 [&::-webkit-details-marker]:hidden">
             {/* h2: these sit directly under the page title on the phone view. */}
-            <h2 className="text-[11px] font-medium uppercase tracking-wide text-hey-muted">
+            <h2 className="text-t-meta font-medium text-hey-muted">
               {group.name}
               <span className="ml-2 text-hey-muted">{group.items.length.toLocaleString('en-US')}</span>
             </h2>

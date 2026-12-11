@@ -17,7 +17,7 @@ export function BrandNotice({ notice, detail = false, className }: { notice: Bra
       role="note"
       data-testid="brand-notice"
       data-kind={notice.kind}
-      className={cn('rounded-chip bg-hey-warning-bg px-2.5 py-1.5 text-[12.5px] font-medium leading-5 text-hey-warning [overflow-wrap:anywhere]', className)}
+      className={cn('rounded-chip bg-hey-warning-bg px-2.5 py-1.5 text-t-meta font-medium leading-5 text-hey-warning [overflow-wrap:anywhere]', className)}
     >
       {notice.title}
       {detail ? <span className="mt-0.5 block font-normal">{notice.detail}</span> : null}

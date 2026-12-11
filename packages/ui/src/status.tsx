@@ -168,7 +168,7 @@ export function ActivityChip({
       className={cn(
         'inline-flex items-center gap-1.5 text-sm font-medium',
         variant === 'surface'
-          ? cn(size === 'lg' ? 'rounded-full px-3 py-1 text-[17px] leading-6' : 'rounded-full px-2.5 py-1 text-[13px]', presentation.surface)
+          ? cn(size === 'lg' ? 'rounded-full px-3 py-1 text-t-heading' : 'rounded-full px-2.5 py-1 text-t-ui', presentation.surface)
           : presentation.text,
         className,
       )}
@@ -294,7 +294,7 @@ export function ResearchLevelBadge({
   const words = researchLevelWordsFor(level, hasBuilderSource);
   if (words.quiet) {
     return (
-      <span className={cn('text-[13px] text-hey-secondary', className)} title={words.help} data-testid="research-level-quiet">
+      <span className={cn('text-t-ui text-hey-secondary', className)} title={words.help} data-testid="research-level-quiet">
         {words.label}
       </span>
     );
@@ -303,7 +303,7 @@ export function ResearchLevelBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide',
+        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-t-meta font-medium',
         presentation.className,
         className,
       )}
@@ -320,7 +320,7 @@ export function ShippingStreakBadge({ weeks, className }: { weeks: number; class
   if (weeks <= 0) return null;
 
   return (
-    <span className={cn('inline-flex items-center gap-1.5 text-[13px] font-medium', className)}>
+    <span className={cn('inline-flex items-center gap-1.5 text-t-ui font-medium', className)}>
       <Flame aria-hidden="true" size={14} strokeWidth={1.9} className="text-gold-dark" />
       {weeks}-week shipping streak
     </span>

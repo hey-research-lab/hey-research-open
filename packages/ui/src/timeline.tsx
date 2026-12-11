@@ -210,7 +210,7 @@ function TimelineChains({ chains, tags }: { chains?: readonly ChainMark[] | unde
       {(tags ?? []).map((tag) => (
         <span
           key={tag.label}
-          className="inline-flex min-h-5 items-center rounded-chip bg-hey-subtle px-1.5 text-[11.5px] font-medium leading-4 text-hey-secondary"
+          className="inline-flex min-h-5 items-center rounded-chip bg-hey-subtle px-1.5 text-t-meta font-medium leading-4 text-hey-secondary"
           data-testid="timeline-tag"
           {...(tag.help ? { title: tag.help } : {})}
         >
@@ -224,7 +224,7 @@ function TimelineChains({ chains, tags }: { chains?: readonly ChainMark[] | unde
 /** Where HEY began tracking the project on another chain: one muted line, no dot, the ships of that chain below it. */
 function TimelineBreakEntry({ entry }: { entry: TimelineBreak }) {
   return (
-    <li className="relative border-l border-dashed border-hey-border-strong py-1 pl-5 text-[12.5px] leading-snug text-hey-muted" data-testid="timeline-tracking-began">
+    <li className="relative border-l border-dashed border-hey-border-strong py-1 pl-5 text-t-meta leading-snug text-hey-muted" data-testid="timeline-tracking-began">
       {emailSafe(entry.line)}
     </li>
   );
@@ -332,7 +332,7 @@ function TimelineEntry({ item, now, action }: { item: TimelineItem; now?: Date |
           {/* A space in the text, not only a margin (UI-15): "15 commitsowner/repo" read run together. */}
           {item.repo ? ' ' : null}
           {item.repo ? (
-            <span className="font-mono text-[12px] font-normal text-hey-secondary [overflow-wrap:anywhere]" data-testid="timeline-repo">
+            <span className="font-mono text-t-meta font-normal text-hey-secondary [overflow-wrap:anywhere]" data-testid="timeline-repo">
               {item.repo}
             </span>
           ) : null}
@@ -465,7 +465,7 @@ export function ShipSummary({
   tone?: 'primary' | 'secondary';
 }) {
   if (!summary) return null;
-  const toneClass = tone === 'secondary' ? 'text-[13px] leading-snug text-hey-secondary' : 'leading-relaxed text-hey-ink/80';
+  const toneClass = tone === 'secondary' ? 'text-t-ui leading-snug text-hey-secondary' : 'leading-relaxed text-hey-ink/80';
   const expandable = summary.truncated || summary.items.length > 1;
   if (!expandable) {
     return <p className={cn(toneClass, 'break-words', className)} data-testid="ship-summary" data-tone={tone}>{emailSafe(summary.short)}</p>;

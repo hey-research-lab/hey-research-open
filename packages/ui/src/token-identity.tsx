@@ -108,7 +108,7 @@ export function ContractAddress({
        */}
       <code
         title={address}
-        className="min-w-0 truncate rounded-[4px] bg-hey-subtle px-1.5 py-0.5 text-[11.5px] tracking-[0.03em] text-hey-secondary [font-family:var(--font-mono)]"
+        className="min-w-0 truncate rounded-[4px] bg-hey-subtle px-1.5 py-0.5 text-t-meta tracking-[0.03em] text-hey-secondary [font-family:var(--font-mono)]"
       >
         {shortenAddress(address)}
       </code>

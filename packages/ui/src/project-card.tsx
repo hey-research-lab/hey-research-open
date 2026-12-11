@@ -562,7 +562,7 @@ export function ProjectCard({
   const name = projectDisplayName({ name: project.name, slug: project.slug, symbol: cardTokenNotTheProjects(project) ? undefined : project.symbol });
   if (project.symbol && !cardTokenNotTheProjects(project))
     identityParts.push(
-      <span key="ticker" data-testid="ticker" className="font-medium text-hey-ink/80 [font-family:var(--font-mono)] text-[12px] tracking-[0.02em]">
+      <span key="ticker" data-testid="ticker" className="font-medium text-hey-ink/80 [font-family:var(--font-mono)] text-t-meta tracking-[0.02em]">
         {tickerLabel(project.symbol)}
       </span>,
     );
@@ -583,7 +583,7 @@ export function ProjectCard({
   const launchUnobserved = launchNotObserved(project.launchedVia?.name) && !project.marketVenue;
   const launch = cardLaunchWords(project);
   const origin = (
-    <div className="flex items-center justify-between gap-3 text-[13px]">
+    <div className="flex items-center justify-between gap-3 text-t-ui">
       <span className="flex min-w-0 shrink-0 items-center gap-1.5" data-testid="launched-via">
         {/* No launch record and no pool: say so, never "via Unknown" (2026-10-12, audit RD-10), nor "via Independent" (F5). */}
         {launch.takesVia ? <span className="text-hey-muted">via</span> : null}
@@ -641,7 +641,7 @@ export function ProjectCard({
         // 1px lift and a firmer edge — glass by translucency, never by blur.
         // Every place a card is drawn (the public site, the Terminal) is a
         // `[data-lg]` scope, so the card carries no surface of its own.
-        'lg-card group relative flex h-full min-w-0 flex-col gap-3 p-4 sm:p-5',
+        'lg-card p-4 sm:p-5 group relative flex h-full min-w-0 flex-col gap-3 ',
         className,
       )}
     >
@@ -655,10 +655,10 @@ export function ProjectCard({
           slug={project.slug}
           logoUrl={project.logoUrl}
           size={44}
-          className="rounded-[10px] ring-1 ring-inset ring-hey-border"
+          className="rounded-card ring-1 ring-inset ring-hey-border"
         />
         <div className="min-w-0 flex-1 pt-0.5">
-          <h3 className={cn('text-[16.5px] font-semibold leading-[1.25] tracking-[-0.01em] text-hey-ink', previewControl && !project.brandNotice ? 'pr-9 sm:pr-24' : undefined)}>
+          <h3 className={cn('text-t-lead font-semibold leading-[1.25] tracking-[-0.01em] text-hey-ink', previewControl && !project.brandNotice ? 'pr-9 sm:pr-24' : undefined)}>
             {/*
              * The whole card is the target; the link stays the accessible one.
              * Two lines, not one: a name is the identity, and a single
@@ -674,17 +674,17 @@ export function ProjectCard({
           </h3>
           {/* Under the name (2026-11-09): a name carrying "Robinhood" is an independent project's, never Robinhood's. */}
           {project.nameDisclaimer ? (
-            <p className="mt-0.5 text-[12px] leading-4 text-hey-muted [overflow-wrap:anywhere]" data-testid="name-disclaimer">
+            <p className="mt-0.5 text-t-meta leading-4 text-hey-muted [overflow-wrap:anywhere]" data-testid="name-disclaimer">
               {project.nameDisclaimer}
             </p>
           ) : null}
           {identityParts.length > 0 ? (
-            <p className="mt-1 truncate text-[13px] leading-5 text-hey-secondary">
+            <p className="mt-1 truncate text-t-ui leading-5 text-hey-secondary">
               {identityParts.map((part, index) => (index === 0 ? part : [<span key={`sep-${index}`} aria-hidden="true"> · </span>, part]))}
             </p>
           ) : null}
           {disclosure ? (
-            <p className="mt-1 text-[12.5px] leading-5 text-hey-secondary [overflow-wrap:anywhere]" data-testid="heys-own-token">
+            <p className="mt-1 text-t-meta leading-5 text-hey-secondary [overflow-wrap:anywhere]" data-testid="heys-own-token">
               {disclosure}
             </p>
           ) : null}
@@ -716,14 +716,14 @@ export function ProjectCard({
         {(() => {
           const gone = cardBuildersGoneLine(project, now);
           return gone ? (
-            <p className="basis-full text-[12.5px] leading-5 text-hey-muted" data-testid="card-builder-sources-gone">
+            <p className="basis-full text-t-meta leading-5 text-hey-muted" data-testid="card-builder-sources-gone">
               {gone}
             </p>
           ) : null;
         })()}
         {!ship && latest && latestPhrase ? (
           <p
-            className="min-w-0 grow basis-[9rem] text-[13px] leading-5"
+            className="min-w-0 grow basis-[9rem] text-t-ui leading-5"
             data-testid="card-latest-signal"
             data-ship-id={latest.id}
             title={`${shipKindLabel(latest)}: ${latestTitle}`}
@@ -742,7 +742,7 @@ export function ProjectCard({
           <time
             dateTime={lastShipAt.toISOString()}
             data-testid="card-last-ship"
-            className="text-[13px] leading-5 tabular-nums text-hey-muted"
+            className="text-t-ui leading-5 tabular-nums text-hey-muted"
           >
             Shipped <RelativeTimeText at={lastShipAt.toISOString()} initial={formatRelativeTime(lastShipAt, now)} />
           </time>
@@ -750,7 +750,7 @@ export function ProjectCard({
       </div>
 
       {showStillBuilding && project.stillBuilding ? (
-        <p className="flex items-center gap-2 text-[13px] text-hey-secondary" data-testid="card-still-building">
+        <p className="flex items-center gap-2 text-t-ui text-hey-secondary" data-testid="card-still-building">
           <StillBuildingBadge />
           <span>Kept shipping through a market drawdown.</span>
         </p>
@@ -770,7 +770,7 @@ export function ProjectCard({
           data-verification={ship.verificationStatus}
           className="min-w-0 rounded-control bg-hey-row-hover px-3 py-2.5 ring-1 ring-inset ring-hey-border"
         >
-          <p className="flex items-baseline justify-between gap-3 text-[12.5px] text-hey-muted">
+          <p className="flex items-baseline justify-between gap-3 text-t-meta text-hey-muted">
             {/*
               * "Ship", not "Latest ship" (2026-09-06). This block renders
               * whichever event the surface handed it, and on Ships that is one
@@ -781,10 +781,10 @@ export function ProjectCard({
               {formatRelativeTime(ship.publishedAt, now)}
             </time>
           </p>
-          <p className="mt-1 line-clamp-2 break-words text-[14px] font-medium text-hey-ink" title={shipTitle} data-testid="ship-title">
+          <p className="mt-1 line-clamp-2 break-words text-t-body font-medium text-hey-ink" title={shipTitle} data-testid="ship-title">
             {emailSafe(shipTitle)}
           </p>
-          <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px]">
+          <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-t-meta">
             <span className="text-hey-secondary" data-testid="ship-type">
               {shipKindLabel(ship)}
             </span>
@@ -798,7 +798,7 @@ export function ProjectCard({
               <ExternalRef
                 href={ship.sourceUrl}
                 label={`Source: ${shipTitle} (opens in a new tab)`}
-                className="ml-auto text-[12.5px]"
+                className="ml-auto text-t-meta"
                 data-testid="ship-source"
               >
                 Source
@@ -808,7 +808,7 @@ export function ProjectCard({
         </div>
       ) : description ? (
         /* What the project is, in its own words: two lines, secondary, after the builder line. */
-        <p className="line-clamp-2 text-[13.5px] leading-[1.5] text-hey-secondary" data-testid="description">
+        <p className="line-clamp-2 text-t-ui leading-[1.5] text-hey-secondary" data-testid="description">
           {description}
         </p>
       ) : null}
@@ -828,7 +828,7 @@ export function ProjectCard({
           <>
             {/* Market context: valuation kind + value, from stored snapshots only; only where the card may print one (UI-7, INV-1). */}
             {showValuation ? (
-            <p className="flex items-baseline justify-between gap-3 text-[13.5px]" data-testid="market-cap">
+            <p className="flex items-baseline justify-between gap-3 text-t-ui" data-testid="market-cap">
               {/*
                 Named for what it is (parity audit, 2026-09-25): a figure equal to
                 the FDV is not called a market cap. The card stays inside its
@@ -875,11 +875,11 @@ export function ProjectCard({
             ) : null}
 
             {marketLens ? (
-              <p className="-mt-1 text-[12.5px] leading-[1.5] text-hey-muted" data-testid="market-lens-line">
+              <p className="-mt-1 text-t-meta leading-[1.5] text-hey-muted" data-testid="market-lens-line">
                 {marketLensLine(project, now)}
               </p>
             ) : contextLine ? (
-              <p className="-mt-1 text-[12.5px] leading-[1.5] text-hey-muted" data-testid="card-context-line">
+              <p className="-mt-1 text-t-meta leading-[1.5] text-hey-muted" data-testid="card-context-line">
                 {contextLine}
               </p>
             ) : null}
@@ -894,7 +894,7 @@ export function ProjectCard({
                 the API say "Contract mismatch"; the card carries the page's chip.
               */}
               {project.tokenVerification === 'MISMATCH' ? (
-                <TokenVerificationChip verification="MISMATCH" className="text-[12px]" />
+                <TokenVerificationChip verification="MISMATCH" className="text-t-meta" />
               ) : project.tokenVerification === 'UNVERIFIED' ? (
                 /*
                  * Quiet text, not a chip (outsider audit AOP-09, 2026-10-09):
@@ -903,7 +903,7 @@ export function ProjectCard({
                  * "Token unverified", the card nothing. Unknown verification
                  * (no field) prints nothing; VERIFIED stays the quiet default.
                  */
-                <span className="text-[12px] text-hey-muted" title={tokenVerificationHelp('UNVERIFIED')} data-testid="token-unverified">
+                <span className="text-t-meta text-hey-muted" title={tokenVerificationHelp('UNVERIFIED')} data-testid="token-unverified">
                   {tokenVerificationLabel('UNVERIFIED')}
                 </span>
               ) : null}
@@ -919,7 +919,7 @@ export function ProjectCard({
            * actually spend" — HEY links none of the launch records carrying its
            * ticker, which says what HEY tracks, not that no token exists.
            */
-          <p className="flex min-w-0 items-baseline justify-between gap-3 text-[13.5px]" data-testid="no-token">
+          <p className="flex min-w-0 items-baseline justify-between gap-3 text-t-ui" data-testid="no-token">
             <span className="shrink-0 text-hey-secondary" title="HEY tracks no token for this project.">No token tracked</span>
             {project.websiteUrl ? (
               <span className="min-w-0 truncate text-hey-secondary" data-testid="website" title={project.websiteUrl}>
@@ -958,12 +958,60 @@ export function CardGrid({ children, className }: { children: ReactNode; classNa
   );
 }
 
-/** Helpful empty states rather than blank screens (UI/UX V2 section 39). */
-export function EmptyState({ title, hint }: { title: string; hint?: ReactNode }) {
+/**
+ * Helpful empty states rather than blank screens (UI/UX V2 section 39).
+ *
+ * `align="start"` is a page's own empty or signed-out state (design audit 2026-12-11, F10): a panel at most 560 px wide on
+ * the page's left edge under its head, an optional icon, one sentence of why, the one action and one quiet link back —
+ * so a sign-in page or a closed form reads as a designed state, not a heading floating over empty ground. The centred
+ * form stays for an empty list inside a page.
+ */
+export function EmptyState({
+  title,
+  hint,
+  icon,
+  action,
+  back,
+  align = 'center',
+  testId,
+  className,
+}: {
+  title: ReactNode;
+  hint?: ReactNode;
+  icon?: ReactNode;
+  action?: ReactNode;
+  back?: ReactNode;
+  align?: 'center' | 'start';
+  testId?: string;
+  className?: string;
+}) {
+  if (align === 'start') {
+    return (
+      <div className={cn('lg-panel mt-6 max-w-[560px] p-4 sm:p-5', className)} data-testid={testId}>
+        <div className="flex items-start gap-3">
+          {icon ? (
+            <span aria-hidden="true" className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control border border-hey-border bg-hey-subtle text-hey-secondary">
+              {icon}
+            </span>
+          ) : null}
+          <div className="min-w-0">
+            <p className="text-t-section font-semibold text-hey-ink">{title}</p>
+            {hint ? <div className="mt-1 text-t-body text-hey-secondary">{hint}</div> : null}
+            {action || back ? (
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                {action}
+                {back ? <div className="text-t-ui text-hey-secondary">{back}</div> : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
-    <div className="lg-panel p-12 text-center" data-variant="empty">
-      <p className="text-[15px] font-medium">{title}</p>
-      {hint ? <p className="mt-1.5 text-[15px] text-hey-secondary">{hint}</p> : null}
+    <div className={cn('lg-panel p-12 text-center', className)} data-variant="empty" data-testid={testId}>
+      <p className="text-t-prose font-medium">{title}</p>
+      {hint ? <p className="mt-1.5 text-t-prose text-hey-secondary">{hint}</p> : null}
     </div>
   );
 }

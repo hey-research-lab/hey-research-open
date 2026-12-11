@@ -219,7 +219,7 @@ export function BuildVsMarketChart({
         </svg>
       </div>
 
-      <figcaption className="mt-3 max-w-[75ch] text-[13px] text-hey-secondary">
+      <figcaption className="mt-3 max-w-[75ch] text-t-ui text-hey-secondary">
         <span className="flex items-center gap-2 text-hey-ink" data-testid="build-vs-market-radar-key">
           <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0" aria-hidden="true">
             <circle cx="8" cy="8" r="6" fill="none" stroke="var(--color-hey-accent)" strokeWidth="2" />
@@ -278,7 +278,7 @@ function QuadrantLabel({
       strokeLinejoin="round"
       paintOrder="stroke"
       pointerEvents="none"
-      className={cn('text-[11px] uppercase tracking-wider', strong ? 'font-semibold' : '')}
+      className={cn('text-t-micro', strong ? 'font-semibold' : '')}
       fill={strong ? 'var(--color-hey-accent)' : 'var(--color-hey-muted)'}
     >
       {text}
@@ -303,7 +303,7 @@ function AxisLabel({
       y={y}
       textAnchor="middle"
       transform={transform}
-      className="text-[12px]"
+      className="text-t-meta"
       fill="var(--color-hey-secondary)"
     >
       {text}
@@ -322,8 +322,8 @@ function ChartEmpty({
 }) {
   return (
     <div className={cn('lg-panel p-12 text-center', className)} data-variant="empty">
-      <p className="text-[15px] font-medium">{message}</p>
-      {hint ? <p className="mt-1.5 text-[15px] text-hey-secondary">{hint}</p> : null}
+      <p className="text-t-prose font-medium">{message}</p>
+      {hint ? <p className="mt-1.5 text-t-prose text-hey-secondary">{hint}</p> : null}
     </div>
   );
 }

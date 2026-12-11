@@ -27,10 +27,20 @@ export type ContainerProps = {
   width?: string;
 };
 
+const SHELL = 'mx-auto w-full max-w-shell px-5 sm:px-8 lg:px-12 xl:px-16';
+
+/*
+ * A narrower reading column keeps the shell's left edge (design audit 2026-12-11, F3). `mx-auto` on the narrow width
+ * centred fifteen pages' columns, so their h1 sat at x = 345–480 where every other page's sits at the sidebar's edge,
+ * and the eye jumped from page to page. The shell stays 1280 and centred; the width is an inner column, left-aligned.
+ */
 export function Container({ children, className, width = 'max-w-shell' }: ContainerProps) {
+  if (width === 'max-w-shell') {
+    return <div className={cn(SHELL, className)}>{children}</div>;
+  }
   return (
-    <div className={cn('mx-auto w-full px-5 sm:px-8 lg:px-12 xl:px-16', width, className)}>
-      {children}
+    <div className={SHELL}>
+      <div className={cn('mr-auto w-full', width, className)}>{children}</div>
     </div>
   );
 }

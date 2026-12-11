@@ -52,7 +52,7 @@ export function HeyLogo({
         className="hey-mark-dark shrink-0"
         style={{ height: markSize, width: 'auto' }}
       />
-      <span className={cn('whitespace-nowrap text-[15px] font-semibold leading-none tracking-[-0.02em] text-hey-ink', wordmarkClassName)}>
+      <span className={cn('whitespace-nowrap text-t-prose font-semibold leading-none tracking-[-0.02em] text-hey-ink', wordmarkClassName)}>
         HEY Research Lab
       </span>
     </span>

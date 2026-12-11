@@ -57,7 +57,7 @@ export type ChainTrackedProject = {
 export function ChainChip({ chain, className }: { chain: ChainMark; className?: string }) {
   return (
     <span
-      className={cn('inline-flex min-h-5 shrink-0 items-center gap-1 rounded-chip border border-hey-border px-1.5 text-[12px] font-medium leading-4 text-hey-secondary', className)}
+      className={cn('inline-flex min-h-5 shrink-0 items-center gap-1 rounded-chip border border-hey-border px-1.5 text-t-meta font-medium leading-4 text-hey-secondary', className)}
       data-testid="chain-chip"
       data-chain-id={chain.id}
     >
@@ -96,7 +96,7 @@ export function ChainChips({ chains, className }: { chains: readonly ChainMark[]
 export function ChainStanding({ standing, className }: { standing: ChainTrackedProject['standing']; className?: string }) {
   return standing.badge ? (
     <span
-      className={cn('inline-flex max-w-full items-center rounded-full border border-gold-300 bg-gold-soft px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-gold-dark', className)}
+      className={cn('inline-flex max-w-full items-center rounded-full border border-gold-300 bg-gold-soft px-2.5 py-0.5 text-t-meta font-medium text-gold-dark', className)}
       data-badge="verified_builder"
       data-testid="chain-standing"
       title={standing.help}
@@ -104,7 +104,7 @@ export function ChainStanding({ standing, className }: { standing: ChainTrackedP
       {standing.label}
     </span>
   ) : (
-    <span className={cn('inline-flex max-w-full items-center rounded-full border border-hey-border px-2.5 py-0.5 text-[12px] text-hey-secondary', className)} data-testid="chain-standing" title={standing.help}>
+    <span className={cn('inline-flex max-w-full items-center rounded-full border border-hey-border px-2.5 py-0.5 text-t-meta text-hey-secondary', className)} data-testid="chain-standing" title={standing.help}>
       {standing.label}
     </span>
   );
@@ -153,7 +153,7 @@ export function ChainTrackedListRow({ project }: { project: ChainTrackedProject 
       <td role="cell" className="v2-cell-status" data-testid="row-status">
         <ChainStanding standing={project.standing} />
         {project.standingNote ? (
-          <span className="mt-1 block text-[12px] leading-4 text-hey-muted" data-testid="row-standing-note">
+          <span className="mt-1 block text-t-meta leading-4 text-hey-muted" data-testid="row-standing-note">
             {project.standingNote}
           </span>
         ) : null}
@@ -178,7 +178,7 @@ export function ChainTrackedListRow({ project }: { project: ChainTrackedProject 
 
       {/* No market is read on this chain (D7): the empty cells the list draws when it has no check and no figure. */}
       <td role="cell" className="v2-cell-check" data-testid="row-token-check">
-        {project.marketNotMeasured ? <span className="text-[12px] leading-4 text-hey-muted">{project.marketNotMeasured}</span> : null}
+        {project.marketNotMeasured ? <span className="text-t-meta leading-4 text-hey-muted">{project.marketNotMeasured}</span> : null}
       </td>
       <td role="cell" className="v2-col-value v2-cell-value" />
     </tr>
@@ -189,11 +189,11 @@ export function ChainTrackedListRow({ project }: { project: ChainTrackedProject 
 export function ChainTrackedCard({ project, className }: { project: ChainTrackedProject; className?: string }) {
   const ship = project.latestShip;
   return (
-    <article data-testid="project-card" data-slug={project.slug} data-tracked="true" data-interactive="" className={cn('lg-card group relative flex h-full min-w-0 flex-col gap-3 p-4 sm:p-5', className)}>
+    <article data-testid="project-card" data-slug={project.slug} data-tracked="true" data-interactive="" className={cn('lg-card p-4 sm:p-5 group relative flex h-full min-w-0 flex-col gap-3 ', className)}>
       <div className="flex items-start gap-3">
-        <ProjectLogo name={project.name} slug={project.slug} logoUrl={project.logoUrl} size={44} className="rounded-[10px] ring-1 ring-inset ring-hey-border" />
+        <ProjectLogo name={project.name} slug={project.slug} logoUrl={project.logoUrl} size={44} className="rounded-card ring-1 ring-inset ring-hey-border" />
         <div className="min-w-0 flex-1 pt-0.5">
-          <h3 className="text-[16.5px] font-semibold leading-[1.25] tracking-[-0.01em] text-hey-ink">
+          <h3 className="text-t-lead font-semibold leading-[1.25] tracking-[-0.01em] text-hey-ink">
             <a
               href={project.href}
               className="line-clamp-2 [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-hey-ink/30"
@@ -201,7 +201,7 @@ export function ChainTrackedCard({ project, className }: { project: ChainTracked
               {project.name}
             </a>
           </h3>
-          <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] leading-5 text-hey-secondary" data-testid="card-narrative">
+          <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-t-ui leading-5 text-hey-secondary" data-testid="card-narrative">
             <ChainChips chains={project.chains} />
             {project.subline ? <span className="truncate">{project.subline}</span> : null}
           </p>
@@ -211,7 +211,7 @@ export function ChainTrackedCard({ project, className }: { project: ChainTracked
       <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5" data-testid="card-builder">
         <ChainStanding standing={project.standing} />
         {ship ? (
-          <p className="min-w-0 grow basis-[9rem] text-[13px] leading-5" data-testid="card-latest-signal" title={ship.title}>
+          <p className="min-w-0 grow basis-[9rem] text-t-ui leading-5" data-testid="card-latest-signal" title={ship.title}>
             <span className="font-medium text-hey-ink">{ship.title}</span>{' '}
             <time dateTime={ship.at} data-testid="card-last-ship" className="whitespace-nowrap tabular-nums text-hey-muted" {...(ship.day ? { title: ship.day } : {})}>
               · {ship.when}
@@ -221,14 +221,14 @@ export function ChainTrackedCard({ project, className }: { project: ChainTracked
       </div>
 
       {project.description ? (
-        <p className="line-clamp-2 text-[13.5px] leading-[1.5] text-hey-secondary" data-testid="description">
+        <p className="line-clamp-2 text-t-ui leading-[1.5] text-hey-secondary" data-testid="description">
           {project.description}
         </p>
       ) : null}
 
       {project.foot ? (
         <div className="mt-auto border-t border-hey-border pt-3">
-          <p className="flex min-w-0 items-baseline justify-between gap-3 text-[13px]" data-testid="card-foot">
+          <p className="flex min-w-0 items-baseline justify-between gap-3 text-t-ui" data-testid="card-foot">
             <span className="min-w-0 truncate text-hey-secondary" {...(project.foot.leftTitle ? { title: project.foot.leftTitle } : {})}>
               {project.foot.left}
             </span>

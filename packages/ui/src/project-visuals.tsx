@@ -15,7 +15,7 @@ export function ShippingStreak({ weeks, className }: { weeks: number; className?
   if (weeks <= 0) return null;
 
   return (
-    <p className={cn('text-[15px] font-medium', className)}>
+    <p className={cn('text-t-prose font-medium', className)}>
       <ShippingStreakBadge weeks={weeks} />
     </p>
   );
@@ -68,7 +68,7 @@ export function BuilderActivityChart({
     <figure className={className}>
       <div className="flex gap-2">
         {/* The y axis: the count the tallest bar stands for, and zero. */}
-        <div aria-hidden="true" className="flex h-36 shrink-0 flex-col justify-between pb-0 text-right text-[11px] tabular-nums text-hey-secondary">
+        <div aria-hidden="true" className="flex h-36 shrink-0 flex-col justify-between pb-0 text-right text-t-micro tabular-nums text-hey-secondary">
           <span>{max}</span>
           <span>0</span>
         </div>
@@ -86,7 +86,7 @@ export function BuilderActivityChart({
               className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-0.5"
             >
               {week.ships > 0 ? (
-                <span aria-hidden="true" className="text-[10px] leading-none tabular-nums text-hey-secondary">
+                <span aria-hidden="true" className="text-t-micro leading-none tabular-nums text-hey-secondary">
                   {week.ships}
                 </span>
               ) : null}
@@ -116,12 +116,12 @@ export function BuilderActivityChart({
         </div>
       </div>
       {first && last ? (
-        <div aria-hidden="true" className="mt-1 flex justify-between pl-7 text-[11px] tabular-nums text-hey-secondary">
+        <div aria-hidden="true" className="mt-1 flex justify-between pl-7 text-t-micro tabular-nums text-hey-secondary">
           <span>{first}</span>
           <span>{last}</span>
         </div>
       ) : null}
-      <figcaption className="mt-2 text-[13px] text-hey-secondary">
+      <figcaption className="mt-2 text-t-ui text-hey-secondary">
         Bars: meaningful, source-backed ships per week (count). Weeks run Monday to Sunday, UTC, labelled by their
         Monday. Commits are aggregated, a code week counted once.
         {unread > 0
@@ -215,12 +215,12 @@ export function DrawdownChart({
             </circle>
           ))}
 
-          <text x={pad.left} y={pad.top + 4} className="text-[11px]" fill="var(--color-hey-muted)">
+          <text x={pad.left} y={pad.top + 4} className="text-t-micro" fill="var(--color-hey-muted)">
             {formatUsdCompact(maxValue)}
           </text>
         </svg>
       </div>
-      <figcaption className="mt-2 text-[13px] text-hey-secondary">
+      <figcaption className="mt-2 text-t-ui text-hey-secondary">
         {measure} over time. Each marker is a meaningful ship.
       </figcaption>
     </figure>
