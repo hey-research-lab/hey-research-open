@@ -27,3 +27,4 @@ export * from './commit-automation';
 export * from './feed-data-stream';
 export * from './dependency-bump';
 export * from './market-thresholds';
+export * from './chain-market';

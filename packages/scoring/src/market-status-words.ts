@@ -1,3 +1,4 @@
+import type { ChainMarketLineReason } from './chain-market';
 import type { LIQUIDITY_NOT_CURRENT_REASON as LiquidityNotCurrent, NOT_FUNGIBLE_REASON as NotFungible, READING_NOT_CURRENT_REASON as ReadingNotCurrent, TOKEN_MARKET_REASONS, TokenMarketStatusValue } from './token-market';
 
 /*
@@ -167,7 +168,7 @@ export const DAILY_HISTORY_TOO_SHORT_LABEL = headed(UNKNOWN_HEADS.notMeasured, '
  */
 export function marketWords(status: TokenMarketStatusValue, reason?: string | null, facts?: Omit<MarketFacts, 'reason'>): { label: string; sentence: string } {
   const label = facts ? refinedMarketLabel(status, reason, facts) : tokenMarketStatusLabel(status, reason);
-  const clause = reason ? (TOKEN_MARKET_REASON_WORDS as Readonly<Record<string, string>>)[reason] : undefined;
+  const clause = reason ? ((TOKEN_MARKET_REASON_WORDS as Readonly<Record<string, string>>)[reason] ?? (CHAIN_MARKET_LINE_REASON_WORDS as Readonly<Record<string, string>>)[reason]) : undefined;
   return { label, sentence: clause ? `${label}: ${clause}.` : `${label}.` };
 }
 
@@ -231,9 +232,19 @@ export const TOKEN_MARKET_REASON_WORDS: Readonly<Record<(typeof TOKEN_MARKET_REA
  * (2026-11-30, state-machine audit #6).
  */
 export const NOT_MEASURED_ON_CHAIN_REASON = 'not_measured_on_chain';
-export const TOKEN_MARKET_PUBLIC_REASON_WORDS: Readonly<Record<(typeof TOKEN_MARKET_REASONS)[number] | typeof NOT_MEASURED_ON_CHAIN_REASON, string>> = {
+/**
+ * Base's own market lines (2026-12-11, founder "ikut cadangan kau, buat semua"; `BASE_MARKET_LINES`): the two reasons another
+ * chain's lines add, stored only beside that chain's market state (the chain-markets module's own table), never in `tokens`. The figures are
+ * Base's ruled lines, held equal to `BASE_MARKET_LINES` by `chain-market.test.ts` (this module imports nothing at run time).
+ */
+export const CHAIN_MARKET_LINE_REASON_WORDS: Readonly<Record<ChainMarketLineReason, string>> = {
+  liquidity_below_chain_line: 'the pools hold less than $20,000 of liquidity, the line an active market needs on Base',
+  volume_below_chain_line: 'the token traded less than $1,000 in the last day, the volume an active market needs on Base',
+};
+export const TOKEN_MARKET_PUBLIC_REASON_WORDS: Readonly<Record<(typeof TOKEN_MARKET_REASONS)[number] | typeof NOT_MEASURED_ON_CHAIN_REASON | ChainMarketLineReason, string>> = {
   ...TOKEN_MARKET_REASON_WORDS,
   not_measured_on_chain: 'HEY reads no market on this chain yet',
+  ...CHAIN_MARKET_LINE_REASON_WORDS,
 };
 
 /** "Active market: the pool holds liquidity and the token traded in the last day." `marketWords`' sentence. */

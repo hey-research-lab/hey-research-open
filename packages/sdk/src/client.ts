@@ -432,7 +432,7 @@ export class HeyClient {
     list: (query: HeyProjectsQuery = {}): Promise<HeyPage<HeyProject>> => this.get('/api/projects', query),
     /**
      * `GET /api/projects?chain=` (0.4.0, multichain WP3.3): the pages HEY publishes on another chain it indexes now
-     * (Base, 8453; Ethereum, 1, since 0.5.0), each with its standing there. Robinhood Chain's catalogue stays `list`. A
+     * (Base, 8453; Ethereum, 1, since 0.5.0; BNB Smart Chain, 56, and Elysium, 99901, since 0.6.0), each with its standing there. Robinhood Chain's catalogue stays `list`. A
      * chain that is not live answers Robinhood Chain's catalogue with `chain` in `ignoredParameters`.
      */
     onChain: (chainId: HeyChainId, query: HeyChainProjectsQuery = {}): Promise<HeyChainProjectPage> => this.get('/api/projects', { ...query, chain: chainId }),
@@ -766,7 +766,7 @@ export class HeyClient {
 
   /**
    * `GET /api/chain`: a chain day by day; `days` 1–400, default 14. Robinhood Chain unless a chain is named (0.4.0):
-   * `chain(8453)`, `chain(1)` (Ethereum, 0.5.0) or `chain({ chain: 8453, days: 7 })` asks another chain HEY indexes now,
+   * `chain(8453)`, `chain(1)` (Ethereum, 0.5.0), `chain(56)` or `chain(99901)` (BNB Smart Chain, Elysium, 0.6.0) or `chain({ chain: 8453, days: 7 })` asks another chain HEY indexes now,
    * where HEY collects no days yet (`notCollected`).
    */
   chain(options: HeyChainId | { days?: number; chain?: HeyChainId } = {}): Promise<HeyChain> {

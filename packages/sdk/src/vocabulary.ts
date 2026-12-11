@@ -51,6 +51,9 @@ export const HEY_TOKEN_MARKET_REASONS: readonly string[] = [
   'liquidity_quote_side_thin',
   // 2026-11-30: never written by the classifier; the builder card's market on a chain HEY reads no market on yet.
   'not_measured_on_chain',
+  // 2026-12-11: Base's own market lines (a Base token's status only).
+  'liquidity_below_chain_line',
+  'volume_below_chain_line',
 ];
 
 /** Whether the project names its tracked token (`HeyProject.tokenVerification.status`). */
@@ -90,6 +93,8 @@ export const HEY_DISCOVERY_GAP_WITHHELD_REASONS: readonly string[] = [
   'no_market_reading',
   'no_build_momentum',
   'activity_unknown',
+  // 2026-12-11: another chain's Discovery Gap below its cohort line (20 measured markets on Base).
+  'too_few_comparable_markets',
 ];
 
 /** Why Still Building is not measured (`score.stillBuildingWithheld`): not measured, never "not held". */

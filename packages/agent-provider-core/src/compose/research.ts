@@ -78,6 +78,7 @@ const DISCOVERY_GAP_WITHHELD_TEXT: Readonly<Record<DiscoveryGapWithheldReason | 
   no_market_reading: 'HEY holds no current market reading',
   no_build_momentum: 'HEY records no building to set against attention',
   activity_unknown: 'HEY holds no builder source it can read, so whether it is building ahead of attention is not known',
+  too_few_comparable_markets: 'too few projects on its chain hold their own token on a market that chain’s lines measure',
   not_in_cohort: 'the project sits in no cohort the gap is measured within',
 };
 

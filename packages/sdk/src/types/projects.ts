@@ -427,13 +427,14 @@ export type HeyCatalogueChain = {
 
 /**
  * A chain id a call may name (0.5.0): Robinhood Chain (4663), every default, forever; Base (8453, since 0.4.0); Ethereum
- * (1, since 2026-12-07). Open, so a chain HEY indexes later type-checks; a chain HEY does not index now answers as before.
+ * (1, since 2026-12-07); BNB Smart Chain (56) and Elysium (99901), since 0.6.0 (2026-12-11). Open, so a chain HEY indexes
+ * later type-checks; a chain HEY does not index now answers as before.
  */
-export type HeyChainId = 4663 | 8453 | 1 | (number & {});
+export type HeyChainId = 4663 | 8453 | 1 | 56 | 99901 | (number & {});
 
 /**
  * A page HEY publishes on another chain (0.4.0, multichain WP3.3), as `GET /api/projects?chain=8453` (or `chain=1`, Ethereum,
- * 2026-12-07) lists it: its
+ * 2026-12-07; `chain=56`, BNB Smart Chain, or `chain=99901`, Elysium, 2026-12-11) lists it: its
  * standing on that chain, the evidence HEY holds there and its latest counted ship. No market figure, Discovery Gap,
  * Under the Radar, Still Building or Build Momentum is measured there yet (`notMeasured`), never 0.
  */
@@ -476,6 +477,34 @@ export type HeyChainProject = {
   websiteUrl?: string;
   githubUrls: string[];
   notMeasured: { reason: 'not_measured_on_chain' | (string & {}); fields: readonly string[]; message: string };
+  /**
+   * Additive (2026-12-11, Base's market lines): the market status of the page's own token on this chain, by the chain's own
+   * lines, where they are ruled (Base). Null when the page holds no token there or HEY has not classified it yet; absent on
+   * a chain with no ruled lines. Context only: it never changes activity status or Build Momentum.
+   */
+  market?: HeyChainMarketState | null;
+  /**
+   * Additive (2026-12-11): the Discovery Gap in this chain's own cohort (never pooled with Robinhood Chain's), where the
+   * chain's lines are ruled; null with `discoveryGapWithheld` (`too_few_comparable_markets` until 20 of the chain's pages
+   * hold their own token on a measured market). Absent on a chain with no ruled lines.
+   */
+  discoveryGap?: number | null;
+  discoveryGapWithheld?: HeyDiscoveryGapWithheld;
+  underTheRadar?: boolean;
+};
+
+/** A token's market on another chain by that chain's own lines (2026-12-11, additive). */
+export type HeyChainMarketState = {
+  tokenAddress: string;
+  status: string;
+  reason: string;
+  /** The market label HEY prints ("Active market", "Low liquidity", "No current reading"). */
+  label: string;
+  /** When HEY classified it, and the reading it was classified on (null: no reading). */
+  classifiedAt: string;
+  readingAt: string | null;
+  /** The lines it was measured against (`base-market-lines-2026-12-11`). */
+  rulesVersion: string;
 };
 
 /** The catalogue of a listing about another chain: that chain's own figures; the strict states are not measured there. */
@@ -1267,7 +1296,9 @@ export type HeyDiscoveryGapWithheld =
   | 'no_market_reading'
   | 'no_build_momentum'
   /** 2026-10-12 (hbm-v27, additive): HEY holds no builder source it can read, so whether the project is building ahead of attention is not known. */
-  | 'activity_unknown';
+  | 'activity_unknown'
+  /** 2026-12-11 (additive): another chain's Discovery Gap, measured in its own cohort only once at least 20 of its pages hold their own token on a market its lines measure (Base). */
+  | 'too_few_comparable_markets';
 
 /**
  * Why a project's Build Momentum is absent (2026-11-15, additive): it is not measured, and this says why — never a

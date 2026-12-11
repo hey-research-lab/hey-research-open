@@ -335,9 +335,11 @@
           "enum": [
             4663,
             8453,
-            1
+            1,
+            56,
+            99901
           ],
-          "description": "Default 4663 (Robinhood Chain); 8453 is Base, 1 is Ethereum."
+          "description": "Default 4663 (Robinhood Chain); 8453 Base, 1 Ethereum, 56 BNB Smart Chain, 99901 Elysium."
         }
       },
       "additionalProperties": false
@@ -555,9 +557,11 @@
           "enum": [
             4663,
             8453,
-            1
+            1,
+            56,
+            99901
           ],
-          "description": "Default 4663 (Robinhood Chain); 8453 is Base, 1 is Ethereum."
+          "description": "Default 4663 (Robinhood Chain); 8453 Base, 1 Ethereum, 56 BNB Smart Chain, 99901 Elysium."
         },
         "slug": {
           "type": "string",

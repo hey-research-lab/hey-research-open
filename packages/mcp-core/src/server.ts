@@ -181,11 +181,12 @@ void ALL_EXPLAIN;
 const ADDRESS = /^0[xX][a-fA-F0-9]{40}$/;
 /**
  * The chains a tool may name (multichain WP3.3, 2026-11-30): Robinhood Chain (4663), every tool's default forever (D9),
- * Base (8453) and, since 2026-12-07, Ethereum (1), which the API reads where HEY indexes them now. A chain the API does not
+ * Base (8453), since 2026-12-07 Ethereum (1), and since 2026-12-11 BNB Smart Chain (56) and Elysium (99901), which the API
+ * reads where HEY indexes them now. A chain the API does not
  * index answers as before. Held to `MACHINE_SURFACE_CHAINS` by `chain-surfaces.test.ts`.
  */
-const CHAIN_ID = z.union([z.literal(4663), z.literal(8453), z.literal(1)]);
-const CHAIN_HELP = 'Default 4663 (Robinhood Chain); 8453 is Base, 1 is Ethereum.';
+const CHAIN_ID = z.union([z.literal(4663), z.literal(8453), z.literal(1), z.literal(56), z.literal(99901)]);
+const CHAIN_HELP = 'Default 4663 (Robinhood Chain); 8453 Base, 1 Ethereum, 56 BNB Smart Chain, 99901 Elysium.';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /**
  * A project slug as HEY writes them (2026-10-25): a letter or digit, then letters, digits and hyphens. A slug
@@ -632,7 +633,7 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
           sort: z.enum(['activity', 'shipped', 'shipped7d', 'shipped30d', 'marketCap', 'newest', 'liquidity', 'volume24h']).optional().describe('Default activity; shipped = newest ship first; shipped7d / shipped30d = most meaningful ships in the last 7 / 30 days.'),
           limit: z.number().int().min(1).max(48).optional().describe('Default 24.'),
           offset: z.number().int().min(0).optional().describe('The offset a previous answer gave.'),
-          chainId: CHAIN_ID.optional().describe(`${CHAIN_HELP} On 8453 or 1: query, limit, offset only.`),
+          chainId: CHAIN_ID.optional().describe(`${CHAIN_HELP} On another chain: query, limit, offset only.`),
         },
       },
       async (args) => {

@@ -13,6 +13,33 @@ own. Changes before 2026-10-16 are dated where they happened, in the reference.
 
 The TypeScript SDK keeps its own changelog in its package; its entries are summarised here.
 
+## 2026-12-11 — BNB Smart Chain and Elysium, opt-in on the machine surfaces
+
+### Added
+
+- BNB Smart Chain (chain id 56) and Elysium (chain id 99901) are read where a call names them and HEY indexes them now (the
+  host shows the chain and HEY tracks it), exactly as Ethereum (1) has been since 2026-12-07: `GET /api/projects?chain=56`
+  and `?chain=99901` list the pages HEY publishes on each chain, each with its standing there ("Verified Builder on BNB
+  Smart Chain", "Published on Elysium"); `GET /api/changes?chain=56` (or `4663,8453,1,56,99901`) reads the events on those
+  chains by the ledger's one chain rule; `GET /api/chain?chain=56` answers no days with `notCollected`;
+  `/api/v1/scan?chain=56` and `/api/v1/builder?chain=99901` read that chain's own pages, `verified_builder` its verdict
+  there, the market "Not measured on BNB Smart Chain yet" or "Not measured on Elysium yet", an issuer's token (that chain's
+  `issuer_tokens` rows) saying whose it is; `/api/token/56/{address}`, `/api/contracts/99901/{address}` and the like answer
+  for them; webhook `chains` may name `56` and `99901`; a project published only on either chain answers the 404 with
+  `reason: published_on_another_chain` and `servedByApi: true`. The OpenAPI `chain` enums and the MCP `chainId` inputs are
+  `4663`, `8453`, `1`, `56` and `99901`. The machine identity lists both in `chains` (`servedByApi: true`), llms.txt names
+  them under "Other chains (opt-in)", A2A `research_project` gains the tags `bsc` and `elysium`, the weekly report gains
+  their `byChain` sections and the datasets `ships-bsc.ndjson` and `ships-elysium.ndjson` with their CSV twins
+  (`hooks-bsc.ndjson` and `hooks-elysium.ndjson` are named as not produced). The builder card's deploy environment reads
+  `bsc-56` or `elysium-99901`. SDK 0.6.0 widens `HeyChainId`.
+
+### Changed
+
+- Nothing a call that names no chain reads: every default stays Robinhood Chain (4663), forever. No market, Discovery Gap,
+  Under the Radar or Still Building is measured on either chain (their lines are not ruled), and Proof of Ship and the
+  ERC-8004 validator stay Robinhood Chain's. The beta line beside a page published on another chain now names Base,
+  Ethereum, BNB Smart Chain and Elysium; a 404 no longer says the API does not read BNB Smart Chain or Elysium.
+
 ## 2026-12-08 — DefiLlama's figures are not served on the API
 
 ### Changed

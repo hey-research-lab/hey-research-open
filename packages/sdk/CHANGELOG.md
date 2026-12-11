@@ -4,7 +4,21 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.6.0 — 2026-12-11
+
+### Added (BNB Smart Chain and Elysium on the machine surfaces)
+
+BNB Smart Chain (chain id 56) and Elysium (chain id 99901) are opt-in on the machine surfaces, exactly as Ethereum became
+on 2026-12-07 (founder ruling, 2026-12-11). Every default is still Robinhood Chain (4663): a call that names no chain
+answers exactly as before. A chain HEY does not index now still answers as before.
+
+- `HeyChainId` is `4663 | 8453 | 1 | 56 | 99901` (open): `projects.onChain`, `chain()`, `scanCard`, `scanCards`,
+  `builderCard` and `changes.list({ chain })` take it; a plain `number` still type-checks.
+- `projects.onChain(56, …)`, `changes.list({ chain: [56, 99901] })`, `chain(99901)`, `scanCard(56, token)` and
+  `builderCard(99901, token)` read that chain's own pages where HEY indexes it now: `verified_builder` is that chain's
+  verdict, the market reads "Not measured on BNB Smart Chain yet" or "Not measured on Elysium yet", and HEY collects no
+  chain days there yet (`notCollected`).
+- `HeyWebhookSubscription.chains` may name `56` and `99901` once each is live on the host.
 
 ### Changed (DefiLlama's figures withheld on the API, 2026-12-08)
 

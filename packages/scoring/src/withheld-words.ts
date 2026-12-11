@@ -28,6 +28,13 @@ export const DISCOVERY_GAP_WITHHELD_REASONS = [
   'no_build_momentum',
   // hbm-v27 (2026-10-12, audit INV-4), appended so the list only grows: building HEY cannot read.
   'activity_unknown',
+  /*
+   * Base's market lines (2026-12-11, founder "ikut cadangan kau, buat semua"), appended the same way: another chain's
+   * Discovery Gap is measured in its own cohort only once enough of its published pages hold their own token on a market
+   * its lines measure (`ChainMarketLines.cohortMinMeasuredMarkets`, 20 on Base). Below that every page of the chain reads
+   * this. Robinhood Chain's scorer never writes it, so `discovery_gap_days` never holds it.
+   */
+  'too_few_comparable_markets',
 ] as const;
 export type DiscoveryGapWithheldReason = (typeof DISCOVERY_GAP_WITHHELD_REASONS)[number];
 
@@ -43,6 +50,7 @@ export const DISCOVERY_GAP_WITHHELD_WORDS: Readonly<Record<DiscoveryGapWithheldR
   // "No building recorded" read beside a ship on record (2026-10-28, PROJ-5): what is missing is the score.
   no_build_momentum: 'Not measured — no Build Momentum',
   activity_unknown: 'Not measured — activity unknown',
+  too_few_comparable_markets: 'Not measured — too few comparable markets on this chain',
 };
 
 /**

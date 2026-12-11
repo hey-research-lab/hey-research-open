@@ -151,7 +151,7 @@ export type HeyChangesQuery = {
   cursor?: string;
   /**
    * 0.4.0 (multichain WP3.3): the chains whose events to read, each one HEY indexes now (`8453`, `1` for Ethereum since
-   * 0.5.0, or `[4663, 8453, 1]`). Absent is Robinhood Chain (4663), as always; a chain that is not live is not read and is
+   * 0.5.0, `56` for BNB Smart Chain and `99901` for Elysium since 0.6.0, or `[4663, 8453, 1]`). Absent is Robinhood Chain (4663), as always; a chain that is not live is not read and is
    * named in `ignoredParameters`.
    */
   chain?: HeyChainId | readonly HeyChainId[];

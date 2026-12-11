@@ -223,7 +223,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     id: 'token-market-reason',
     title: 'Why the market reads as it does',
     meaning:
-      'The classifier’s reason behind a token’s market status; and `not_measured_on_chain`, which no classifier writes, on the builder card for a token on a chain HEY reads no market on yet (2026-11-30).',
+      'The classifier’s reason behind a token’s market status; `not_measured_on_chain`, which no classifier writes, on the builder card for a token on a chain HEY reads no market on yet (2026-11-30); and, since 2026-12-11, `liquidity_below_chain_line` and `volume_below_chain_line`, the reasons Base’s own market lines add (a Base token’s status only).',
     codes: keysOf(TOKEN_MARKET_PUBLIC_REASON_WORDS),
     notKnown: ['not_measured_on_chain'],
     words: (code) => TOKEN_MARKET_PUBLIC_REASON_WORDS[code as keyof typeof TOKEN_MARKET_PUBLIC_REASON_WORDS] ?? '',
@@ -283,7 +283,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     codes: DISCOVERY_GAP_WITHHELD_REASONS,
     notKnown: DISCOVERY_GAP_WITHHELD_REASONS,
     words: (code) => DISCOVERY_GAP_WITHHELD_WORDS[code as (typeof DISCOVERY_GAP_WITHHELD_REASONS)[number]] ?? '',
-    fields: ['ProjectScore.discoveryGapWithheld'],
+    fields: ['ProjectScore.discoveryGapWithheld', 'ChainProject.discoveryGapWithheld'],
     sdkList: 'HEY_DISCOVERY_GAP_WITHHELD_REASONS',
   },
   {
@@ -311,7 +311,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     id: 'chain-standing',
     title: 'A project’s standing on one chain',
     meaning:
-      'The gate’s state for a project on one chain, held per chain: one chain’s evidence never lends the badge on another (D2). Every machine default is Robinhood Chain (D9); since 2026-11-30 a call that names chain 8453 reads Base’s own standing (WP3.3), and since 2026-12-07 one that names chain 1 reads Ethereum’s. The website labels every chain fact by its chain.',
+      'The gate’s state for a project on one chain, held per chain: one chain’s evidence never lends the badge on another (D2). Every machine default is Robinhood Chain (D9); since 2026-11-30 a call that names chain 8453 reads Base’s own standing (WP3.3), since 2026-12-07 one that names chain 1 reads Ethereum’s, and since 2026-12-11 one that names chain 56 or 99901 reads BNB Smart Chain’s or Elysium’s. The website labels every chain fact by its chain.',
     codes: CHAIN_STANDINGS,
     notKnown: [],
     words: (code) => (CHAIN_STANDINGS as readonly string[]).includes(code) ? chainStandingWordsOn(code as ChainStanding, 'that chain').label : '',

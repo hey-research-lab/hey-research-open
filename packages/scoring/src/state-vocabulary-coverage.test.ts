@@ -39,6 +39,8 @@ const DECLARED: Readonly<Record<string, Declared>> = {
   'market-status-words.TOKEN_MARKET_REASON_WORDS': { vocabulary: 'token-market-reason', relation: 'subset' },
   'market-status-words.TOKEN_MARKET_PUBLIC_REASON_WORDS': { vocabulary: 'token-market-reason', relation: 'equal' },
   'market-status-words.UNCONFIRMED_MARKET_REASONS': { vocabulary: 'token-market-reason', relation: 'subset' },
+  // Base's market lines (2026-12-11): the two reasons another chain's lines add.
+  'market-status-words.CHAIN_MARKET_LINE_REASON_WORDS': { vocabulary: 'token-market-reason', relation: 'subset' },
   'verification-words.TOKEN_VERIFICATION_WORDS': { vocabulary: 'token-verification', relation: 'equal' },
   'verification-words.TOKEN_VERIFICATION_REASONS': { vocabulary: 'token-verification-reason', relation: 'equal' },
   'verification-words.TOKEN_REASON_SENTENCES': { vocabulary: 'token-verification-reason', relation: 'equal' },

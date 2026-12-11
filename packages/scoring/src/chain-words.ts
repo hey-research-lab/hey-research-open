@@ -16,13 +16,15 @@ export type ChainStanding = (typeof CHAIN_STANDINGS)[number];
 
 /**
  * The chains a page may be labelled with, by id, as every surface names them. A new chain joins by its own ruling: Base
- * (2026-11-30), Ethereum (2026-12-07, founder "proceed": opt-in on the machine surfaces), each a chain the machine
- * surfaces read (`MACHINE_SURFACE_CHAINS`).
+ * (2026-11-30), Ethereum (2026-12-07, founder "proceed": opt-in on the machine surfaces), BNB Smart Chain and Elysium
+ * (2026-12-11, founder "buat ni sekali semua"), each a chain the machine surfaces read (`MACHINE_SURFACE_CHAINS`).
  */
 export const CHAIN_NAMES: Readonly<Record<number, string>> = {
   1: 'Ethereum',
   4663: 'Robinhood Chain',
   8453: 'Base',
+  56: 'BNB Smart Chain',
+  99901: 'Elysium',
 };
 
 /** A chain's name, or undefined for a chain HEY does not label. */
@@ -69,11 +71,23 @@ export const notMeasuredOnChainHelpNamed = (chain: string): string =>
   `HEY has not set ${chain}’s own market lines yet, so no market status, Discovery Gap, Under the Radar or Still Building is measured there.`;
 
 /**
+ * Base's market lines (2026-12-11, founder "ikut cadangan kau, buat semua"): a chain whose own lines are ruled measures its
+ * market status, and measures its Discovery Gap and Under the Radar in its own cohort once enough of its pages hold their
+ * own token on a measured market (`too_few_comparable_markets` below that). The founder's words, verbatim.
+ */
+export const tooFewComparableMarketsOnChainNamed = (chain: string): string => `Not measured on ${chain} yet: too few comparable markets`;
+
+/** Why a chain with ruled lines measures no Discovery Gap yet: one sentence, said once. */
+export const tooFewComparableMarketsHelpNamed = (chain: string, measured: number | null, line: number): string =>
+  `${chain}’s Discovery Gap and Under the Radar are measured among ${chain} projects only, once at least ${line} of them hold their own token on an active market${measured === null ? '' : ` (${measured} today)`}. Still Building is not measured on ${chain} yet.`;
+
+/**
  * The beta's one line on the machine surfaces (the 2026-11-14 ruling: web first; reworded with WP3.3, 2026-11-30: Base is
- * opt-in on the API and MCP; reworded 2026-12-07, founder "proceed": Ethereum is opt-in too).
+ * opt-in on the API and MCP; reworded 2026-12-07, founder "proceed": Ethereum is opt-in too; reworded 2026-12-11, founder
+ * "buat ni sekali semua": BNB Smart Chain and Elysium are opt-in too).
  */
 export const MACHINE_SURFACES_HOME_ONLY =
-  'Base and Ethereum on HEY are in beta. The API and MCP read them only where a call names their chain (8453 for Base, 1 for Ethereum); every default, each project answer and the agent contract read Robinhood Chain for now.';
+  'Base, Ethereum, BNB Smart Chain and Elysium on HEY are in beta. The API and MCP read them only where a call names their chain (8453 for Base, 1 for Ethereum, 56 for BNB Smart Chain, 99901 for Elysium); every default, each project answer and the agent contract read Robinhood Chain for now.';
 
 /**
  * A page HEY publishes only on another chain that the scorer has not judged yet carries no activity status. Since
@@ -115,13 +129,13 @@ export function chainStandingLabel(state: 'QUALIFIED' | 'VERIFIED_BUILDER', chai
 export type ChainPublication = { chainId: number; chain: string; standing: string; servedByApi?: boolean };
 
 /**
- * "Published on Base. Base and Ethereum on HEY are in beta. The API and MCP read them only where a call names their chain …;
+ * "Published on Base. Base, Ethereum, BNB Smart Chain and Elysium on HEY are in beta. The API and MCP read them only where a call names their chain …;
  * every default, each project answer and the agent contract read Robinhood Chain for now. The page is
  * https://…/project/x." — the standing on each chain, the beta line, and the page.
  */
 export function publishedOnAnotherChainMessage(publishedOn: readonly ChainPublication[], pageUrl: string): string {
   const standings = publishedOn.map((entry) => entry.standing).join('; ');
-  // A chain the website alone shows (BNB Smart Chain, Elysium): said, never "holds nothing" (2026-12-10, B-2).
+  // A chain the website alone shows (none since 2026-12-11; BNB Smart Chain and Elysium before): said, never "holds nothing" (2026-12-10, B-2).
   const notRead = [...new Set(publishedOn.filter((entry) => entry.servedByApi === false).map((entry) => entry.chain))];
   const apiLine = notRead.length > 0 ? ` The API does not read ${notRead.join(' or ')} yet.` : '';
   return `${standings || 'Published on another chain'}.${apiLine} ${MACHINE_SURFACES_HOME_ONLY} The page is ${pageUrl}.`;

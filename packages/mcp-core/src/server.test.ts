@@ -96,7 +96,8 @@ describe('the HEY MCP server', () => {
     // plus get_v4_hook's 748 since 2026-10-11, plus 100 for the week's two lists, new-builders and new-on-hey (2026-10-17),
     // plus 100 for Under the Radar's attention cap and withholds (2026-10-19), plus 300 for explain_fact's build.change and its
     // event parameter (2026-10-20), plus 1,500 for a description on every tool argument (2026-11-05), plus 500 for the
-    // chainId enum of 4663 and 8453 on five tools (multichain WP3.3, 2026-11-30).
+    // chainId enum of 4663 and 8453 on five tools (multichain WP3.3, 2026-11-30; 1 since 2026-12-07, 56 and 99901 since
+    // 2026-12-11, inside the same budget).
     expect(HEY_MCP_TOOL_LIST_BUDGET.full).toBe(22_500);
     expect(JSON.stringify(tools).length).toBeLessThan(HEY_MCP_TOOL_LIST_BUDGET.full);
     // No tool promises a valuation, a recommendation or a price ranking.
