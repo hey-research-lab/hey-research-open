@@ -276,6 +276,23 @@ requests a run, budget key `rpc-contract:stock-tokens`) into `stock_token_chain_
 `rpc-stock-token-multipliers.json` recorded from chain 4663). An action the contract has scheduled is the token's
 corporate-action notice, with its effective time, even when the feed lists none (SOXX, 2026-11-05). Same rules as the
 feed: display and context only.
+
+**BitGo's registry and Chainlink's feed list (2026-12-12, founder "buat terus"): implemented, ON with the job.**
+`SYNC_STOCK_TOKEN_REGISTRIES` (daily) reads two primary sources for every Robinhood Stock Token on 4663:
+
+- BitGo's public token registry, BitGoJS `modules/statics/src/coins/hoodethTokens.ts` (mainnet entries only,
+  `Networks.main.hoodeth`, chain 4663 in BitGo's `networks.ts`), one GitHub contents read on
+  `github-contents:stock-token-registry` (adapter `bitgo-registry.ts`, fixture `bitgo-hoodeth-tokens.txt`), into
+  `stock_token_bitgo_readings`: listed or not, BitGo's id, the day HEY first read it there. It says BitGo's software lists
+  the contract, never that BitGo holds any token.
+- Chainlink's published feed list for Robinhood Chain, `https://reference-data-directory.vercel.app/feeds-robinhood-mainnet.json`
+  (the file docs.chain.link reads for `?network=robinhood`), one keyless request on `chainlink-feeds` (6 a day; adapter
+  `chainlink-feeds.ts`, fixture `chainlink-feeds-robinhood-mainnet.json`). A feed is tied to a Stock Token only by the
+  ticker in its own name (`Robinhood NVDA / USD`), and its proxy is kept only once `eth_getCode` finds code there
+  (`rpc-contract:stock-tokens`), into `stock_token_chainlink_readings`. Existence only, never a price.
+
+Display only on `/stock-tokens` and the token's address page (`packages/domain/src/stock-tokens/bitgo.ts`,
+`chainlink.ts`); unknown reads "not read yet", never "no".
 ### Launch factories added 2026-09-04 (on-chain)
 
 Every launchpad below is indexed the way Pons is: `eth_getLogs` on a factory

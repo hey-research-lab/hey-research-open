@@ -74,7 +74,7 @@ export function ChartPanel({
   return (
     <figure className={cn('min-w-0', className)} data-testid={testId}>
       <figcaption className="flex items-baseline justify-between gap-3 border-b border-hey-border pb-1.5">
-        <span className="hey-eyebrow flex items-center gap-1.5 text-hey-muted">
+        <span className="v2-label flex items-center gap-1.5 text-hey-muted">
           <span aria-hidden="true" className="inline-block size-[7px] rounded-full" style={{ background: TONES[tone].stroke }} />
           {label}
         </span>

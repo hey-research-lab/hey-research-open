@@ -186,7 +186,7 @@ export function PublicDailyCandleChart({
     <section className={cn('min-w-0', className)} data-testid="public-daily-chart-section">
       <figure className="min-w-0" aria-labelledby={headingId} data-testid="public-daily-chart">
         <figcaption>
-          <h2 id={headingId} className="hey-eyebrow text-hey-muted">
+          <h2 id={headingId} className="v2-label text-hey-muted">
             Daily candles
           </h2>
           {answer ? (

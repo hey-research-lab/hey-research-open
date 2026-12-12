@@ -1,0 +1,87 @@
+// Recorded 2026-12-12 from github.com/BitGo/BitGoJS/blob/master/modules/statics/src/coins/hoodethTokens.ts (307 mainnet entries, two testnet); this fixture keeps the file's head, its first six mainnet entries and its two testnet entries, verbatim.
+import { erc20Token } from '../account';
+import { CoinFeature, UnderlyingAsset } from '../base';
+import { EVM_ERC20_TOKEN_FEATURES_EXCLUDE_SINGAPORE } from '../coinFeatures';
+import { Networks } from '../networks';
+
+// Robinhood Chain (HoodETH) stock tokens - CECHO-1213 and CECHO-1803
+export const hoodethTokens = [
+  erc20Token(
+    '2597a273-8103-4e42-89cd-da241c231bc0',
+    'hoodeth:amd',
+    'Advanced Micro Devices, Inc. • Robinhood',
+    18,
+    '0x86923f96303d656e4aa86d9d42d1e57ad2023fdc',
+    UnderlyingAsset['hoodeth:amd'],
+    Networks.main.hoodeth,
+    EVM_ERC20_TOKEN_FEATURES_EXCLUDE_SINGAPORE
+  ),
+  erc20Token(
+    '47c1c9fe-8904-4d3c-afb6-7b6070dd9d50',
+    'hoodeth:baba',
+    'Alibaba • Robinhood',
+    18,
+    '0xad25ac6c84d497db898fa1e8387bf6af3532a1c4',
+    UnderlyingAsset['hoodeth:baba'],
+    Networks.main.hoodeth,
+    EVM_ERC20_TOKEN_FEATURES_EXCLUDE_SINGAPORE
+  ),
+  erc20Token(
+    '31baa733-4e2b-4fc6-82ea-2653cbd083ff',
+    'hoodeth:googl',
+    'Alphabet Inc. • Robinhood',
+    18,
+    '0x2e0847e8910a9732eb3fb1bb4b70a580adad4fe3',
+    UnderlyingAsset['hoodeth:googl'],
+    Networks.main.hoodeth,
+    EVM_ERC20_TOKEN_FEATURES_EXCLUDE_SINGAPORE
+  ),
+  erc20Token(
+    '6852e072-48ec-41e7-b0ad-c8594c560f5c',
+    'hoodeth:amzn',
+    'Amazon.com, Inc. • Robinhood',
+    18,
+    '0x12f190a9f9d7d37a250758b26824b97ce941bf54',
+    UnderlyingAsset['hoodeth:amzn'],
+    Networks.main.hoodeth,
+    EVM_ERC20_TOKEN_FEATURES_EXCLUDE_SINGAPORE
+  ),
+  erc20Token(
+    'da8769ad-98d5-4349-bea9-8fee3be83c9a',
+    'hoodeth:aapl',
+    'Apple Inc. • Robinhood',
+    18,
+    '0xaf3d76f1834a1d425780943c99ea8a608f8a93f9',
+    UnderlyingAsset['hoodeth:aapl'],
+    Networks.main.hoodeth,
+    EVM_ERC20_TOKEN_FEATURES_EXCLUDE_SINGAPORE
+  ),
+  erc20Token(
+    '58de73d2-1337-4c9f-b936-e9d250104744',
+    'hoodeth:apld',
+    'Applied Digital • Robinhood',
+    18,
+    '0xb8dbf92f9741c9ac1c32115e78581f23509916fd',
+    UnderlyingAsset['hoodeth:apld'],
+    Networks.main.hoodeth,
+    EVM_ERC20_TOKEN_FEATURES_EXCLUDE_SINGAPORE
+  ),
+  erc20Token(
+    '3493d608-fd3e-45dc-926d-783d54a8fe4d',
+    'thoodeth:amzn',
+    'Amazon',
+    18,
+    '0x5884ad2f920c162cfbbacc88c9c51aa75ec09e02',
+    UnderlyingAsset['thoodeth:amzn'],
+    Networks.test.hoodeth
+  ),
+  erc20Token(
+    '8ede8dbd-1fa6-4669-be6d-6b19b3c98766',
+    'thoodeth:tsla',
+    'Tesla',
+    18,
+    '0xc9f9c86933092bbbfff3ccb4b105a4a94bf3bd4e',
+    UnderlyingAsset['thoodeth:tsla'],
+    Networks.test.hoodeth
+  ),
+];

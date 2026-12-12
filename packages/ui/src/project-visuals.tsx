@@ -272,7 +272,7 @@ export function BuildMomentumPanel({
         hardcoded too, so two panels on one document would have collided.
       */}
       {heading ? (
-        <p className="hey-eyebrow text-hey-muted">
+        <p className="v2-label text-hey-muted">
           Build Momentum <span className="text-hey-border-strong">/</span>{' '}
           <span className="tabular-nums text-hey-ink">{formatBuildMomentum(score)}</span>
         </p>
