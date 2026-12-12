@@ -111,6 +111,10 @@ export * from './solana/anchor';
 export * from './solana/curve';
 export * from './adapters/solana-rpc';
 export * from './adapters/ottersec-verify';
+// Algorand (2026-12-12, the groundwork): addresses, app links and app-id statements, and the indexer/algod adapter.
+export * from './algorand/address';
+export * from './algorand/app-links';
+export * from './adapters/algorand-node';
 export * from './adapters/github-contents';
 export * from './adapters/deploy-records';
 export * from './adapters/npm';

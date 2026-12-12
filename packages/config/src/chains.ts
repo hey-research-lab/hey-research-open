@@ -18,7 +18,7 @@
  */
 import { ROBINHOOD_CHAIN_ID } from './constants';
 
-export const CHAIN_SLUGS = ['robinhood', 'base', 'ethereum', 'solana', 'elysium', 'bsc'] as const;
+export const CHAIN_SLUGS = ['robinhood', 'base', 'ethereum', 'solana', 'elysium', 'bsc', 'algorand'] as const;
 export type ChainSlug = (typeof CHAIN_SLUGS)[number];
 
 /** The home chain's slug (D1). Never moves. */
@@ -56,8 +56,29 @@ export const ELYSIUM_CHAIN_ID = 99901;
  */
 export const BSC_CHAIN_ID = 56;
 
-/** The virtual machine a chain runs: every chain before Solana is EVM; Solana is SVM (base58 addresses, programs). */
-export type ChainVm = 'evm' | 'svm';
+/**
+ * Algorand (2026-12-12, founder: "Tracking Algorand daily ... buat semua sekali"; CLAUDE.md "Multichain rules", the
+ * Algorand ruling). Algorand is not EVM: an account is a 58-character base32 address, its "contracts" are applications
+ * keyed by an integer app id, and it has no EIP-155 id. HEY keys it internally by **4160**, the id the community chain
+ * registry (ethereum-lists/chains, chainid.network, read 2026-12-12) assigns Algorand (`shortName: algo`, `slip44: 283`)
+ * and no EVM chain holds — the id Nodely's public endpoints are named after (`mainnet-api.4160.nodely.dev`). It is HEY's
+ * internal key only, as Solana's is (advisor B5): every public surface names Algorand by its slug (`algorand`) and its
+ * CAIP-2 id ({@link ALGORAND_CAIP2}). Registered tracked dark: neither tracked nor public, every `algorand-*` cap 0, until
+ * the founder flips it with `data:chain-stage`.
+ */
+export const ALGORAND_CHAIN_ID = 4160;
+/**
+ * Algorand mainnet's CAIP-2 chain id (ChainAgnostic namespaces, `algorand/caip2.md`): the genesis hash re-encoded with the
+ * URL-safe base64 alphabet, its first 32 characters. Mainnet's genesis hash is `wGHE2Pwdvd7S12BL5FaOP20EGYesN73ktiC1qzkkit8=`
+ * (`/v2/transactions/params` on Nodely's algod, read 2026-12-12), which holds no `+` or `/`.
+ */
+export const ALGORAND_CAIP2 = 'algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73k';
+
+/**
+ * The virtual machine a chain runs: every chain before Solana is EVM; Solana is SVM (base58 addresses, programs); Algorand
+ * is AVM (base32 addresses, applications keyed by an integer app id; 2026-12-12).
+ */
+export type ChainVm = 'evm' | 'svm' | 'avm';
 
 /**
  * `solscan`: Solana's explorer a person is linked to (`solscan.io/account/<id>`). `page`: an explorer HEY only links a person
@@ -193,6 +214,23 @@ export const CHAIN_REGISTRY: { readonly [S in ChainSlug]: ChainMetadata & { read
     bitqueryNetwork: null,
     discoveryQueries: [],
   },
+  algorand: {
+    id: ALGORAND_CHAIN_ID,
+    slug: 'algorand',
+    vm: 'avm',
+    caip2: ALGORAND_CAIP2,
+    name: 'Algorand',
+    // Linked for a person only (D12 for Algorand): Allo's explorer page (`allo.info/application/<id>`), never read in code.
+    explorer: { kind: 'page', url: 'https://allo.info' },
+    dexscreenerSlug: 'algorand',
+    geckoterminalNetwork: 'algorand',
+    coingeckoPlatform: 'algorand',
+    // DefiLlama's protocols carry "Algorand" (57 listings on 2026-12-12), read under DefiLlama's 3 Dec answer (internal discovery).
+    defillamaLabel: 'Algorand',
+    // Bitquery's plan is refused for Algorand ("archive:algorand", 2026-12-12), and there is no token sweep (D6).
+    bitqueryNetwork: null,
+    discoveryQueries: [],
+  },
 };
 
 const BY_ID: ReadonlyMap<number, ChainMetadata> = new Map(CHAIN_SLUGS.map((slug) => [CHAIN_REGISTRY[slug].id, CHAIN_REGISTRY[slug]]));
@@ -213,9 +251,11 @@ export function isEvmChain(id: number): boolean {
 /**
  * The non-EVM chains whose own read lanes exist, so a host may name them in `HEY_CHAINS_ENABLED` (2026-12-05, founder:
  * "pastikan solana … start track juga"): Solana alone, whose program, site, repository and evidence lanes were built dark
- * on 2026-12-02 and read it through its own adapters, never an EVM reader. Any other non-EVM chain is still refused.
+ * on 2026-12-02 and read it through its own adapters, never an EVM reader; and Algorand (2026-12-12, founder "buat semua
+ * sekali"), whose app, site, repository and evidence lanes read it through its own Nodely and dRPC adapters
+ * (`algorand-node`), never an EVM reader. Any other non-EVM chain is still refused.
  */
-export const NON_EVM_CHAINS_WITH_READ_LANES: ReadonlySet<number> = new Set([SOLANA_CHAIN_ID]);
+export const NON_EVM_CHAINS_WITH_READ_LANES: ReadonlySet<number> = new Set([SOLANA_CHAIN_ID, ALGORAND_CHAIN_ID]);
 
 /** Whether a host may enable a chain: every EVM chain, and a non-EVM chain only once its own read lanes exist. */
 export function hostCanReadChain(id: number): boolean {

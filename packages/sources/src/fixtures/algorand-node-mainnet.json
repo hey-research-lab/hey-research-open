@@ -1,0 +1,68 @@
+{
+  "note": "Recorded read-only on 2026-12-12 UTC for the Algorand groundwork: indexerLive is GET https://mainnet-idx.4160.nodely.dev/v2/applications/2449590623?include-all=true (the Algorand Foundation ARC-59 asset inbox app, 200); indexerDeleted is the same call for app 88283937 (deleted at round 10881867, 200); indexerMissing is the 404 body for app 1 (never an app); algodLive is GET https://algorand.drpc.org/v2/applications/2449590623 (200); algodMissing is the 404 body dRPC answered for the deleted app 88283937. Bodies as received.",
+  "indexerLive": {
+    "application": {
+      "created-at-round": 44098985,
+      "deleted": false,
+      "id": 2449590623,
+      "params": {
+        "approval-program": "CiAHAAEEIAgGESYCAAQVH3x1MRgUIQULMRkIjQwFJAAAAAAAAAAAAAAFFgAAAAAAAAAAAAAAiAACI0OKAACJNhoBF4gAAiNDigEAsSSyEDIKshQishKL/7IRIrIBs4kpNhoBSRUlEkSIAARQsCNDigEBKIv/vUxIQQAHi/++REIAhrEhBbIQgARWHS/qshqBBbIZgFYKIAEBMRgUgQYLMRkIjQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACEAgAQVH3x1iAAEULAiQ4oAAbEishAxALIggQCyAbMyComABFYdL+o2GgCOAf/TALIegAEKsh8isgGztDsjCcU6VwQAjACL/4sAv4sAjACJKTYaAhc2GgFJFSUSRIgABFCwI0OKAgEoRwgyCov+cABMSIwAi/+L/nAATEiMAYAQAAAAAAAAAAEAAAAAAAAAAIABACKLAFQjiwFUUIAIAAAAAAAAAABQMgEyEAgyAAgWUIwCiwFBAAWLAkIBuov/cwFIMhAIMgAIjAOL/3MASIsDDEEAFIsCNf80/yEGiwOL/3MASAkWXYwCiwAUQQAwiwI1/zT/IQSLAjX/NP9XCAgXMhAIFl2MAosCNf80/yKLAjX/NP9XAAgXIwgWXYwCi/+9TEgUQQBUiwI1/zT/IosCNf80/1cACBckCBZdjAIyCnMBSIwEi/8yA78yCnMBSIsECYwFi/+8iwI1/zT/IQSLAjX/NP9XCAgXiwUyAQgyEAgIFl2MAosCQgD7i/++RIwGiwaL/nAATEgUQQBZiwI1/zT/IosCNf80/1cACBcjCBZdjAKLBnMASIsGcwFIMhAIDxRBADCLAjX/NP8iiwI1/zT/VwAIFyMIFl2MAosCNf80/yEEiwI1/zT/VwgIFzIQCBZdjAKLBnMASIsGcwFIDUlBAA2LAjX/NP9XEQgXIhMQQQBvMhCLAjX/NP9XAAgXJAgyAAsIjAeLBnMASIsGcwFIDUEADosGcwBIiwZzAUgJQgABIowIiwiLBw1BAAiLCIsHCUIAASKMCIsIiwI1/zT/VxEIFwxBABmLAjX/NP8hBosCNf80/1cRCBeLCAkWXYwCiwKMAEYIiSk2GgIXNhoBSRUlEkQxFiMJSTgQJBJEiAAEULAjQ4oDAShHAov/OBQyChJEi/6L/zgRcABMSEEANLEkshCL/rIUi/84ErISi/84EbIRIrIBs4v9IhNBABCxI7IQi/6yB4v9sggisgGzi/5CAJiL/r1MSIwAi/6I/L+MAYsBi/84EXAATEgUQQBLMhCMAosAFEEAB4sCMgEIjAKLAXMASIsBcwFIiwIIDEEAELEjshCLAbIHiwKyCCKyAbOxJLIQiwGyAIsBshQishKL/zgRshEisgGzsSSyEIsBshSL/zgSshKL/zgRshEisgGzi/0iE0EAELEjshCLAbIHi/2yCCKyAbOLAYwARgKJNhoBF4gAAiNDigEAKDEAvkSMALEkshCLALIAMQCyFIsAi/9wAEiyEov/shExALIVIrIBs7EjshCLALIAMQCyB4sAcwBIiwBzAUgJsggisgGziTYaAReIAAIjQ4oBACgxAL5EjACxJLIQiwCyAIv/cQtIshSLAIv/cABIshKL/7IRi/9xC0iyFSKyAbOxI7IQiwCyADEAsgeLAHMASIsAcwFICbIIIrIBs4kpNhoBSRUlEkSIAARQsCNDigEBi/+9TEhBAAeL/75EQgACMgOJiAACI0OKAAAoMQC+RIwAiwBzAEiLAHMBSAkiE0SxI7IQiwCyADEAsgeLAHMASIsAcwFICbIIIrIBs4mABLhEezY2GgCOAfreAIAE6FQIEIAEFq1WuYAEyrUfyIAECFMe14AEv5AuPIAEibPJzYAEFbRO4YAENi3K1zYaAI4I+qH6wftt/Zn+o/71/03/cgA=",
+        "clear-state-program": "Cg==",
+        "creator": "UBJHTT6HXOPW4NRH3TWMVFLO5IB2TZF7RIJUPGDAPNXQFLTEG6EY6GHOAI",
+        "global-state-schema": {
+          "num-byte-slice": 0,
+          "num-uint": 0
+        },
+        "local-state-schema": {
+          "num-byte-slice": 0,
+          "num-uint": 0
+        }
+      }
+    },
+    "current-round": 67803624
+  },
+  "indexerDeleted": {
+    "application": {
+      "created-at-round": 10881174,
+      "deleted": true,
+      "deleted-at-round": 10881867,
+      "id": 88283937,
+      "params": {
+        "approval-program": null,
+        "clear-state-program": null,
+        "creator": "S4N5RDEY2IHXTDYUB23HX3QCPWCFKYI2QUJFXQZCC7NE3MINZOUPR4F6OA",
+        "global-state-schema": {
+          "num-byte-slice": 0,
+          "num-uint": 0
+        },
+        "local-state-schema": {
+          "num-byte-slice": 0,
+          "num-uint": 0
+        }
+      }
+    },
+    "current-round": 67803624
+  },
+  "indexerMissing": {
+    "message": "no application found for application-id: 1"
+  },
+  "algodLive": {
+    "id": 2449590623,
+    "params": {
+      "approval-program": "CiAHAAEEIAgGESYCAAQVH3x1MRgUIQULMRkIjQwFJAAAAAAAAAAAAAAFFgAAAAAAAAAAAAAAiAACI0OKAACJNhoBF4gAAiNDigEAsSSyEDIKshQishKL/7IRIrIBs4kpNhoBSRUlEkSIAARQsCNDigEBKIv/vUxIQQAHi/++REIAhrEhBbIQgARWHS/qshqBBbIZgFYKIAEBMRgUgQYLMRkIjQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACEAgAQVH3x1iAAEULAiQ4oAAbEishAxALIggQCyAbMyComABFYdL+o2GgCOAf/TALIegAEKsh8isgGztDsjCcU6VwQAjACL/4sAv4sAjACJKTYaAhc2GgFJFSUSRIgABFCwI0OKAgEoRwgyCov+cABMSIwAi/+L/nAATEiMAYAQAAAAAAAAAAEAAAAAAAAAAIABACKLAFQjiwFUUIAIAAAAAAAAAABQMgEyEAgyAAgWUIwCiwFBAAWLAkIBuov/cwFIMhAIMgAIjAOL/3MASIsDDEEAFIsCNf80/yEGiwOL/3MASAkWXYwCiwAUQQAwiwI1/zT/IQSLAjX/NP9XCAgXMhAIFl2MAosCNf80/yKLAjX/NP9XAAgXIwgWXYwCi/+9TEgUQQBUiwI1/zT/IosCNf80/1cACBckCBZdjAIyCnMBSIwEi/8yA78yCnMBSIsECYwFi/+8iwI1/zT/IQSLAjX/NP9XCAgXiwUyAQgyEAgIFl2MAosCQgD7i/++RIwGiwaL/nAATEgUQQBZiwI1/zT/IosCNf80/1cACBcjCBZdjAKLBnMASIsGcwFIMhAIDxRBADCLAjX/NP8iiwI1/zT/VwAIFyMIFl2MAosCNf80/yEEiwI1/zT/VwgIFzIQCBZdjAKLBnMASIsGcwFIDUlBAA2LAjX/NP9XEQgXIhMQQQBvMhCLAjX/NP9XAAgXJAgyAAsIjAeLBnMASIsGcwFIDUEADosGcwBIiwZzAUgJQgABIowIiwiLBw1BAAiLCIsHCUIAASKMCIsIiwI1/zT/VxEIFwxBABmLAjX/NP8hBosCNf80/1cRCBeLCAkWXYwCiwKMAEYIiSk2GgIXNhoBSRUlEkQxFiMJSTgQJBJEiAAEULAjQ4oDAShHAov/OBQyChJEi/6L/zgRcABMSEEANLEkshCL/rIUi/84ErISi/84EbIRIrIBs4v9IhNBABCxI7IQi/6yB4v9sggisgGzi/5CAJiL/r1MSIwAi/6I/L+MAYsBi/84EXAATEgUQQBLMhCMAosAFEEAB4sCMgEIjAKLAXMASIsBcwFIiwIIDEEAELEjshCLAbIHiwKyCCKyAbOxJLIQiwGyAIsBshQishKL/zgRshEisgGzsSSyEIsBshSL/zgSshKL/zgRshEisgGzi/0iE0EAELEjshCLAbIHi/2yCCKyAbOLAYwARgKJNhoBF4gAAiNDigEAKDEAvkSMALEkshCLALIAMQCyFIsAi/9wAEiyEov/shExALIVIrIBs7EjshCLALIAMQCyB4sAcwBIiwBzAUgJsggisgGziTYaAReIAAIjQ4oBACgxAL5EjACxJLIQiwCyAIv/cQtIshSLAIv/cABIshKL/7IRi/9xC0iyFSKyAbOxI7IQiwCyADEAsgeLAHMASIsAcwFICbIIIrIBs4kpNhoBSRUlEkSIAARQsCNDigEBi/+9TEhBAAeL/75EQgACMgOJiAACI0OKAAAoMQC+RIwAiwBzAEiLAHMBSAkiE0SxI7IQiwCyADEAsgeLAHMASIsAcwFICbIIIrIBs4mABLhEezY2GgCOAfreAIAE6FQIEIAEFq1WuYAEyrUfyIAECFMe14AEv5AuPIAEibPJzYAEFbRO4YAENi3K1zYaAI4I+qH6wftt/Zn+o/71/03/cgA=",
+      "clear-state-program": "Cg==",
+      "creator": "UBJHTT6HXOPW4NRH3TWMVFLO5IB2TZF7RIJUPGDAPNXQFLTEG6EY6GHOAI",
+      "global-state-schema": {
+        "num-byte-slice": 0,
+        "num-uint": 0
+      },
+      "local-state-schema": {
+        "num-byte-slice": 0,
+        "num-uint": 0
+      }
+    }
+  },
+  "algodMissing": {
+    "message": "application does not exist"
+  }
+}

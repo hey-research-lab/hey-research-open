@@ -8,8 +8,8 @@ import { homeChainIdFromRawEnv, parseServerEnv, safeParseServerEnv } from './env
 const MINIMAL = { DATABASE_URL: 'postgresql://hey:hey@localhost:5432/hey_research' };
 
 describe('the chain registry', () => {
-  it('holds Robinhood Chain as home, and Base, Ethereum, Solana, Elysium and BSC, each under its own id and slug', () => {
-    expect(CHAIN_SLUGS).toEqual(['robinhood', 'base', 'ethereum', 'solana', 'elysium', 'bsc']);
+  it('holds Robinhood Chain as home, and Base, Ethereum, Solana, Elysium, BSC and Algorand, each under its own id and slug', () => {
+    expect(CHAIN_SLUGS).toEqual(['robinhood', 'base', 'ethereum', 'solana', 'elysium', 'bsc', 'algorand']);
     expect(CHAIN_SLUGS.map((slug) => [slug, CHAIN_REGISTRY[slug].id, CHAIN_REGISTRY[slug].slug])).toEqual([
       ['robinhood', ROBINHOOD_CHAIN_ID, 'robinhood'],
       ['base', 8453, 'base'],
@@ -17,6 +17,7 @@ describe('the chain registry', () => {
       ['solana', 792703809, 'solana'],
       ['elysium', 99901, 'elysium'],
       ['bsc', 56, 'bsc'],
+      ['algorand', 4160, 'algorand'],
     ]);
     // Chain 56 exactly: never opBNB (204) or the BSC testnet (97).
     expect(chainById(56)?.name).toBe('BNB Smart Chain');
@@ -47,6 +48,25 @@ describe('the chain registry', () => {
     expect(chainIdForDefillamaLabel('Ethereum')).toBe(1);
     expect(() => chainIdForDefillamaLabel('robinhood chain')).toThrow(/no registered chain/);
     expect(() => chainIdForDefillamaLabel('Elysium')).toThrow(/no registered chain/);
+    expect(chainIdForDefillamaLabel('Algorand')).toBe(4160);
+  });
+
+  it('registers Algorand as an AVM chain under its internal key 4160, named publicly by slug and CAIP-2 (2026-12-12)', () => {
+    expect(CHAIN_REGISTRY.algorand).toMatchObject({
+      id: 4160,
+      vm: 'avm',
+      caip2: 'algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73k',
+      name: 'Algorand',
+      defillamaLabel: 'Algorand',
+      bitqueryNetwork: null,
+      explorer: { kind: 'page', url: 'https://allo.info' },
+    });
+    // CAIP-2's Algorand namespace: the genesis hash, URL-safe base64, its first 32 characters.
+    const genesis = 'wGHE2Pwdvd7S12BL5FaOP20EGYesN73ktiC1qzkkit8=';
+    expect(`algorand:${Buffer.from(genesis, 'base64').toString('base64url').slice(0, 32)}`).toBe(CHAIN_REGISTRY.algorand.caip2);
+    expect(isEvmChain(4160)).toBe(false);
+    // The key is no other registered chain's.
+    expect(CHAIN_SLUGS.filter((slug) => CHAIN_REGISTRY[slug].id === 4160)).toEqual(['algorand']);
   });
 });
 
@@ -130,6 +150,23 @@ describe('env.chains', () => {
     expect(configuredRpcUrls(env)[792703809]).toBeUndefined();
   });
 
+  it('gives Algorand its registry identifiers and no node, and a host may enable it hidden (2026-12-12)', () => {
+    const env = parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: '4663,4160' });
+    expect(env.chains.settings.algorand).toEqual({
+      chainId: 4160,
+      dexscreenerSlug: 'algorand',
+      geckoterminalNetwork: 'algorand',
+      rpcUrl: undefined,
+      rpcFallbackUrl: undefined,
+      blockscoutBaseUrl: undefined,
+      blockscoutApiKey: undefined,
+    });
+    expect(env.chains.enabled).toEqual([4663, 4160]);
+    expect(env.chains.public).toEqual([4663]);
+    expect(chainSettingsFor(env, 4160)).toEqual(env.chains.settings.algorand);
+    expect(configuredRpcUrls(env)[4160]).toBeUndefined();
+  });
+
   it('enables Solana, hidden, since 2026-12-05: its own read lanes exist, its node is its own adapter’s, never an EVM URL', () => {
     const env = parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: '4663,792703809', HEY_HELIUS_API_KEY: 'helius-test' });
     expect(env.chains.enabled).toEqual([4663, 792703809]);
@@ -140,9 +177,10 @@ describe('env.chains', () => {
     expect(parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: '4663,8453,1,56,99901,792703809', HEY_CHAINS_PUBLIC: '4663,8453' }).chains.enabled).toEqual([4663, 8453, 1, 56, 99901, 792703809]);
   });
 
-  it('lets a host read a non-EVM chain only once its own read lanes exist: Solana yes, any other no', () => {
-    expect([...NON_EVM_CHAINS_WITH_READ_LANES]).toEqual([792703809]);
+  it('lets a host read a non-EVM chain only once its own read lanes exist: Solana and Algorand yes, any other no', () => {
+    expect([...NON_EVM_CHAINS_WITH_READ_LANES]).toEqual([792703809, 4160]);
     expect(hostCanReadChain(792703809)).toBe(true);
+    expect(hostCanReadChain(4160)).toBe(true);
     for (const id of [4663, 8453, 1, 56, 99901]) expect(hostCanReadChain(id), String(id)).toBe(true);
     // Every registered non-EVM chain is either Solana or refused: a new one needs its own lanes and an entry above.
     for (const slug of CHAIN_SLUGS) {
@@ -174,6 +212,8 @@ describe('env.chains', () => {
     [{ ETH_RPC_URL: 'not a url' }, 'ETH_RPC_URL'],
     // Solana is enabled hidden since 2026-12-05, never shown: public is a separate ruling.
     [{ HEY_CHAINS_ENABLED: '4663,792703809', HEY_CHAINS_PUBLIC: '4663,792703809' }, 'HEY_CHAINS_PUBLIC'],
+    // Algorand (2026-12-12) likewise: a host may enable it, never show it.
+    [{ HEY_CHAINS_ENABLED: '4663,4160', HEY_CHAINS_PUBLIC: '4663,4160' }, 'HEY_CHAINS_PUBLIC'],
   ])('refuses %o at boot, naming %s', (raw, variable) => {
     const result = safeParseServerEnv({ ...MINIMAL, ...raw });
     expect(result.ok).toBe(false);

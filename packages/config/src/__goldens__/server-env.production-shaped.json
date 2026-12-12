@@ -77,6 +77,15 @@
         "rpcFallbackUrl": "[undefined]",
         "blockscoutBaseUrl": "[undefined]",
         "blockscoutApiKey": "[undefined]"
+      },
+      "algorand": {
+        "chainId": 4160,
+        "dexscreenerSlug": "algorand",
+        "geckoterminalNetwork": "algorand",
+        "rpcUrl": "[undefined]",
+        "rpcFallbackUrl": "[undefined]",
+        "blockscoutBaseUrl": "[undefined]",
+        "blockscoutApiKey": "[undefined]"
       }
     }
   },

@@ -2,6 +2,7 @@ import { isNotAReleaseFeedUrl } from './feed-kind';
 import { ROBINHOOD_EXPLORER_URL } from './http/explorer-api';
 import { registrableHost } from './registrable';
 import { classifySecurityLink } from './security-links';
+import { algorandAppIdStatementsIn, algorandAppLink } from './algorand/app-links';
 import { solanaExplorerAccountLink } from './solana/explorer-links';
 
 /**
@@ -342,6 +343,21 @@ export type HtmlMetadata = {
    */
   solanaProgramUrls: string[];
   /**
+   * Applications the site links on an Algorand explorer (2026-12-12, the Algorand groundwork; D5 for Algorand): Allo
+   * (`allo.info/application/<id>`), Lora on mainnet (`lora.algokit.io/mainnet/application/<id>`) or Pera's explorer
+   * (`explorer.perawallet.app/application/<id>`), exact hosts, never a testnet's, kept as the canonical
+   * `https://allo.info/application/<id>`. An identifier only: HEY never fetches an explorer. At most
+   * {@link MAX_LINKS_PER_KIND} + 1 are kept, so a page naming more than ten reads as a list. Read only for a page HEY holds
+   * for Algorand; collected beside the other kinds, taking nothing from them. A reader that does not collect them leaves the
+   * field absent.
+   */
+  algorandAppUrls?: string[];
+  /**
+   * App ids the page's own text states ("App ID: <n>", "Application ID #<n>"; 2026-12-12), outside its scripts and styles,
+   * in page order, at most {@link MAX_LINKS_PER_KIND} + 1. Read only for a page HEY holds for Algorand.
+   */
+  algorandAppIdStatements?: string[];
+  /**
    * X accounts the page links to (2026-10-02, outsider audit OA-A): the
    * lower-cased handles of `x.com/<handle>` / `twitter.com/<handle>` anchors,
    * a post's author included. What the project's own site says its account
@@ -369,6 +385,9 @@ const ETHEREUM_EXPLORER_CONTRACT_LINK = /^https?:\/\/(?:www\.)?(?:etherscan\.io|
 
 /** A Solana explorer's host, before any parse (2026-12-02): the parse itself is `solanaExplorerAccountLink`'s. */
 const SOLANA_EXPLORER_LINK = /^https?:\/\/(?:www\.)?(?:solscan\.io|explorer\.solana\.com|solana\.fm)\//i;
+
+/** An Algorand explorer's host, before any parse (2026-12-12): the parse itself is `algorandAppLink`'s. */
+const ALGORAND_EXPLORER_LINK = /^https?:\/\/(?:www\.)?(?:allo\.info|lora\.algokit\.io|explorer\.perawallet\.app)\//i;
 
 /** A Base explorer's address or token page (multichain WP2.5): exact hosts only, `www.` allowed. */
 const BASE_EXPLORER_CONTRACT_LINK = /^https?:\/\/(?:www\.)?(?:basescan\.org|base\.blockscout\.com)\/(?:address|token)\/(0x[0-9a-fA-F]{40})(?:[/?#]|$)/i;
@@ -627,6 +646,13 @@ export function extractHtmlMetadata(html: string, baseUrl?: string): HtmlMetadat
   meta.elysiumContractUrls = [...links.elysiumContracts];
   meta.bscContractUrls = [...links.bscContracts];
   meta.solanaProgramUrls = [...links.solanaPrograms];
+  // Algorand (2026-12-12): set only when the page names one, so a page naming none reads exactly as before.
+  if (links.algorandApps.size > 0) meta.algorandAppUrls = [...links.algorandApps];
+  // An app id the page's own words state: its text outside scripts and styles, the tags taken out.
+  if (/app(?:lication)?[\s_-]?id/i.test(page)) {
+    const stated = algorandAppIdStatementsIn(page.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/<[^>]*>/g, ' '), MAX_LINKS_PER_KIND + 1);
+    if (stated.length > 0) meta.algorandAppIdStatements = stated;
+  }
   meta.xHandles = [...xHandles];
   const orgs = new Set(links.githubOrgs);
   for (const owner of jsonLdGithubOwners(page)) if (orgs.size < MAX_LINKS_PER_KIND) orgs.add(`https://github.com/${owner}`);
@@ -718,6 +744,8 @@ class ProjectLinks {
   readonly bscContracts = new Set<string>();
   /** Solana explorer accounts, base58 as written (2026-12-02): one more than the cap, so a list reads as a list. */
   readonly solanaPrograms = new Set<string>();
+  /** Algorand explorer applications (2026-12-12): one more than the cap, so a list reads as a list. */
+  readonly algorandApps = new Set<string>();
   /** Feeds the site links from an anchor on its own domain (2026-10-18). */
   readonly feeds = new Set<string>();
   private anchors = 0;
@@ -778,6 +806,11 @@ class ProjectLinks {
     if (this.solanaPrograms.size <= MAX_LINKS_PER_KIND && SOLANA_EXPLORER_LINK.test(resolved)) {
       const solana = solanaExplorerAccountLink(resolved);
       if (solana) this.solanaPrograms.add(solana.url);
+    }
+    // An Algorand application (2026-12-12): beside whatever else the link is, so no other kind changes.
+    if (this.algorandApps.size <= MAX_LINKS_PER_KIND && ALGORAND_EXPLORER_LINK.test(resolved)) {
+      const app = algorandAppLink(resolved);
+      if (app) this.algorandApps.add(app.url);
     }
     const baseContract = BASE_EXPLORER_CONTRACT_LINK.exec(resolved);
     if (baseContract?.[1]) {

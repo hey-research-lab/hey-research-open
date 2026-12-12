@@ -1142,7 +1142,8 @@ export const serverEnvSchema = z
       }
     }
     // A non-EVM chain is refused until its own read lanes exist (2026-12-01). Solana's were built dark on 2026-12-02, and
-    // the founder ordered it tracked, hidden, on 2026-12-05 (`NON_EVM_CHAINS_WITH_READ_LANES`); any other is still refused.
+    // the founder ordered it tracked, hidden, on 2026-12-05; Algorand's were built dark on 2026-12-12
+    // (`NON_EVM_CHAINS_WITH_READ_LANES`); any other is still refused.
     const notReadable = enabled.filter((id) => id !== home && !hostCanReadChain(id));
     if (notReadable.length > 0) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'enabled'], message: `HEY_CHAINS_ENABLED names a chain HEY cannot read yet (not EVM): ${notReadable.join(', ')}` });
@@ -1204,12 +1205,23 @@ function withChainSettings<
     blockscoutBaseUrl: undefined,
     blockscoutApiKey: undefined,
   };
+  // Algorand's settings (2026-12-12): its registry identifiers and no EVM node; its reads go through its own adapter
+  // (`algorand-node`: Nodely's indexer and dRPC's algod), never the EVM RPC or Blockscout settings.
+  const algorand: ChainSettings = {
+    chainId: CHAIN_REGISTRY.algorand.id,
+    dexscreenerSlug: CHAIN_REGISTRY.algorand.dexscreenerSlug,
+    geckoterminalNetwork: CHAIN_REGISTRY.algorand.geckoterminalNetwork,
+    rpcUrl: undefined,
+    rpcFallbackUrl: undefined,
+    blockscoutBaseUrl: undefined,
+    blockscoutApiKey: undefined,
+  };
   const chains = {
     enabled: homeFirst(env.chains.enabled),
     public: homeFirst(env.chains.public),
     // Elysium's explorer is a `page` kind: `other` builds no Blockscout setting for it.
     // BSC's explorer is an `etherscan` kind HEY never reads (2026-12-01): `other` builds no Blockscout setting for it.
-    settings: { robinhood: env.chain, base: other('base'), ethereum: other('ethereum'), solana, elysium: other('elysium'), bsc: other('bsc') },
+    settings: { robinhood: env.chain, base: other('base'), ethereum: other('ethereum'), solana, elysium: other('elysium'), bsc: other('bsc'), algorand },
   };
   return { ...env, chains };
 }
