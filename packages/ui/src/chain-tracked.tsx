@@ -41,6 +41,8 @@ export type ChainTrackedProject = {
   noteTitle?: string | undefined;
   /** The one-line description, drawn on the card. */
   description?: string | undefined;
+  /** "An independent project. Not affiliated with or endorsed by Robinhood." under a name carrying "Robinhood" (UI rule 16). */
+  nameDisclaimer?: string | undefined;
   /** The chain's own standing: its label, whether it is the badge, and its title. */
   standing: { label: string; badge: boolean; help: string };
   /** A muted line under the standing (what is not measured on that chain). */
@@ -122,8 +124,12 @@ function Ship({ ship, children }: { ship: NonNullable<ChainTrackedProject['lates
   );
 }
 
-/** One row of the builder list (`ProjectList`, without the Preview column) for a page HEY tracks on another chain. */
-export function ChainTrackedListRow({ project }: { project: ChainTrackedProject }) {
+/**
+ * One row of the builder list (`ProjectList`, without the Preview column) for a page HEY tracks on another chain.
+ * `previewCell`: the row sits in a list that draws the Preview column (the homepage's All chains list, 2026-12-14): an
+ * empty cell keeps the columns aligned; no preview drawer reads another chain's facts.
+ */
+export function ChainTrackedListRow({ project, previewCell = false }: { project: ChainTrackedProject; previewCell?: boolean }) {
   const ship = project.latestShip;
   return (
     <tr role="row" className="v2-list-row" data-testid="project-row" data-slug={project.slug} data-tracked="true">
@@ -137,6 +143,11 @@ export function ChainTrackedListRow({ project }: { project: ChainTrackedProject 
                 {project.name}
               </a>
             </span>
+            {project.nameDisclaimer ? (
+              <span className="v2-row-disclaimer" data-testid="name-disclaimer">
+                {project.nameDisclaimer}
+              </span>
+            ) : null}
             <span className="v2-row-sub flex flex-wrap items-center gap-x-1.5 gap-y-1" data-testid="row-narrative">
               <ChainChips chains={project.chains} />
               {project.subline ? <span>{project.subline}</span> : null}
@@ -181,6 +192,7 @@ export function ChainTrackedListRow({ project }: { project: ChainTrackedProject 
         {project.marketNotMeasured ? <span className="text-t-meta leading-4 text-hey-muted">{project.marketNotMeasured}</span> : null}
       </td>
       <td role="cell" className="v2-col-value v2-cell-value" />
+      {previewCell ? <td role="cell" className="v2-col-preview v2-cell-preview" /> : null}
     </tr>
   );
 }
