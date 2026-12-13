@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { readFixture } from '../testing';
-import { anchorTomlMainnetPrograms, declaredProgramIds } from './anchor';
+import { anchorTomlDeclaredPrograms, anchorTomlMainnetPrograms, declaredProgramIds } from './anchor';
 import { decodeBase58, decodeSolanaAddress, encodeBase58, isSolanaAddress, solanaAddressFromBytes } from './base58';
 import { solanaAddressesNamedIn, solanaExplorerAccountLink, solanaExplorerLinksIn } from './explorer-links';
 
@@ -75,6 +75,20 @@ describe('declared program ids (a lead, never evidence)', () => {
     expect(anchorTomlMainnetPrograms(fixture.anchorToml.text)).toEqual([{ name: 'stable_swap', id: 'SSwpkEEcbUqx4vtoEByFjSkhKdCT862DNVb52nZg1UZ' }]);
     expect(anchorTomlMainnetPrograms('[programs.devnet]\nfoo = "SSwpkEEcbUqx4vtoEByFjSkhKdCT862DNVb52nZg1UZ"\n')).toEqual([]);
     expect(anchorTomlMainnetPrograms(`[programs.mainnet]\nbad = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"\nok = "${JUPITER}" # comment\n[provider]\nx = "${USDC}"`)).toEqual([{ name: 'ok', id: JUPITER }]);
+  });
+
+  it('reads every network table for the topic seed pass (2026-12-14), each id with its network, never a non-program table', () => {
+    // A recorded root Anchor.toml (notchx-protocol/notchx, read 2026-12-14): a devnet program only.
+    const devnetOnly = '[toolchain]\nanchor_version = "0.31.1"\n\n[programs.devnet]\nnotchx_receipts = "Dind1YHHyvyzU2diGYZnses2QsPffnGihi6zY5Ph9Hvx"\n\n[provider]\ncluster = "devnet"\n';
+    expect(anchorTomlDeclaredPrograms(devnetOnly)).toEqual([{ network: 'devnet', name: 'notchx_receipts', id: 'Dind1YHHyvyzU2diGYZnses2QsPffnGihi6zY5Ph9Hvx' }]);
+    expect(anchorTomlMainnetPrograms(devnetOnly)).toEqual([]);
+    expect(anchorTomlDeclaredPrograms(fixture.anchorToml.text).map((program) => program.network)).toContain('mainnet');
+    // The same id on two networks is two entries; the same line twice is one; a [provider] or [workspace] value is none.
+    expect(anchorTomlDeclaredPrograms(`[programs.localnet]\na = "${JUPITER}"\na = "${JUPITER}"\n[programs.devnet]\na = "${JUPITER}"\n[workspace]\nb = "${USDC}"`)).toEqual([
+      { network: 'localnet', name: 'a', id: JUPITER },
+      { network: 'devnet', name: 'a', id: JUPITER },
+    ]);
+    expect(anchorTomlDeclaredPrograms('[programs]\nx = "0x0"\n')).toEqual([]);
   });
 
   it('reads declare_id! ids, case kept, deduplicated', () => {

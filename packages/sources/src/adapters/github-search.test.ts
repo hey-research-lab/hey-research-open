@@ -50,3 +50,34 @@ describe('GitHub repository search', () => {
     expect(headers?.authorization).toBeUndefined();
   });
 });
+
+describe('GitHub repository search by topic (the topic seed pass, 2026-12-14)', () => {
+  const adapter = createGithubSearchAdapter();
+
+  it('keeps each repository’s topics, homepage, main language, owner kind and dates from a recorded `topic:base` answer', async () => {
+    const stub = stubFetch({ status: 200, body: readFixture('github-search-topic-base.json') });
+    const result = await adapter.fetch(
+      { query: 'topic:base created:>=2026-12-07 pushed:>=2026-12-07 fork:false archived:false', perPage: 100 },
+      testContext({ fetchImpl: stub.fetchImpl }),
+    );
+    expect(hasData(result)).toBe(true);
+    expect(stub.requests[0]?.url).toContain('/search/repositories?q=topic%3Abase%20created%3A%3E%3D2026-12-07');
+    expect(result.data?.totalCount).toBe(119);
+    expect(result.data?.hits.map((hit) => hit.fullName)).toEqual([
+      'proofofian/x402-budget-conformance',
+      'maxxingdotad/maxxing-contracts',
+      'LMilfont/base-spring-boot-starter',
+      'stdlib-js/number-int64-base-mul',
+      'yolkolabs/contracts',
+    ]);
+    expect(result.data?.hits.find((hit) => hit.fullName === 'yolkolabs/contracts')).toMatchObject({
+      language: 'Solidity',
+      ownerType: 'Organization',
+      homepage: 'https://yolko.xyz/protocol',
+      isArchived: false,
+    });
+    // "base" is a common word: a JavaScript integer library carries the topic with no chain beside it.
+    expect(result.data?.hits.find((hit) => hit.fullName === 'stdlib-js/number-int64-base-mul')?.topics).not.toContain('solidity');
+    expect(result.data?.hits[0]?.createdAt?.toISOString().slice(0, 10)).toMatch(/^2026-12-/);
+  });
+});

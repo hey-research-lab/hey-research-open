@@ -443,6 +443,234 @@ export function parseIgnitionAddresses(text: string): DeployedContract[] | null 
   return dedupe(out);
 }
 
+/**
+ * Hardhat Ignition's journal beside a `deployed_addresses.json` (2026-12-14, founder "ni build sekali dan pastikan builders
+ * kita makin banyak"): `ignition/deployments/chain-<id>/journal.jsonl`, one JSON object a line (blank lines between them in
+ * the files Ignition writes). Read, per future: its kind (a contract or library deployment, or a `contractAt` — an address
+ * the module only refers to), the artifact's contract name, who sent it (`from`), the transactions it sent and confirmed,
+ * and the address its deployment completed with. Every line is validated on its own; a line that does not parse, or of a
+ * type HEY does not read, is passed over.
+ */
+export const IGNITION_JOURNAL_FILE = 'journal.jsonl';
+export const IGNITION_ADDRESSES_FILE = 'deployed_addresses.json';
+const IGNITION_JOURNAL_MAX_LINES = 50_000;
+const IGNITION_DEPLOYMENT_FUTURES: ReadonlySet<string> = new Set([
+  'NAMED_ARTIFACT_CONTRACT_DEPLOYMENT',
+  'CONTRACT_DEPLOYMENT',
+  'NAMED_ARTIFACT_LIBRARY_DEPLOYMENT',
+  'LIBRARY_DEPLOYMENT',
+]);
+
+const futureIdSchema = z.string().min(1).max(300);
+const ignitionLineSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('DEPLOYMENT_INITIALIZE'), chainId: z.union([z.number(), z.string()]).nullish() }).passthrough(),
+  z
+    .object({
+      type: z.literal('DEPLOYMENT_EXECUTION_STATE_INITIALIZE'),
+      futureId: futureIdSchema,
+      futureType: z.string().nullish(),
+      contractName: z.string().nullish(),
+      from: z.string().nullish(),
+    })
+    .passthrough(),
+  z.object({ type: z.literal('CONTRACT_AT_EXECUTION_STATE_INITIALIZE'), futureId: futureIdSchema, contractName: z.string().nullish(), contractAddress: z.string().nullish() }).passthrough(),
+  z.object({ type: z.literal('TRANSACTION_SEND'), futureId: futureIdSchema, transaction: z.object({ hash: z.string().nullish() }).passthrough().nullish(), hash: z.string().nullish() }).passthrough(),
+  z
+    .object({
+      type: z.literal('TRANSACTION_CONFIRM'),
+      futureId: futureIdSchema,
+      hash: z.string().nullish(),
+      receipt: z.object({ status: z.string().nullish(), contractAddress: z.string().nullish() }).passthrough().nullish(),
+    })
+    .passthrough(),
+  z.object({ type: z.literal('DEPLOYMENT_EXECUTION_STATE_COMPLETE'), futureId: futureIdSchema, result: z.object({ type: z.string().nullish(), address: z.string().nullish() }).passthrough().nullish() }).passthrough(),
+]);
+
+/** One future of an Ignition journal, as HEY reads it. */
+export type IgnitionFuture = {
+  /** A contract or library deployment; false for a `contractAt` (an address the module refers to, never one it deployed). */
+  deployment: boolean;
+  contractName?: string;
+  /** The account that sent its transactions, lower-cased. */
+  from?: string;
+  /** The address its deployment completed with (lower-cased); for a `contractAt`, the address it refers to. */
+  address?: string;
+  /** Its confirmed transactions that did not fail, then (when none was confirmed) the ones it sent; lower-cased. */
+  confirmedHashes: string[];
+  sentHashes: string[];
+};
+
+export type IgnitionJournal = { chainId?: number; futures: Map<string, IgnitionFuture> };
+
+/** Pure: an Ignition journal, read line by line; null when no line is one HEY reads (not a journal). */
+export function parseIgnitionJournal(text: string): IgnitionJournal | null {
+  const futures = new Map<string, IgnitionFuture>();
+  let chainId: number | undefined;
+  let known = 0;
+  const future = (id: string): IgnitionFuture => {
+    const held = futures.get(id);
+    if (held) return held;
+    const fresh: IgnitionFuture = { deployment: false, confirmedHashes: [], sentHashes: [] };
+    futures.set(id, fresh);
+    return fresh;
+  };
+  const lines = text.split(/\r?\n/);
+  for (const line of lines.slice(0, IGNITION_JOURNAL_MAX_LINES)) {
+    if (line.trim() === '') continue;
+    const parsed = ignitionLineSchema.safeParse(parseJson(line));
+    if (!parsed.success) continue;
+    known += 1;
+    const entry = parsed.data;
+    switch (entry.type) {
+      case 'DEPLOYMENT_INITIALIZE': {
+        const value = typeof entry.chainId === 'string' ? Number(entry.chainId.trim()) : entry.chainId;
+        if (typeof value === 'number' && Number.isInteger(value) && value > 0) chainId = value;
+        break;
+      }
+      case 'DEPLOYMENT_EXECUTION_STATE_INITIALIZE': {
+        const held = future(entry.futureId);
+        held.deployment = IGNITION_DEPLOYMENT_FUTURES.has(entry.futureType ?? '');
+        const name = bounded(entry.contractName);
+        if (name) held.contractName = name;
+        const from = normalAddress(entry.from);
+        if (from) held.from = from;
+        break;
+      }
+      case 'CONTRACT_AT_EXECUTION_STATE_INITIALIZE': {
+        const held = future(entry.futureId);
+        held.deployment = false;
+        const name = bounded(entry.contractName);
+        if (name) held.contractName = name;
+        const address = normalAddress(entry.contractAddress);
+        if (address) held.address = address;
+        break;
+      }
+      case 'TRANSACTION_SEND': {
+        const hash = txHash(entry.transaction?.hash) ?? txHash(entry.hash);
+        const held = future(entry.futureId);
+        if (hash && !held.sentHashes.includes(hash)) held.sentHashes.push(hash);
+        break;
+      }
+      case 'TRANSACTION_CONFIRM': {
+        const hash = txHash(entry.hash);
+        const status = (entry.receipt?.status ?? '').toUpperCase();
+        const held = future(entry.futureId);
+        if (hash && status !== 'FAILURE' && !held.confirmedHashes.includes(hash)) held.confirmedHashes.push(hash);
+        break;
+      }
+      case 'DEPLOYMENT_EXECUTION_STATE_COMPLETE': {
+        const held = future(entry.futureId);
+        const address = entry.result?.type === 'SUCCESS' ? normalAddress(entry.result.address) : undefined;
+        if (address) held.address = address;
+        else if (held.deployment) delete held.address;
+        break;
+      }
+    }
+  }
+  if (known === 0) return null;
+  return { ...(chainId !== undefined ? { chainId } : {}), futures };
+}
+
+/** Pure: the journal beside an Ignition `deployed_addresses.json` (same folder). */
+export const ignitionJournalPathOf = (addressesPath: string): string =>
+  `${addressesPath.slice(0, addressesPath.length - IGNITION_ADDRESSES_FILE.length)}${IGNITION_JOURNAL_FILE}`;
+
+/** Pure: the `deployed_addresses.json` a path stands for: itself, or the one beside a journal. */
+export function ignitionAddressesPathOf(path: string): string {
+  if (path === IGNITION_JOURNAL_FILE || path.endsWith(`/${IGNITION_JOURNAL_FILE}`)) return `${path.slice(0, path.length - IGNITION_JOURNAL_FILE.length)}${IGNITION_ADDRESSES_FILE}`;
+  return path;
+}
+
+/** `Module#Contract`: the contract's future id after `#`, and the module's id before it (exact words, never reworded). */
+const ignitionKeyNames = (key: string): { name?: string; module?: string } => {
+  const hash = key.indexOf('#');
+  if (hash < 0) {
+    const whole = bounded(key);
+    return whole ? { name: whole } : {};
+  }
+  const name = bounded(key.slice(hash + 1));
+  const module = bounded(key.slice(0, hash));
+  return { ...(name ? { name } : {}), ...(module ? { module } : {}) };
+};
+
+/**
+ * One Hardhat Ignition deployment for `chainId` (2026-12-14): its `deployed_addresses.json` (`{ "Module#Contract": "0x…" }`,
+ * the chain its `chain-<id>` folder) and, when the repository keeps it, the `journal.jsonl` beside it. Null when the
+ * addresses file is not one, or the journal names another chain (a record that contradicts its folder is not trusted).
+ *
+ * **With the journal**, only an address a deployment future of the journal completed with — and that its own key in
+ * `deployed_addresses.json` maps to — is a contract the record made: it carries the future's confirmed transaction (else
+ * the ones it sent; one entry a hash, so every hash the journal names reaches the receipt check) and the account that sent
+ * it. Its names are every key's contract and module ids that map to it (a `contractAt` of the same address included: the
+ * record's own words for a contract it made) and the journal's artifact names. A `contractAt` of an address no deployment
+ * made, or a key the journal never names, is a mention, never a record. A contract named as a mock or test is dropped; a
+ * reference word ("Router", "Pool") is not, since the journal proves the module deployed it.
+ *
+ * **With no journal**, every entry is a record that names no transaction (`created: false`), named by its key alone, a
+ * mock, test or reference word dropped (the home reader's rule).
+ */
+export function parseIgnitionDeployment(addressesText: string, journalText: string | null, chainId: number): DeployedContract[] | null {
+  const parsed = ignitionSchema.safeParse(parseJson(addressesText));
+  if (!parsed.success) return null;
+  const entries = Object.entries(parsed.data)
+    .slice(0, 500)
+    .flatMap(([key, value]) => {
+      const address = normalAddress(value);
+      return address && key.length <= 300 ? [{ key, address }] : [];
+    });
+  if (journalText === null) {
+    const out: DeployedContract[] = [];
+    for (const { key, address } of entries) {
+      const { name, module } = ignitionKeyNames(key);
+      if (!name || isReferenceKey(name) || MOCK_NAME.test(name)) continue;
+      const names = [...new Set([name, ...(module ? [module] : [])])];
+      out.push({ address, created: false, contractName: name, names });
+    }
+    const byAddress = new Map<string, DeployedContract>();
+    for (const contract of out) {
+      const held = byAddress.get(contract.address);
+      byAddress.set(contract.address, held ? { ...held, names: [...new Set([...(held.names ?? []), ...(contract.names ?? [])])] } : contract);
+    }
+    return [...byAddress.values()];
+  }
+  const journal = parseIgnitionJournal(journalText);
+  if (!journal) return null;
+  if (journal.chainId !== undefined && journal.chainId !== chainId) return null;
+
+  // The addresses a deployment future made, by its own key in the addresses file.
+  const made = new Map<string, { futures: IgnitionFuture[] }>();
+  for (const { key, address } of entries) {
+    const future = journal.futures.get(key);
+    if (!future?.deployment || future.address !== address) continue;
+    const held = made.get(address) ?? { futures: [] };
+    held.futures.push(future);
+    made.set(address, held);
+  }
+  const out: DeployedContract[] = [];
+  for (const [address, { futures }] of made) {
+    const names: string[] = [];
+    const add = (value: string | undefined) => {
+      if (value && !names.includes(value)) names.push(value);
+    };
+    for (const future of futures) add(future.contractName);
+    for (const { key, address: mapped } of entries) {
+      if (mapped !== address) continue;
+      const { name, module } = ignitionKeyNames(key);
+      add(name);
+      add(module);
+      add(journal.futures.get(key)?.contractName);
+    }
+    const primary = futures[0]?.contractName ?? names[0];
+    if (!primary || MOCK_NAME.test(primary)) continue;
+    const deployers = [...new Set(futures.map((future) => future.from).filter((from): from is string => from !== undefined))];
+    const hashes = [...new Set(futures.flatMap((future) => (future.confirmedHashes.length > 0 ? future.confirmedHashes : future.sentHashes)))];
+    const base: DeployedContract = { address, created: true, contractName: primary, names, ...(deployers.length > 0 ? { deployers } : {}) };
+    if (hashes.length === 0) out.push(base);
+    for (const hash of hashes) out.push({ ...base, txHash: hash });
+  }
+  return out;
+}
+
 /* --------------------------------------------------- deployments*.json */
 
 const CHAIN_KEYS = ['chainId', 'chain_id', 'chainID', 'chain', 'networkId', 'network_id'] as const;

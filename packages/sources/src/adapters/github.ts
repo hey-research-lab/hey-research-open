@@ -290,7 +290,7 @@ export const githubSearchSchema = z.object({
   incomplete_results: z.boolean().optional(),
   items: z.array(
     githubRepoSchema.extend({
-      owner: z.object({ login: z.string() }).nullish(),
+      owner: z.object({ login: z.string(), type: z.string().nullish() }).nullish(),
       topics: z.array(z.string()).nullish(),
     }),
   ),
@@ -379,6 +379,10 @@ export function createGithubSearchAdapter(): SourceAdapter<GithubSearchInput, Gi
                 ...opt('latestPushAt', toDate(item.pushed_at)),
                 ...opt('createdAt', toDate(item.created_at)),
                 ...opt('stars', item.stargazers_count),
+                // Additive (2026-12-14, the topic seed pass): the main language and the owner's kind, as the repository read carries them.
+                ...opt('repoId', item.id),
+                ...opt('language', item.language ?? undefined),
+                ...opt('ownerType', item.owner?.type ?? undefined),
               })),
           }),
         },

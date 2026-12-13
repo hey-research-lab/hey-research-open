@@ -1,0 +1,175 @@
+{
+  "total_count": 119,
+  "incomplete_results": false,
+  "items": [
+    {
+      "id": 1490389863,
+      "full_name": "proofofian/x402-budget-conformance",
+      "owner": {
+        "login": "proofofian",
+        "type": "User"
+      },
+      "html_url": "https://github.com/proofofian/x402-budget-conformance",
+      "description": "Open conformance tests for AI agent spending limits on x402 payments (USDC on Base): per-payment caps, budgets, payee rules, validity windows and approval thresholds, scored on a local Anvil chain.",
+      "fork": false,
+      "homepage": null,
+      "language": "Python",
+      "archived": false,
+      "is_template": false,
+      "topics": [
+        "agent-payments",
+        "ai-agents",
+        "anvil",
+        "base",
+        "conformance-testing",
+        "eip-3009",
+        "python",
+        "spending-limits",
+        "usdc",
+        "x402"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-11T21:58:59Z",
+      "created_at": "2026-12-09T19:59:58Z",
+      "stargazers_count": 56
+    },
+    {
+      "id": 1489164147,
+      "full_name": "maxxingdotad/maxxing-contracts",
+      "owner": {
+        "login": "maxxingdotad",
+        "type": "User"
+      },
+      "html_url": "https://github.com/maxxingdotad/maxxing-contracts",
+      "description": "MAXXING token market contracts for EVM chains",
+      "fork": false,
+      "homepage": "https://maxxing.ad",
+      "language": "Solidity",
+      "archived": false,
+      "is_template": false,
+      "topics": [
+        "arc",
+        "avalanche",
+        "base",
+        "bnb-chain",
+        "defi",
+        "elysium",
+        "ethereum",
+        "evm",
+        "foundry",
+        "hyperevm",
+        "ink",
+        "monad",
+        "polygon",
+        "robinhood-chain",
+        "solidity",
+        "token-launchpad",
+        "uniswap-v4",
+        "uniswap-v4-hooks",
+        "world-chain"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-13T01:14:02Z",
+      "created_at": "2026-12-08T23:50:13Z",
+      "stargazers_count": 2
+    },
+    {
+      "id": 1487238186,
+      "full_name": "LMilfont/base-spring-boot-starter",
+      "owner": {
+        "login": "LMilfont",
+        "type": "User"
+      },
+      "html_url": "https://github.com/LMilfont/base-spring-boot-starter",
+      "description": "A Java Spring Boot Base (Coinbase) wrapper for EVMs.",
+      "fork": false,
+      "homepage": "https://base-treasury-ui.vercel.app/",
+      "language": "Java",
+      "archived": false,
+      "is_template": false,
+      "topics": [
+        "base",
+        "coinbase",
+        "evm",
+        "java",
+        "spring-boot",
+        "spring-boot-starter",
+        "usdc",
+        "web3j"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-11T18:27:08Z",
+      "created_at": "2026-12-07T15:30:19Z",
+      "stargazers_count": 1
+    },
+    {
+      "id": 1491797033,
+      "full_name": "stdlib-js/number-int64-base-mul",
+      "owner": {
+        "login": "stdlib-js",
+        "type": "Organization"
+      },
+      "html_url": "https://github.com/stdlib-js/number-int64-base-mul",
+      "description": "Multiply two 64-bit signed integers.",
+      "fork": false,
+      "homepage": "https://github.com/stdlib-js/stdlib",
+      "language": "JavaScript",
+      "archived": false,
+      "is_template": false,
+      "topics": [
+        "64-bit",
+        "base",
+        "int",
+        "int64",
+        "integer",
+        "javascript",
+        "mul",
+        "multiplication",
+        "multiply",
+        "node",
+        "node-js",
+        "nodejs",
+        "signed",
+        "stdlib",
+        "type",
+        "types",
+        "util",
+        "utilities",
+        "utility",
+        "utils"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-10T20:10:54Z",
+      "created_at": "2026-12-10T20:10:48Z",
+      "stargazers_count": 0
+    },
+    {
+      "id": 1487715073,
+      "full_name": "yolkolabs/contracts",
+      "owner": {
+        "login": "yolkolabs",
+        "type": "Organization"
+      },
+      "html_url": "https://github.com/yolkolabs/contracts",
+      "description": "Yolko smart contracts on Base: NFT collections that hold real tokenized stock. Source, tests, deploy scripts and bytecode verification.",
+      "fork": false,
+      "homepage": "https://yolko.xyz/protocol",
+      "language": "Solidity",
+      "archived": false,
+      "is_template": false,
+      "topics": [
+        "base",
+        "erc-721",
+        "foundry",
+        "nft",
+        "solidity",
+        "tokenized-stocks",
+        "yolko"
+      ],
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T23:38:32Z",
+      "created_at": "2026-12-07T23:19:18Z",
+      "stargazers_count": 0
+    }
+  ]
+}

@@ -47,6 +47,36 @@ export function anchorTomlMainnetPrograms(text: string): DeclaredProgram[] {
   return programs;
 }
 
+/** A declared program with the network table that names it (`mainnet`, `devnet`, `localnet`, `testnet`, …). */
+export type DeclaredNetworkProgram = DeclaredProgram & { network: string };
+
+/**
+ * Every program an `Anchor.toml` declares, on any network (2026-12-14, the topic seed pass for Solana): the
+ * `[programs.<network>]` tables' `name = "<id>"` lines, each with its network, case kept, ids decoding to 32 bytes,
+ * deduplicated by network and id. Read only to tell a repository that holds an Anchor program from one that does not; a
+ * devnet or localnet id is never a mainnet program (D5 reads {@link anchorTomlMainnetPrograms} alone).
+ */
+export function anchorTomlDeclaredPrograms(text: string): DeclaredNetworkProgram[] {
+  const programs: DeclaredNetworkProgram[] = [];
+  let network: string | null = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/#.*$/, '').trim();
+    if (line === '') continue;
+    const table = /^\[([^\]]+)\]$/.exec(line);
+    if (table) {
+      const name = table[1]!.trim();
+      network = /^programs\.[A-Za-z0-9_-]+$/.test(name) ? name.slice('programs.'.length) : null;
+      continue;
+    }
+    if (network === null) continue;
+    const entry = /^([A-Za-z0-9_-]+)\s*=\s*"([1-9A-HJ-NP-Za-km-z]{32,44})"$/.exec(line);
+    if (entry && decodeSolanaAddress(entry[2]!) && !programs.some((program) => program.network === network && program.id === entry[2])) {
+      programs.push({ network, name: entry[1]!, id: entry[2]! });
+    }
+  }
+  return programs;
+}
+
 const DECLARE_ID = /declare_id!\s*\(\s*"([1-9A-HJ-NP-Za-km-z]{32,44})"\s*\)/g;
 
 /** The ids a Rust source declares with `declare_id!("<id>")`, in order, deduplicated. */
