@@ -1,5 +1,6 @@
 'use client';
 
+import { flushSync } from 'react-dom';
 import {
   useCallback,
   useEffect,
@@ -937,7 +938,13 @@ export function TerminalChartInteractive({
       setWide(media.matches);
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    /*
+     * A resize renders at once (2026-12-13): the marks sit at percentages and move with the new width
+     * in the same layout, but each mark's target (`--hit-l`/`--hit-r`, `laneRooms`) is computed from
+     * the measured width. Rendered later, the targets keep the old width's room for a moment and two
+     * neighbours' targets overlap (the lane hit-zone e2e caught one press-zone like that).
+     */
+    const observer = new ResizeObserver(() => flushSync(measure));
     observer.observe(stage);
     media.addEventListener('change', measure);
     return () => {
