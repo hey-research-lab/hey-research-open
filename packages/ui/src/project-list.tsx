@@ -88,6 +88,7 @@ export function ProjectList({
   className,
   withPreview = true,
   hideStatus = false,
+  withKey = true,
 }: {
   children: ReactNode;
   caption: string;
@@ -95,6 +96,8 @@ export function ProjectList({
   withPreview?: boolean;
   /** The list holds one status: no Status column (each row is drawn with `hideStatus` too). */
   hideStatus?: boolean;
+  /** Draw the chart's key under the list; a page stacking several lists draws it once, under the last. */
+  withKey?: boolean;
 }) {
   return (
     <div className={cn('v2-list-wrap', className)}>
@@ -116,9 +119,11 @@ export function ProjectList({
         <tbody role="rowgroup">{children}</tbody>
       </table>
       {/* The chart's key, once a list, in words: what a dotted week and a flat tick mean. */}
-      <p className="v2-list-key" data-testid="ship-weeks-key">
-        {SHIP_WEEKS_KEY}
-      </p>
+      {withKey ? (
+        <p className="v2-list-key" data-testid="ship-weeks-key">
+          {SHIP_WEEKS_KEY}
+        </p>
+      ) : null}
     </div>
   );
 }
