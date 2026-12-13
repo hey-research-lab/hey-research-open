@@ -263,6 +263,19 @@ export function hostCanReadChain(id: number): boolean {
 }
 
 /**
+ * The non-EVM chains a host may show on public surfaces (`HEY_CHAINS_PUBLIC`): Algorand alone, public on the website by
+ * the founder's ruling of 2026-12-13 ("buat algorand public jugak"), web only — its pages name it by slug and CAIP-2,
+ * never by its internal key, and no machine surface reads it (`MACHINE_SURFACE_CHAINS`). Solana stays hidden: its public
+ * step is a separate ruling.
+ */
+export const NON_EVM_CHAINS_SHOWN: ReadonlySet<number> = new Set([ALGORAND_CHAIN_ID]);
+
+/** Whether a host may show a chain on public surfaces: every EVM chain, and a non-EVM chain only once a ruling shows it. */
+export function hostCanShowChain(id: number): boolean {
+  return isEvmChain(id) || NON_EVM_CHAINS_SHOWN.has(id);
+}
+
+/**
  * A rule asked about a chain it has no ruling for (multichain WP1.8, 2026-11-12). Every rule that decides who is a
  * builder on a chain, who is ranked against whom, or what a market measure means — the chain-evidence rule, the
  * chain-native predicate, the fingerprint markers, the Bitquery adapters — is ruled for Robinhood Chain alone until a

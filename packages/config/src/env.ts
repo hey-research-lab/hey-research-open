@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CHAIN_REGISTRY, chainById, hostCanReadChain, isEvmChain, type ChainSettings } from './chains';
+import { CHAIN_REGISTRY, chainById, hostCanReadChain, hostCanShowChain, type ChainSettings } from './chains';
 import { ROBINHOOD_CHAIN_ID } from './constants';
 import { isNearMainnetAccountId } from './near-account';
 import { isUrl, URL_MESSAGE, zod3Issues, ZOD_MESSAGES } from './zod-messages';
@@ -1148,8 +1148,9 @@ export const serverEnvSchema = z
     if (notReadable.length > 0) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'enabled'], message: `HEY_CHAINS_ENABLED names a chain HEY cannot read yet (not EVM): ${notReadable.join(', ')}` });
     }
-    // Shown is a separate ruling (2026-12-05): no non-EVM chain is public, so none may be named in HEY_CHAINS_PUBLIC.
-    const notEvmShown = shown.filter((id) => id !== home && !isEvmChain(id));
+    // Shown is a separate ruling (2026-12-05): a non-EVM chain may be named in HEY_CHAINS_PUBLIC only once a ruling shows it
+    // (`NON_EVM_CHAINS_SHOWN`: Algorand on the website since 2026-12-13; Solana stays refused).
+    const notEvmShown = shown.filter((id) => id !== home && !hostCanShowChain(id));
     if (notEvmShown.length > 0) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'public'], message: `HEY_CHAINS_PUBLIC names a non-EVM chain no ruling shows yet: ${notEvmShown.join(', ')}` });
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHAIN_REGISTRY, CHAIN_SLUGS, chainById, chainIdForDefillamaLabel, chainSettingsFor, configuredRpcUrls, enabledChains, homeChain, hostCanReadChain, isEvmChain, isPublicChain, NON_EVM_CHAINS_WITH_READ_LANES } from './chains';
+import { CHAIN_REGISTRY, CHAIN_SLUGS, chainById, chainIdForDefillamaLabel, chainSettingsFor, configuredRpcUrls, enabledChains, homeChain, hostCanReadChain, hostCanShowChain, isEvmChain, isPublicChain, NON_EVM_CHAINS_SHOWN, NON_EVM_CHAINS_WITH_READ_LANES } from './chains';
 import { ROBINHOOD_CHAIN_ID } from './constants';
 import { homeChainIdFromRawEnv, parseServerEnv, safeParseServerEnv } from './env';
 
@@ -189,6 +189,17 @@ describe('env.chains', () => {
     }
   });
 
+  it('lets a host show Algorand (founder 2026-12-13, web only) and no other non-EVM chain', () => {
+    expect([...NON_EVM_CHAINS_SHOWN]).toEqual([4160]);
+    expect(hostCanShowChain(4160)).toBe(true);
+    expect(hostCanShowChain(792703809)).toBe(false);
+    for (const id of [4663, 8453, 1, 56, 99901]) expect(hostCanShowChain(id), String(id)).toBe(true);
+    const env = parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: '4663,8453,1,56,99901,792703809,4160', HEY_CHAINS_PUBLIC: '4663,8453,1,56,99901,4160' });
+    expect(env.chains.public).toEqual([4663, 8453, 1, 56, 99901, 4160]);
+    expect(isPublicChain(env, 4160)).toBe(true);
+    expect(isPublicChain(env, 792703809)).toBe(false);
+  });
+
   it('accepts a list with spaces and duplicates, home first', () => {
     const env = parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: ' 8453 , 4663,8453', HEY_CHAINS_PUBLIC: '4663' });
     expect(env.chains.enabled).toEqual([4663, 8453]);
@@ -212,8 +223,8 @@ describe('env.chains', () => {
     [{ ETH_RPC_URL: 'not a url' }, 'ETH_RPC_URL'],
     // Solana is enabled hidden since 2026-12-05, never shown: public is a separate ruling.
     [{ HEY_CHAINS_ENABLED: '4663,792703809', HEY_CHAINS_PUBLIC: '4663,792703809' }, 'HEY_CHAINS_PUBLIC'],
-    // Algorand (2026-12-12) likewise: a host may enable it, never show it.
-    [{ HEY_CHAINS_ENABLED: '4663,4160', HEY_CHAINS_PUBLIC: '4663,4160' }, 'HEY_CHAINS_PUBLIC'],
+    // Algorand is shown on the website since 2026-12-13, but only once enabled.
+    [{ HEY_CHAINS_ENABLED: '4663', HEY_CHAINS_PUBLIC: '4663,4160' }, 'HEY_CHAINS_PUBLIC'],
   ])('refuses %o at boot, naming %s', (raw, variable) => {
     const result = safeParseServerEnv({ ...MINIMAL, ...raw });
     expect(result.ok).toBe(false);
