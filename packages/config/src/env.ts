@@ -1149,7 +1149,7 @@ export const serverEnvSchema = z
       context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'enabled'], message: `HEY_CHAINS_ENABLED names a chain HEY cannot read yet (not EVM): ${notReadable.join(', ')}` });
     }
     // Shown is a separate ruling (2026-12-05): a non-EVM chain may be named in HEY_CHAINS_PUBLIC only once a ruling shows it
-    // (`NON_EVM_CHAINS_SHOWN`: Algorand on the website since 2026-12-13; Solana stays refused).
+    // (`NON_EVM_CHAINS_SHOWN`: Algorand on the website since 2026-12-13, Solana since 2026-12-14).
     const notEvmShown = shown.filter((id) => id !== home && !hostCanShowChain(id));
     if (notEvmShown.length > 0) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'public'], message: `HEY_CHAINS_PUBLIC names a non-EVM chain no ruling shows yet: ${notEvmShown.join(', ')}` });

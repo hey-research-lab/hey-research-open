@@ -1,0 +1,133 @@
+{
+  "note": "Recorded read-only on 2026-12-14 UTC for the Solana Anchor.toml code-search lane: GitHub code search for \"programs.mainnet\" filename:Anchor.toml path:/ with Accept: application/vnd.github.text-match+json (per_page 100; GitHub counted 712 files), trimmed to six items and to the fields the code-search adapter reads, each with its text_matches fragments. A declared id is a lead, never evidence (D5 for Solana).",
+  "total_count": 712,
+  "incomplete_results": false,
+  "items": [
+    {
+      "name": "Anchor.toml",
+      "path": "Anchor.toml",
+      "html_url": "https://github.com/saber-hq/stable-swap/blob/39d5d4e0e844a009c83d37a3ce63d219fdba0bff/Anchor.toml",
+      "repository": {
+        "full_name": "saber-hq/stable-swap",
+        "html_url": "https://github.com/saber-hq/stable-swap",
+        "description": "🔁  StableSwap by Saber: an automated market maker for mean-reverting trading pairs.",
+        "fork": false,
+        "private": false,
+        "owner": {
+          "login": "saber-hq",
+          "type": "Organization"
+        }
+      },
+      "text_matches": [
+        {
+          "fragment": "cluster = \"localnet\"\nwallet = \"~/.config/solana/id.json\"\n\n[programs.mainnet]\nstable_swap = \"SSwpkEEcbUqx4vtoEByFjSkhKdCT862DNVb52nZg1UZ\"\n\n[programs.devnet]"
+        }
+      ]
+    },
+    {
+      "name": "Anchor.toml",
+      "path": "Anchor.toml",
+      "html_url": "https://github.com/0dotxyz/marginfi-v2/blob/ab1b0db381f66011db8e984b2a3774787d590517/Anchor.toml",
+      "repository": {
+        "full_name": "0dotxyz/marginfi-v2",
+        "html_url": "https://github.com/0dotxyz/marginfi-v2",
+        "description": null,
+        "fork": false,
+        "private": false,
+        "owner": {
+          "login": "0dotxyz",
+          "type": "Organization"
+        }
+      },
+      "text_matches": [
+        {
+          "fragment": "juplend_rewards_rate_model = \"jup7TthsMgcR9Y3L277b8Eo9uboVSmu1utkuXHNUKar\"\ntoken_metadata = \"metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s\"\n\n[programs.mainnet]\n# liquidity_incentive_program = \"LipsxuAkFkwa4RKNzn51wAsW7Dedzt1RNHMkTkDEZUW\"\nmarginfi = \"MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA\"\n"
+        }
+      ]
+    },
+    {
+      "name": "Anchor.toml",
+      "path": "Anchor.toml",
+      "html_url": "https://github.com/step-finance/reward-pool/blob/03e994526eedcd745586c17bf9ae36791cc3de40/Anchor.toml",
+      "repository": {
+        "full_name": "step-finance/reward-pool",
+        "html_url": "https://github.com/step-finance/reward-pool",
+        "description": "Staking Program",
+        "fork": false,
+        "private": false,
+        "owner": {
+          "login": "step-finance",
+          "type": "Organization"
+        }
+      },
+      "text_matches": [
+        {
+          "fragment": "#reward_pool = \"Dev9TukuTHwNmYm2NUcXQ9iuNL8UrP3TnZCj1Y7UjV18\"\n\n#[programs.testnet]\n#reward_pool = \"SRwd1XTVscKXu9nMU8f6MfEf9cAzGPmbMe69CFmHvAH\"\n\n#[programs.mainnet]\n#reward_pool = \"SRwd1XTVscKXu9nMU8f6MfEf9cAzGPmbMe69CFmHvAH\""
+        }
+      ]
+    },
+    {
+      "name": "Anchor.toml",
+      "path": "Anchor.toml",
+      "html_url": "https://github.com/redactedmeme/swarm/blob/a67996cf83c631d0775aa4ce38537762ac24cc34/Anchor.toml",
+      "repository": {
+        "full_name": "redactedmeme/swarm",
+        "html_url": "https://github.com/redactedmeme/swarm",
+        "description": "Multi-agent swarm with semantic memory, parallel consensus reasoning, autonomous orchestration, and hyperbolic kernel topology. LoreVault + vector persistence. CLI, Web UI, Telegram.",
+        "fork": false,
+        "private": false,
+        "owner": {
+          "login": "redactedmeme",
+          "type": "Organization"
+        }
+      },
+      "text_matches": [
+        {
+          "fragment": "[programs.devnet]\nmandala_settler = \"MANDALA11111111111111111111111111111111111111\"\n\n[programs.mainnet]\nmandala_settler = \"MANDALA11111111111111111111111111111111111111\"\n\n[registry]"
+        }
+      ]
+    },
+    {
+      "name": "Anchor.toml.template",
+      "path": "Anchor.toml.template",
+      "html_url": "https://github.com/Cycxyz/hello-verifiable/blob/2e48d2537675e2d5728b0aa9187cfef949f052f0/Anchor.toml.template",
+      "repository": {
+        "full_name": "Cycxyz/hello-verifiable",
+        "html_url": "https://github.com/Cycxyz/hello-verifiable",
+        "description": "Demo: env!()-injected declare_id with solana-verify reproducible build",
+        "fork": false,
+        "private": false,
+        "owner": {
+          "login": "Cycxyz",
+          "type": "User"
+        }
+      },
+      "text_matches": [
+        {
+          "fragment": "[programs.devnet]\nhello_verifiable = \"${PROGRAM_ID_HELLO}\"\n\n[programs.mainnet]\nhello_verifiable = \"${PROGRAM_ID_HELLO}\"\n\n[registry]"
+        }
+      ]
+    },
+    {
+      "name": "Anchor.toml",
+      "path": "Anchor.toml",
+      "html_url": "https://github.com/SolanaRemix/solana-terminal/blob/030a4c31101f3c992a848c80cd79cf1c1573e5ef/Anchor.toml",
+      "repository": {
+        "full_name": "SolanaRemix/solana-terminal",
+        "html_url": "https://github.com/SolanaRemix/solana-terminal",
+        "description": "Solana Leverage Terminal",
+        "fork": false,
+        "private": false,
+        "owner": {
+          "login": "SolanaRemix",
+          "type": "User"
+        }
+      },
+      "text_matches": [
+        {
+          "fragment": "smart_wallet = \"SW1tWa11et1111111111111111111111111111111111\"\nflashloan    = \"F1ash1oan1111111111111111111111111111111111\"\n\n[programs.mainnet]\nsmart_wallet = \"REPLACE_WITH_MAINNET_PROGRAM_ID\"\nflashloan    = \"REPLACE_WITH_MAINNET_PROGRAM_ID\"\n"
+        }
+      ]
+    }
+  ]
+}

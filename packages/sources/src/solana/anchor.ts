@@ -16,8 +16,14 @@ import { decodeSolanaAddress } from './base58';
 /** A declared program: the name the file gives it and its id, case kept. */
 export type DeclaredProgram = { name: string; id: string };
 
-/** The GitHub code-search queries of the `Anchor.toml` lane (D6 for Solana): mainnet ids only, never devnet. */
-export const SOLANA_ANCHOR_CODE_SEARCH_QUERIES = ['"[programs.mainnet]" filename:Anchor.toml'] as const;
+/**
+ * The GitHub code-search queries of the `Anchor.toml` lane (D6 for Solana; built 2026-12-14): mainnet ids only, never
+ * devnet. GitHub's code search ignores the brackets, and `"programs.mainnet"` matched 1,282 files on 2026-12-14 against
+ * 1,266 for `"[programs.mainnet]"`. The daily query is the same files at a repository's root (`path:/`): 712 files, 98 of
+ * the first 100 the root `Anchor.toml` the Solana program lane reads.
+ */
+export const SOLANA_ANCHOR_CODE_SEARCH_QUERIES = ['"programs.mainnet" filename:Anchor.toml'] as const;
+export const SOLANA_ANCHOR_CODE_SEARCH_DAILY_QUERIES = ['"programs.mainnet" filename:Anchor.toml path:/'] as const;
 
 /**
  * The programs an `Anchor.toml` declares for mainnet: the `[programs.mainnet]` table's `name = "<id>"` lines, until the
@@ -51,4 +57,18 @@ export function declaredProgramIds(source: string): string[] {
     if (decodeSolanaAddress(id) && !ids.includes(id)) ids.push(id);
   }
   return ids;
+}
+
+/**
+ * The mainnet programs named in the text GitHub's code search returned around its matches in one `Anchor.toml` (the
+ * text-match fragments, 2026-12-14): each fragment read as a piece of the file by {@link anchorTomlMainnetPrograms}, so
+ * only the lines under a `[programs.mainnet]` header the fragment itself shows count. A fragment cut before the first
+ * entry names nothing (never a guess). Ids deduplicated, case kept, each decoding to 32 bytes.
+ */
+export function anchorTomlFragmentsMainnetPrograms(fragments: readonly string[]): DeclaredProgram[] {
+  const programs: DeclaredProgram[] = [];
+  for (const fragment of fragments) {
+    for (const program of anchorTomlMainnetPrograms(fragment)) if (!programs.some((known) => known.id === program.id)) programs.push(program);
+  }
+  return programs;
 }

@@ -189,15 +189,22 @@ describe('env.chains', () => {
     }
   });
 
-  it('lets a host show Algorand (founder 2026-12-13, web only) and no other non-EVM chain', () => {
-    expect([...NON_EVM_CHAINS_SHOWN]).toEqual([4160]);
+  it('lets a host show Algorand (founder 2026-12-13) and Solana (founder 2026-12-14), each web only, and no other non-EVM chain', () => {
+    expect([...NON_EVM_CHAINS_SHOWN]).toEqual([4160, 792703809]);
     expect(hostCanShowChain(4160)).toBe(true);
-    expect(hostCanShowChain(792703809)).toBe(false);
+    expect(hostCanShowChain(792703809)).toBe(true);
     for (const id of [4663, 8453, 1, 56, 99901]) expect(hostCanShowChain(id), String(id)).toBe(true);
-    const env = parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: '4663,8453,1,56,99901,792703809,4160', HEY_CHAINS_PUBLIC: '4663,8453,1,56,99901,4160' });
-    expect(env.chains.public).toEqual([4663, 8453, 1, 56, 99901, 4160]);
+    // Every registered non-EVM chain a host may show is one a ruling named: a new one needs its own web ruling.
+    for (const slug of CHAIN_SLUGS) {
+      const id = CHAIN_REGISTRY[slug].id;
+      if (!isEvmChain(id)) expect(hostCanShowChain(id), slug).toBe(NON_EVM_CHAINS_SHOWN.has(id));
+    }
+    const env = parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: '4663,8453,1,56,99901,792703809,4160', HEY_CHAINS_PUBLIC: '4663,8453,1,56,99901,4160,792703809' });
+    expect(env.chains.public).toEqual([4663, 8453, 1, 56, 99901, 4160, 792703809]);
     expect(isPublicChain(env, 4160)).toBe(true);
-    expect(isPublicChain(env, 792703809)).toBe(false);
+    expect(isPublicChain(env, 792703809)).toBe(true);
+    const algorandOnly = parseServerEnv({ ...MINIMAL, HEY_CHAINS_ENABLED: '4663,792703809,4160', HEY_CHAINS_PUBLIC: '4663,4160' });
+    expect(isPublicChain(algorandOnly, 792703809)).toBe(false);
   });
 
   it('accepts a list with spaces and duplicates, home first', () => {
@@ -221,8 +228,8 @@ describe('env.chains', () => {
     [{ HEY_CHAINS_ENABLED: '4663,8453', HEY_CHAINS_PUBLIC: '8453' }, 'HEY_CHAINS_PUBLIC'],
     [{ BASE_RPC_URL: 'not a url' }, 'BASE_RPC_URL'],
     [{ ETH_RPC_URL: 'not a url' }, 'ETH_RPC_URL'],
-    // Solana is enabled hidden since 2026-12-05, never shown: public is a separate ruling.
-    [{ HEY_CHAINS_ENABLED: '4663,792703809', HEY_CHAINS_PUBLIC: '4663,792703809' }, 'HEY_CHAINS_PUBLIC'],
+    // Solana is shown on the website since 2026-12-14, but only once enabled.
+    [{ HEY_CHAINS_ENABLED: '4663', HEY_CHAINS_PUBLIC: '4663,792703809' }, 'HEY_CHAINS_PUBLIC'],
     // Algorand is shown on the website since 2026-12-13, but only once enabled.
     [{ HEY_CHAINS_ENABLED: '4663', HEY_CHAINS_PUBLIC: '4663,4160' }, 'HEY_CHAINS_PUBLIC'],
   ])('refuses %o at boot, naming %s', (raw, variable) => {

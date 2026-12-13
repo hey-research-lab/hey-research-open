@@ -35,6 +35,8 @@ const codeHitSchema = z.object({
     private: z.boolean().optional(),
     owner: z.object({ login: z.string(), type: z.string().nullish() }).nullish(),
   }),
+  /** Present only when the request asked for text matches ({@link GithubCodeSearchInput.textMatches}). */
+  text_matches: z.array(z.object({ fragment: z.string().nullish() })).nullish(),
 });
 
 export const githubCodeSearchSchema = z.object({
@@ -55,6 +57,12 @@ export type GithubCodeHit = {
   /** A fork carries the upstream's files; it says nothing about this owner. */
   isFork: boolean;
   ownerType?: string;
+  /**
+   * The text around each match in the file, as GitHub's text-match media type returns it (2026-12-14, Solana's
+   * `Anchor.toml` lane): a few lines of the file itself, read with the search and costing no request. Present only when
+   * the request asked for them; a fragment is a piece of the file, never the whole of it.
+   */
+  fragments?: string[];
 };
 
 export type GithubCodeSearchPage = {
@@ -73,6 +81,11 @@ export type GithubCodeSearchInput = {
   /** 1-based; GitHub serves at most ten pages of a hundred. */
   page?: number;
   perPage?: number;
+  /**
+   * Ask for GitHub's text-match media type (`application/vnd.github.text-match+json`, 2026-12-14): each hit carries the
+   * fragments of the file around its matches. Off by default, so every other caller's request is unchanged.
+   */
+  textMatches?: boolean;
 };
 
 /** Code search results change slowly and cost a scarce request; an hour is conservative. */
@@ -98,7 +111,7 @@ export function createGithubCodeSearchAdapter(): SourceAdapter<GithubCodeSearchI
         {
           url,
           headers: {
-            accept: 'application/vnd.github+json',
+            accept: input.textMatches === true ? 'application/vnd.github.text-match+json' : 'application/vnd.github+json',
             'x-github-api-version': '2022-11-28',
             authorization: `Bearer ${input.token}`,
           },
@@ -129,6 +142,9 @@ export function createGithubCodeSearchAdapter(): SourceAdapter<GithubCodeSearchI
                 ...opt('fileUrl', item.html_url),
                 ...opt('description', item.repository.description ?? undefined),
                 ...opt('ownerType', item.repository.owner?.type ?? undefined),
+                ...(input.textMatches === true && item.text_matches
+                  ? { fragments: item.text_matches.flatMap((match) => (typeof match.fragment === 'string' ? [match.fragment] : [])) }
+                  : {}),
               })),
           }),
         },

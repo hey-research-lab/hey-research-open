@@ -263,12 +263,12 @@ export function hostCanReadChain(id: number): boolean {
 }
 
 /**
- * The non-EVM chains a host may show on public surfaces (`HEY_CHAINS_PUBLIC`): Algorand alone, public on the website by
- * the founder's ruling of 2026-12-13 ("buat algorand public jugak"), web only — its pages name it by slug and CAIP-2,
- * never by its internal key, and no machine surface reads it (`MACHINE_SURFACE_CHAINS`). Solana stays hidden: its public
- * step is a separate ruling.
+ * The non-EVM chains a host may show on public surfaces (`HEY_CHAINS_PUBLIC`): Algorand, public on the website by the
+ * founder's ruling of 2026-12-13 ("buat algorand public jugak"), and Solana, by the founder's ruling of 2026-12-14 ("okay
+ * buat semua sekali"), each web only — its pages name it by slug and CAIP-2, never by its internal key, and no machine
+ * surface reads it (`MACHINE_SURFACE_CHAINS`).
  */
-export const NON_EVM_CHAINS_SHOWN: ReadonlySet<number> = new Set([ALGORAND_CHAIN_ID]);
+export const NON_EVM_CHAINS_SHOWN: ReadonlySet<number> = new Set([ALGORAND_CHAIN_ID, SOLANA_CHAIN_ID]);
 
 /** Whether a host may show a chain on public surfaces: every EVM chain, and a non-EVM chain only once a ruling shows it. */
 export function hostCanShowChain(id: number): boolean {

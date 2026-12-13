@@ -92,3 +92,29 @@ describe('GitHub code search for a token contract (coverage audit, 2026-09-30)',
     expect(result.data?.hits[3]?.isFork).toBe(true);
   });
 });
+
+describe('GitHub code search with text matches (2026-12-14, Solana’s Anchor.toml lane)', () => {
+  const adapter = createGithubCodeSearchAdapter();
+  const query = '"programs.mainnet" filename:Anchor.toml path:/';
+
+  it('asks for the text-match media type only when told to, and keeps each hit’s fragments', async () => {
+    const stub = stubFetch({ status: 200, body: readFixture('github-code-search-anchor-text-match.json') });
+    const result = await adapter.fetch({ query, token: 'ghp_test', textMatches: true }, testContext({ fetchImpl: stub.fetchImpl }));
+    expect((stub.requests[0]?.init?.headers as Record<string, string>).accept).toBe('application/vnd.github.text-match+json');
+    expect(hasData(result)).toBe(true);
+    expect(result.data?.totalCount).toBe(712);
+    const saber = result.data?.hits.find((hit) => hit.fullName === 'saber-hq/stable-swap');
+    expect(saber?.path).toBe('Anchor.toml');
+    expect(saber?.fragments).toHaveLength(1);
+    expect(saber?.fragments?.[0]).toContain('[programs.mainnet]\nstable_swap = "SSwpkEEcbUqx4vtoEByFjSkhKdCT862DNVb52nZg1UZ"');
+    // The template file the filename filter also matched is returned as GitHub named it; the caller judges its path.
+    expect(result.data?.hits.map((hit) => hit.path)).toContain('Anchor.toml.template');
+  });
+
+  it('keeps the old request and hit shape when text matches are not asked for', async () => {
+    const stub = stubFetch({ status: 200, body: readFixture('github-code-search-anchor-text-match.json') });
+    const result = await adapter.fetch({ query, token: 'ghp_test' }, testContext({ fetchImpl: stub.fetchImpl }));
+    expect((stub.requests[0]?.init?.headers as Record<string, string>).accept).toBe('application/vnd.github+json');
+    expect(result.data?.hits.every((hit) => hit.fragments === undefined)).toBe(true);
+  });
+});
