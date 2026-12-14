@@ -27,9 +27,15 @@ export const RECORD_AGE_DEFINITION =
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 
-/** Whole UTC days from the record's start to `now`; never below 0 (a ship dated ahead of HEY's clock reads 0). */
+const utcDay = (date: Date): number => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+
+/**
+ * Calendar UTC days from the record's start to `now`: today's UTC date less the first ship's UTC date (a first ship on 12 Dec
+ * reads 2 days on 14 Dec, whatever the hour; live-site audit, 14 Dec 2026), so the count matches the dates a reader sees.
+ * 0 on the start's own day, never below 0 (a ship dated ahead of HEY's clock reads 0).
+ */
 export function recordAgeDays(startedAt: Date, now: Date): number {
-  return Math.max(0, Math.floor((now.getTime() - startedAt.getTime()) / DAY_MS));
+  return Math.max(0, Math.round((utcDay(now) - utcDay(startedAt)) / DAY_MS));
 }
 
 /** "29 Nov 2026", UTC. */
@@ -40,7 +46,7 @@ export function recordStartDay(startedAt: Date): string {
 const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /**
- * The span in plain words: days under 60 ("under a day", "1 day", "15 days"), months under two years ("4 months"),
+ * The span in plain words: days under 60 ("under a day" on the start's own UTC day, "1 day", "15 days"), months under two years ("4 months"),
  * years after ("3 years"). Whole units, rounded down, so the words never claim more record than HEY holds.
  */
 export function recordAgeSpan(days: number): string {

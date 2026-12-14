@@ -615,7 +615,7 @@ export type HeyProjectSnapshot = {
     builderSourcesUnavailable: HeyBuilderSourcesUnavailable | null;
     /**
      * How old HEY's record of the project's building is (2026-12-14, additive): `recordStartedAt` is the date of the earliest
-     * ship HEY counts as building, `recordDays` the whole days from it to the answer, `recordWeeks` the distinct UTC ISO
+     * ship HEY counts as building, `recordDays` the calendar UTC days from its date to the answer's, `recordWeeks` the distinct UTC ISO
      * weeks holding a counted ship. With no counted ship the first two are `null` and `recordWithheld` says why
      * (`HEY_RECORD_AGE_WITHHELD_REASONS`: `no_counted_ship`) — never 0 days. It describes HEY's record, never the project.
      */

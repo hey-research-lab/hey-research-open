@@ -13,7 +13,7 @@ export const PROOF_OF_SHIP_TIE_KINDS = ['wallet_claim', 'token_deployer'] as con
 export type ProofOfShipTieKind = (typeof PROOF_OF_SHIP_TIE_KINDS)[number];
 
 export const PROOF_OF_SHIP_TIE_KIND_WORDS: Readonly<Record<ProofOfShipTieKind, string>> = {
-  wallet_claim: 'The signer of a verified wallet-signature claim for the project’s tracked token',
+  wallet_claim: 'The signer of the project’s ownership proof for its tracked token',
   token_deployer: 'The tracked token’s recorded deployer',
 };
 

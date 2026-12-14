@@ -5,9 +5,13 @@ import { RECORD_AGE_DEFINITION, RECORD_AGE_WITHHELD_REASONS, RECORD_AGE_WITHHELD
 const now = new Date('2026-12-14T12:00:00Z');
 
 describe('the record age words (2026-12-14)', () => {
-  it('counts whole UTC days from the first counted ship, never below 0', () => {
+  it('counts calendar UTC days from the first counted ship, never below 0', () => {
     expect(recordAgeDays(new Date('2026-11-29T08:00:00Z'), now)).toBe(15);
     expect(recordAgeDays(new Date('2026-12-14T11:00:00Z'), now)).toBe(0);
+    // Live-site audit, 14 Dec 2026: a first ship on 12 Dec at 12:34 UTC read "1 day" at 08:00 on 14 Dec; it is 2 calendar days.
+    expect(recordAgeDays(new Date('2026-12-12T12:34:00Z'), new Date('2026-12-14T08:00:00Z'))).toBe(2);
+    expect(recordAgeDays(new Date('2026-12-13T23:59:00Z'), new Date('2026-12-14T00:01:00Z'))).toBe(1);
+    expect(recordAgeDays(new Date('2026-12-14T00:00:00Z'), new Date('2026-12-14T23:59:59Z'))).toBe(0);
     // A ship dated ahead of HEY's clock (inside the scorer's tolerance) never reads as a negative record.
     expect(recordAgeDays(new Date('2026-12-15T06:00:00Z'), now)).toBe(0);
   });
