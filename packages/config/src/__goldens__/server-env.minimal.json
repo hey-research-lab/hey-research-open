@@ -237,6 +237,9 @@
   "indexNow": {
     "key": "[undefined]"
   },
+  "softwareHeritage": {
+    "enabled": false
+  },
   "datasets": {
     "dir": "[undefined]"
   },

@@ -20,6 +20,7 @@ export * from './activity-words';
 export * from './research-level-words';
 export * from './withheld-words';
 export * from './verification-words';
+export * from './archive-words';
 export * from './x-account-words';
 export * from './launch-origin-words';
 export * from './chain-words';

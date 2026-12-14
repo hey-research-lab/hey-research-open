@@ -27,7 +27,9 @@
     "./api-words": "./src/api-words.ts",
     "./proof-of-ship-words": "./src/proof-of-ship-words.ts",
     "./market-integrity-words": "./src/market-integrity-words.ts",
-    "./context-reason-words": "./src/context-reason-words.ts"
+    "./context-reason-words": "./src/context-reason-words.ts",
+    "./record-age-words": "./src/record-age-words.ts",
+    "./archive-words": "./src/archive-words.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

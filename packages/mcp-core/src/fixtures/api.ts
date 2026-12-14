@@ -212,6 +212,7 @@ export const snapshot: HeyProjectSnapshot = {
     cadence: { state: 'INSUFFICIENT_RELEASES' },
     hasBuilderSource: true,
     builderSourcesUnavailable: null,
+    ownAccountsGone: null,
   },
   market: {
     valuationWithheld: 'liquidity_removed',

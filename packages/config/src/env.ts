@@ -1047,6 +1047,15 @@ export const serverEnvSchema = z
     }),
 
     /**
+     * Software Heritage "Save code now" (2026-12-14, founder "okay proceed": the record survives deletion): the worker asks
+     * the public code archive to save each published project's own GitHub repository HEY has read. Anonymous, no key.
+     * Off unless `HEY_SOFTWARE_HERITAGE_ENABLED` is exactly "true".
+     */
+    softwareHeritage: z.object({
+      enabled: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
+    }),
+
+    /**
      * The public dataset snapshot's volume (2026-10-14, growth plan A3,
      * docs/DATASETS.md): written by the worker, read by the `/data` route and
      * page. Unset means the compose default, `/var/lib/hey/datasets`.
@@ -1403,6 +1412,9 @@ function shapeEnv(raw: RawEnv) {
     indexNow: {
       key: raw.INDEXNOW_KEY,
     },
+    softwareHeritage: {
+      enabled: raw.HEY_SOFTWARE_HERITAGE_ENABLED,
+    },
     datasets: {
       dir: raw.HEY_DATASETS_DIR,
     },
@@ -1553,6 +1565,7 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'searchConsole.credentialsJson': 'GOOGLE_SEARCH_CONSOLE_CREDENTIALS',
   'searchConsole.site': 'GOOGLE_SEARCH_CONSOLE_SITE',
   'indexNow.key': 'INDEXNOW_KEY',
+  'softwareHeritage.enabled': 'HEY_SOFTWARE_HERITAGE_ENABLED',
   'datasets.dir': 'HEY_DATASETS_DIR',
   'webhooks.masterKey': 'WEBHOOK_MASTER_KEY',
   'webhooks.denyAddresses': 'WEBHOOK_DENY_ADDRESSES',

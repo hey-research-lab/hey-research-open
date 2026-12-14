@@ -224,9 +224,18 @@ export function ProjectListRow({ project, weeks, now, disclosure, preview, hideS
                 {emailSafe(shipWhat.what)}
               </span>
             ) : null}
-            <time dateTime={facts.latest.at} className="v2-row-ship-age" data-testid="row-last-ship">
-              {facts.latest.live !== undefined ? <RelativeTimeText at={facts.latest.at} initial={facts.latest.when} prefix={facts.latest.live} /> : facts.latest.when}
-            </time>
+            <span className="v2-row-ship-age">
+              <time dateTime={facts.latest.at} data-testid="row-last-ship">
+                {facts.latest.live !== undefined ? <RelativeTimeText at={facts.latest.at} initial={facts.latest.when} prefix={facts.latest.live} /> : facts.latest.when}
+              </time>
+              {/* How old HEY's record of the building is (2026-12-14): on the age's own line, so the row keeps its height. */}
+              {facts.record ? (
+                <span data-testid="row-record-age" title={facts.record.title}>
+                  {' · '}
+                  {facts.record.short}
+                </span>
+              ) : null}
+            </span>
           </>
         ) : (
           // HEY's record holds no counted ship: a reading of the record, never "never shipped".

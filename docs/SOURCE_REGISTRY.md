@@ -293,6 +293,25 @@ feed: display and context only.
 
 Display only on `/stock-tokens` and the token's address page (`packages/domain/src/stock-tokens/bitgo.ts`,
 `chainlink.ts`); unknown reads "not read yet", never "no".
+### Software Heritage "Save code now" (2026-12-14, founder "okay proceed": the record survives deletion)
+
+**Implemented, OFF until `HEY_SOFTWARE_HERITAGE_ENABLED=true`.** `ARCHIVE_REPOSITORIES` (hourly) asks the public code
+archive to save each published page's own counting GitHub repository HEY has read (any chain), once, again a week after
+a failed save, and again after new counted building more than 30 days after the last request; then reads the pending
+requests' state. Anonymous calls to `archive.softwareheritage.org/api/1/origin/save/git/url/<origin>/` (POST) and
+`/api/1/origin/save/<id>/` (GET), adapter `software-heritage.ts`, fixtures `software-heritage-save-request.json`
+(recorded 2026-12-14) and `software-heritage-save-request-pending.json` (the same object as a POST answers it).
+
+- **Rate limits, measured 2026-12-14:** `X-RateLimit-Limit: 120` an hour on the save scope (GET by id and by origin),
+  700 a minute on `visit/latest`; swh-web's own settings give the save scope `{"default": "120/h", "POST": "10/h"}` for
+  an anonymous caller, keyed by IP.
+- **HEY's budgets:** `software-heritage` 100 a day, paced at four an hour (saves); `software-heritage-status` 600 a day,
+  paced at thirty an hour (state reads). Authority `software_heritage_archive`: context only.
+- Kept in `repo_archive_saves` (request id, HEY's state PENDING/ARCHIVED/FAILED/REJECTED, the archive's own words, the
+  visit's date, the snapshot SWHID). Display only: the project page's line under "stopped answering", the source row's
+  "Archived <date>" link and the evidence receipt's `archive` (`/evidence/<id>`, `/api/evidence/{id}`) link the archive's
+  public browse page, never fetched at render. `pnpm data:repo-archive --dry-run|--apply [--limit N]` backfills.
+
 ### Launch factories added 2026-09-04 (on-chain)
 
 Every launchpad below is indexed the way Pons is: `eth_getLogs` on a factory

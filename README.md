@@ -515,6 +515,14 @@ a FACT either cites typed evidence ids or names a basis no evidence id can cite 
 reading, a usage reading, HEY's own registry record, a field of the canonical read, the change
 ledger or a coverage state. A FACT with neither is never published as a FACT.
 
+## The record survives deletion (2026-12-14)
+
+When HEY reads a project's own GitHub repository it asks Software Heritage, the public archive of source code, to save
+it. If the team later deletes the repository or makes it private, the project page keeps the ships HEY counted with
+their original links and links the archive's dated copy, on the page, the repository's source row and the ship's
+evidence receipt (`archive`). Anonymous, a few saves an hour, off unless `HEY_SOFTWARE_HERITAGE_ENABLED=true`; it
+decides nothing.
+
 ## A site's own script can name its token (2026-11-09)
 
 When a project's homepage HTML does not name its token's contract, HEY reads up to eight of the site's own script files

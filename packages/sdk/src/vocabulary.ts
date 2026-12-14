@@ -254,6 +254,12 @@ export const HEY_SCAN_UNAVAILABLE_REASONS: readonly string[] = ['caller_allowanc
  */
 export const HEY_SOURCE_TERMS_WITHHELD_REASONS: readonly string[] = ['source_terms'];
 
+/**
+ * Why a project has no record start (2026-12-14): `recordWithheld` beside a null `recordStartedAt` and `recordDays` — HEY
+ * holds no counted building ship yet. Never 0 days. Display only.
+ */
+export const HEY_RECORD_AGE_WITHHELD_REASONS: readonly string[] = ['no_counted_ship'];
+
 /** What ties a Proof of Ship payout address (`ties[].kind`). */
 export const HEY_PROOF_OF_SHIP_TIE_KINDS: readonly string[] = ['wallet_claim', 'token_deployer'];
 

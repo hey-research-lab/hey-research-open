@@ -123,6 +123,97 @@ const LIQUIDITY_GONE_CLAUSE: Readonly<Record<string, string>> = {
 };
 
 /**
+ * A team's own accounts HEY can no longer read (2026-12-14, founder "okay proceed", after Elyra deleted its X account and
+ * HEY's page did not say so), as the read layer carries them (`ownAccountsGoneFactsSql`): the page's own official X
+ * account that HEY once confirmed as the project's own and later read NOT_FOUND or SUSPENDED — never one never confirmed,
+ * never one a moderator, a reassignment or HEY itself holds, never one HEY found by name — dated by the first read in
+ * that state; its own website confirmed gone (NOT_FOUND or DNS_UNRESOLVED on two
+ * reads at least six hours apart), dated by the first gone read; and, beside them, whether a builder source HEY reads
+ * still answers. Display only: it decides nothing.
+ */
+export type OwnAccountsGone = {
+  /** An account HEY once confirmed as the project's own and later read gone; `since` the first read in that state. */
+  x?: { state: 'NOT_FOUND' | 'SUSPENDED'; since: Date | string } | null | undefined;
+  website?: { errorKind: 'NOT_FOUND' | 'DNS_UNRESOLVED'; since: Date | string } | null | undefined;
+  /** A builder source HEY reads still answers: `repository` when each one answering is a repository. */
+  buildingAnswering?: 'repository' | 'builder_source' | null | undefined;
+};
+
+/** Whether the facts name anything gone (an X account or a website), so the line reads them. */
+export const ownAccountsGoneHolds = (accounts: OwnAccountsGone | null | undefined): accounts is OwnAccountsGone =>
+  Boolean(accounts && (accounts.x || accounts.website));
+
+const X_GONE_WORDS: Readonly<Record<string, string>> = { NOT_FOUND: 'X account not found', SUSPENDED: 'X account suspended' };
+const WEBSITE_GONE_WORDS: Readonly<Record<string, string>> = { NOT_FOUND: 'website not found', DNS_UNRESOLVED: 'website name no longer resolves' };
+
+const toDate = (value: Date | string): Date => (value instanceof Date ? value : new Date(value));
+
+/**
+ * The "what HEY can no longer read" form of the line (2026-12-14): each own source that stopped answering with the day HEY
+ * first read it so, grouped by day, oldest first; and a builder source still answering when one does.
+ *
+ *   full:  "Since 14 Dec: X account not found · repository still answering"
+ *          "Since 3 Dec: repository stopped answering · since 14 Dec: X account not found"
+ *   short: "X account not found since 14 Dec" / "Repository not answering since 3 Dec · X account not found since 14 Dec"
+ *
+ * The year shows only when it is not `now`'s. What HEY read and when, never why.
+ */
+function ownSourcesGoneLine(input: {
+  gone?: BuilderSourcesUnavailable | null | undefined;
+  accounts: OwnAccountsGone;
+  form: 'full' | 'short';
+  market?: { status: string | null | undefined; since?: Date | string | null | undefined } | null | undefined;
+  now: Date;
+}): string | null {
+  const year = input.now.getUTCFullYear();
+  const dayOf = (value: Date | string): string | null => {
+    const at = toDate(value);
+    if (Number.isNaN(at.getTime())) return null;
+    return utcDayWords(at, at.getUTCFullYear() !== year);
+  };
+  type Item = { words: string; short: string; at: Date | null; day: string | null };
+  const items: Item[] = [];
+  const gone = input.gone;
+  if (gone) {
+    const count = Math.max(1, Math.floor(gone.sourceCount));
+    const subject = gone.repositoriesOnly === true ? (count === 1 ? 'repository' : `${count} repositories`) : count === 1 ? 'builder source' : `${count} builder sources`;
+    const at = toDate(gone.since);
+    items.push({ words: `${subject} stopped answering`, short: `${subject} not answering`, at: Number.isNaN(at.getTime()) ? null : at, day: dayOf(gone.since) });
+  }
+  const { x, website } = input.accounts;
+  if (x && Object.hasOwn(X_GONE_WORDS, x.state)) {
+    const at = toDate(x.since);
+    items.push({ words: X_GONE_WORDS[x.state]!, short: X_GONE_WORDS[x.state]!, at: Number.isNaN(at.getTime()) ? null : at, day: dayOf(x.since) });
+  }
+  if (website && Object.hasOwn(WEBSITE_GONE_WORDS, website.errorKind)) {
+    const at = toDate(website.since);
+    items.push({ words: WEBSITE_GONE_WORDS[website.errorKind]!, short: WEBSITE_GONE_WORDS[website.errorKind]!, at: Number.isNaN(at.getTime()) ? null : at, day: dayOf(website.since) });
+  }
+  const dated = items.filter((item): item is Item & { at: Date; day: string } => item.at !== null && item.day !== null);
+  if (dated.length === 0) return null;
+  dated.sort((a, b) => a.at.getTime() - b.at.getTime());
+  const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+  if (input.form === 'short') return capital(dated.map((item) => `${item.short} since ${item.day}`).join(' · '));
+
+  const groups: { day: string; words: string[] }[] = [];
+  for (const item of dated) {
+    const last = groups[groups.length - 1];
+    if (last && last.day === item.day) last.words.push(item.words);
+    else groups.push({ day: item.day, words: [item.words] });
+  }
+  const parts = groups.map((group) => `since ${group.day}: ${group.words.join(' · ')}`);
+  // The liquidity fact rides only beside the building fact (Rule B of 2026-11-11, UI rule 5).
+  const status = input.market?.status;
+  const clause = gone && status && Object.hasOwn(LIQUIDITY_GONE_CLAUSE, status) ? LIQUIDITY_GONE_CLAUSE[status]! : undefined;
+  const marketDay = clause && input.market?.since ? dayOf(input.market.since) : null;
+  if (clause) parts.push(`${clause.charAt(0).toLowerCase()}${clause.slice(1)}${marketDay ? ` since ${marketDay}` : ''}`);
+  const answering = !gone && input.accounts.buildingAnswering;
+  if (answering) parts.push(`${answering === 'repository' ? 'repository' : 'builder source'} still answering`);
+  return capital(parts.join(' · '));
+}
+
+/**
  * Rule B of 2026-11-11 (display only, a private HEY record §3): the one dated line a page shows
  * when every own builder source stopped answering, the one function every surface prints it through (UI rule 15) —
  * the page header (`form: 'full'`), the card and the list row (`form: 'short'`), the Telegram card, the API, the MCP
@@ -138,13 +229,23 @@ const LIQUIDITY_GONE_CLAUSE: Readonly<Record<string, string>> = {
  * decides nothing. Null when the date does not parse.
  */
 export function builderSourcesGoneLine(input: {
-  gone: BuilderSourcesUnavailable;
+  gone?: BuilderSourcesUnavailable | null | undefined;
+  /**
+   * The team's own accounts HEY can no longer read (2026-12-14): when one is gone the line names each own source that
+   * stopped answering with its day ("Since 14 Dec: X account not found · repository still answering"); otherwise the
+   * line is the 2026-11-11 building line, word for word.
+   */
+  accounts?: OwnAccountsGone | null | undefined;
   form?: 'full' | 'short';
   /** The tracked token's market status, and when HEY first read it in that status (the market's own transition date). */
   market?: { status: string | null | undefined; since?: Date | string | null | undefined } | null | undefined;
   now?: Date;
 }): string | null {
+  if (ownAccountsGoneHolds(input.accounts)) {
+    return ownSourcesGoneLine({ gone: input.gone, accounts: input.accounts, form: input.form ?? 'full', market: input.market, now: input.now ?? new Date() });
+  }
   const { gone } = input;
+  if (!gone) return null;
   const count = Math.max(1, Math.floor(gone.sourceCount));
   const repositories = gone.repositoriesOnly === true;
   if (input.form === 'short') {

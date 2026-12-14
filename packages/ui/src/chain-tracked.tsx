@@ -48,6 +48,11 @@ export type ChainTrackedProject = {
   /** A muted line under the standing (what is not measured on that chain). */
   standingNote?: string | undefined;
   latestShip: { title: string; href: string | null; at: string; when: string; day?: string | undefined } | null;
+  /**
+   * How old HEY's record of the page's building on this chain is (2026-12-14, `cardRecordAge`'s words): the full line on
+   * the card, the short span beside the ship's age in a row. Absent with no counted ship there. Display only.
+   */
+  record?: { line: string; compact: string; short: string; title: string } | undefined;
   /** The words the empty market cells carry where the chain's market is not read (D7; 2026-12-10, C-12). */
   marketNotMeasured?: string | undefined;
   weeks: ShipWeekSeriesData | undefined;
@@ -174,9 +179,22 @@ export function ChainTrackedListRow({ project, previewCell = false }: { project:
         {ship ? (
           <>
             <Ship ship={ship}>{ship.title}</Ship>
-            <time dateTime={ship.at} className="v2-row-ship-age" data-testid="row-last-ship" {...(ship.day ? { title: ship.day } : {})}>
-              {ship.when}
-            </time>
+            {project.record ? (
+              <span className="v2-row-ship-age">
+                <time dateTime={ship.at} data-testid="row-last-ship" {...(ship.day ? { title: ship.day } : {})}>
+                  {ship.when}
+                </time>
+                {/* How old HEY's record of the building on this chain is (2026-12-14): on the age's line, so the row keeps its height. */}
+                <span data-testid="row-record-age" title={project.record.title}>
+                  {' · '}
+                  {project.record.short}
+                </span>
+              </span>
+            ) : (
+              <time dateTime={ship.at} className="v2-row-ship-age" data-testid="row-last-ship" {...(ship.day ? { title: ship.day } : {})}>
+                {ship.when}
+              </time>
+            )}
           </>
         ) : (
           <span className="v2-row-ship-age">No counted ship on record</span>
@@ -228,6 +246,11 @@ export function ChainTrackedCard({ project, className }: { project: ChainTracked
             <time dateTime={ship.at} data-testid="card-last-ship" className="whitespace-nowrap tabular-nums text-hey-muted" {...(ship.day ? { title: ship.day } : {})}>
               · {ship.when}
             </time>
+          </p>
+        ) : null}
+        {project.record ? (
+          <p className="basis-full text-t-meta leading-5 tabular-nums text-hey-muted" data-testid="card-record-age" title={project.record.title}>
+            {project.record.line}
           </p>
         ) : null}
       </div>

@@ -99,6 +99,7 @@ import {
   PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS,
   PROOF_OF_SHIP_WINDOW_WITHHELD_SENTENCES,
 } from './proof-of-ship-words';
+import { RECORD_AGE_WITHHELD_REASONS, RECORD_AGE_WITHHELD_WORDS } from './record-age-words';
 import { RESEARCH_LEVEL_WORDS, VERIFIED_BUILDER_WITHHELD_REASONS, VERIFIED_BUILDER_WITHHELD_WORDS, type ResearchLevelWordsKey } from './research-level-words';
 import {
   ENTRY_EVIDENCE_KIND_WORDS,
@@ -649,6 +650,17 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
     words: (code) => SOURCE_TERMS_WITHHELD_WORDS[code as (typeof SOURCE_TERMS_WITHHELD_REASONS)[number]] ?? '',
     fields: ['ProjectSnapshot.protocolEconomicsWithheld', 'ProjectDetail.defiTvlWithheld', 'ProjectDetail.externalListedWithheld'],
     sdkList: 'HEY_SOURCE_TERMS_WITHHELD_REASONS',
+  },
+  {
+    id: 'record-age-withheld',
+    title: 'Why a project has no record start',
+    meaning:
+      'How old HEY’s record of a project’s building is (2026-12-14, display only): `recordStartedAt` is the date of the earliest ship HEY counts as building, `recordDays` the whole days from it to now. With no counted ship both are null and `recordWithheld` says why — never 0 days. It describes HEY’s record, never the project, and decides nothing.',
+    codes: RECORD_AGE_WITHHELD_REASONS,
+    notKnown: RECORD_AGE_WITHHELD_REASONS,
+    words: (code) => RECORD_AGE_WITHHELD_WORDS[code as (typeof RECORD_AGE_WITHHELD_REASONS)[number]] ?? '',
+    fields: ['ProjectDetail.recordWithheld'],
+    sdkList: 'HEY_RECORD_AGE_WITHHELD_REASONS',
   },
   {
     id: 'proof-of-ship-tie-kind',

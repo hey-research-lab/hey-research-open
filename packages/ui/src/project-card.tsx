@@ -14,11 +14,12 @@ import {
   staleReadingAge,
   tickerLabel,
 } from './format';
-import { builderSourcesGoneLine, type BuilderSourcesUnavailable } from '@hey/scoring/activity-words';
+import { builderSourcesGoneLine, ownAccountsGoneHolds, type BuilderSourcesUnavailable, type OwnAccountsGone } from '@hey/scoring/activity-words';
 import { discoveryGapMarketMeasurable, isTokenMarketReason, marketVolumeTooThin, type TokenMarketReason } from '@hey/scoring/token-market';
 import { valuationDisplay, valuationDisplayLabel, valuationHiddenCardWords, valuationHiddenSentence } from '@hey/scoring/valuation-display';
 import type { OfficialXLinkHeld } from '@hey/scoring/x-account-words';
 import { LAUNCH_NOT_OBSERVED_WORDS, launchOriginOf, launchOriginWords } from '@hey/scoring/launch-origin-words';
+import { RECORD_AGE_DEFINITION, recordAgeWords } from '@hey/scoring/record-age-words';
 import { projectCategory } from './project-category';
 import { ProjectLogo } from './project-logo';
 import { cardShipPhrase, displayShipTitle } from './ship-phrase';
@@ -128,9 +129,25 @@ export function cardMarketMeasured(project: Pick<ProjectCardData, 'tokenMarketSt
 /** What "Valuation" means on a card when the figure is a fully diluted valuation: the card's title and the glossary read it. */
 export const FDV_HELP = 'Fully diluted valuation: the provider reports no circulating supply, so this is price × total supply.';
 
-/** The card's and the list row's short dated line (2026-11-11, Rule B): "Repository not answering since 3 Dec". Null when it does not hold. */
-export function cardBuildersGoneLine(project: Pick<ProjectCardData, 'builderSourcesUnavailable'>, now?: Date): string | null {
-  return project.builderSourcesUnavailable ? builderSourcesGoneLine({ gone: project.builderSourcesUnavailable, form: 'short', ...(now ? { now } : {}) }) : null;
+/**
+ * How old HEY's record of the project's building is (founder ruling 2026-12-14), in the one word module's words: "First
+ * counted ship 29 Nov 2026 · 15 days of record", and "15d record" in a list row's cell beside "2d ago". Null when the
+ * card carries no record start (no counted ship, or not read): the card then says nothing, never 0 days. Neutral by
+ * construction: the same muted words for a record of days or of years, no colour, no icon. Display only.
+ */
+export function cardRecordAge(project: Pick<ProjectCardData, 'recordStartedAt'>, now?: Date): { line: string; compact: string; short: string; title: string } | null {
+  if (!project.recordStartedAt) return null;
+  const words = recordAgeWords({ startedAt: project.recordStartedAt, now: now ?? new Date() });
+  return { line: words.line, compact: words.compact, short: words.short, title: `${words.line}. ${RECORD_AGE_DEFINITION}` };
+}
+
+/**
+ * The card's and the list row's short dated line (2026-11-11, Rule B): "Repository not answering since 3 Dec"; since
+ * 2026-12-14 also the team's own X account or website gone ("X account not found since 14 Dec"). Null when nothing holds.
+ */
+export function cardBuildersGoneLine(project: Pick<ProjectCardData, 'builderSourcesUnavailable' | 'ownAccountsGone'>, now?: Date): string | null {
+  if (!project.builderSourcesUnavailable && !ownAccountsGoneHolds(project.ownAccountsGone)) return null;
+  return builderSourcesGoneLine({ gone: project.builderSourcesUnavailable ?? null, accounts: project.ownAccountsGone ?? null, form: 'short', ...(now ? { now } : {}) });
 }
 
 export type ProjectCardData = {
@@ -179,6 +196,8 @@ export type ProjectCardData = {
    * UNKNOWN is unknown, and the card prints the short dated line ("Repository not answering since 3 Dec"). Display only.
    */
   builderSourcesUnavailable?: BuilderSourcesUnavailable;
+  /** The team's own X account or website HEY can no longer read, each dated (2026-12-14): the same short line. Display only. */
+  ownAccountsGone?: OwnAccountsGone;
   /** The token contract's events in its latest watched day: on-chain context, never a status input. */
   onchainEvents24h?: number;
   /** Canonical token identity. Absent for a project without a token. */
@@ -212,6 +231,8 @@ export type ProjectCardData = {
     linkHeld?: OfficialXLinkHeld | undefined;
   };
   websiteUrl?: string;
+  /** When HEY's record of the building starts: the earliest counted ship (2026-12-14). Absent or null: no line. */
+  recordStartedAt?: Date | null;
   /** Kept for callers that still pass the fuller domain shape. */
   primaryNarrative?: { slug: string; name: string };
   shortDescription?: string;
@@ -250,6 +271,8 @@ export type CardPreviewFacts = {
    * stored page (`RelativeTimeText`); absent for a code week, whose words are the week's.
    */
   latest?: { id?: string; what?: string; when: string; at: string; live?: string };
+  /** How old HEY's record of the building is (2026-12-14, `cardRecordAge`); absent with no counted ship. Display only. */
+  record?: { line: string; compact: string; short: string; title: string };
   /** The market as the card may print it: a valuation only where `cardShowsValuation` holds, else the status in words. */
   market: { label: string; value?: string; note?: string };
   /** The token check in the R2 words; absent for a project with no tracked token or an unread check. */
@@ -400,6 +423,10 @@ export function cardPreviewFacts(
       : lastShipAt
         ? { latest: { when: `Shipped ${formatRelativeTime(lastShipAt, now)}`, at: lastShipAt.toISOString(), live: 'Shipped ' } }
         : {}),
+    ...((): { record?: NonNullable<CardPreviewFacts['record']> } => {
+      const record = cardRecordAge(project, now);
+      return record ? { record } : {};
+    })(),
     market: !hasToken
       ? { label: 'No token tracked' }
       : showValuation && valuation.shown
@@ -747,6 +774,15 @@ export function ProjectCard({
             Shipped <RelativeTimeText at={lastShipAt.toISOString()} initial={formatRelativeTime(lastShipAt, now)} />
           </time>
         ) : null}
+        {/* How old HEY's record of the building is (2026-12-14): one muted line, the same words for days or years. */}
+        {(() => {
+          const record = ship ? null : cardRecordAge(project, now);
+          return record ? (
+            <p className="basis-full text-t-meta leading-5 tabular-nums text-hey-muted" data-testid="card-record-age" title={record.title}>
+              {record.line}
+            </p>
+          ) : null;
+        })()}
       </div>
 
       {showStillBuilding && project.stillBuilding ? (

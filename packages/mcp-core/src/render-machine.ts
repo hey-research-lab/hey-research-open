@@ -234,7 +234,9 @@ export function renderSnapshot(s: HeyProjectSnapshot, now?: Date): string {
   else if (b.activityMeasured === false) lines.push(`- UNKNOWN activity (${pretty(b.activityStatus)}): HEY holds no builder source it can read, so no count here is a measured zero.`);
   else lines.push(`- ${activityTag(b.activityStatus)} activity status: ${pretty(b.activityStatus)}${b.lastShippedAt ? `; last meaningful ship ${b.lastShippedAt.slice(0, 10)}` : ''}`);
   // Every builder source stopped answering (2026-11-11, Rule B): the API's own dated line, said once, never strengthened.
-  if (b.builderSourcesUnavailable) lines.push(`- FACT ${b.builderSourcesUnavailable.line} (since ${b.builderSourcesUnavailable.since.slice(0, 10)})`);
+  // The team's own X account or website gone (2026-12-14): one line that names every own source gone, the building ones too.
+  if (b.ownAccountsGone) lines.push(`- FACT ${b.ownAccountsGone.line}`);
+  else if (b.builderSourcesUnavailable) lines.push(`- FACT ${b.builderSourcesUnavailable.line} (since ${b.builderSourcesUnavailable.since.slice(0, 10)})`);
   lines.push(b.buildMomentum === undefined ? `- UNKNOWN Build Momentum: ${buildMomentumNotMeasuredWords(b.buildMomentumWithheld)}` : `- DERIVED Build Momentum ${b.buildMomentum}${s.scoringVersion ? ` (${s.scoringVersion})` : ''}`);
   lines.push(
     b.discoveryGap !== undefined

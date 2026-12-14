@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import * as activityWords from './activity-words';
 import * as agentWords from './agent-words';
 import * as apiWords from './api-words';
+import * as archiveWords from './archive-words';
 import * as chainWords from './chain-words';
 import * as contextReasonWords from './context-reason-words';
 import { CHAIN_NAMES } from './chain-words';
@@ -14,6 +15,7 @@ import * as marketIntegrityWords from './market-integrity-words';
 import * as marketStatusWords from './market-status-words';
 import * as precisionWords from './precision-words';
 import * as proofOfShipWords from './proof-of-ship-words';
+import * as recordAgeWords from './record-age-words';
 import * as researchLevelWords from './research-level-words';
 import { STATE_VOCABULARIES, stateVocabulary } from './state-vocabulary';
 import * as verificationWords from './verification-words';
@@ -138,6 +140,9 @@ const DECLARED: Readonly<Record<string, Declared>> = {
   'context-reason-words.SHIP_CONTEXT_REASON_CODES': { vocabulary: 'ship-context-reason', relation: 'equal' },
   'context-reason-words.SHIP_CONTEXT_REASONS': { vocabulary: 'ship-context-reason', relation: 'subset' },
   'context-reason-words.SHIP_CONTEXT_REASON_WORDS': { vocabulary: 'ship-context-reason', relation: 'subset' },
+  // The record age (2026-12-14): why a project has no record start.
+  'record-age-words.RECORD_AGE_WITHHELD_REASONS': { vocabulary: 'record-age-withheld', relation: 'equal' },
+  'record-age-words.RECORD_AGE_WITHHELD_WORDS': { vocabulary: 'record-age-withheld', relation: 'equal' },
 };
 
 /** Exports that carry keys but are no public state machine, each with why. */
@@ -156,6 +161,7 @@ const modules: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
   'activity-words': activityWords,
   'agent-words': agentWords,
   'api-words': apiWords,
+  'archive-words': archiveWords,
   'chain-words': chainWords,
   'context-reason-words': contextReasonWords,
   'control-words': controlWords,
@@ -164,6 +170,7 @@ const modules: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
   'market-status-words': marketStatusWords,
   'precision-words': precisionWords,
   'proof-of-ship-words': proofOfShipWords,
+  'record-age-words': recordAgeWords,
   'research-level-words': researchLevelWords,
   'verification-words': verificationWords,
   'withheld-words': withheldWords,

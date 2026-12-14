@@ -128,6 +128,7 @@ export * from './adapters/provider-host';
 export * from './adapters/anthropic-messages';
 export * from './adapters/raeto-chat';
 export * from './adapters/raeto-public-activity';
+export * from './adapters/software-heritage';
 export * from './adapters/bitgo-registry';
 export * from './adapters/chainlink-feeds';
 export * from './adapters/telegram-bot';

@@ -125,7 +125,8 @@
             "state": "INSUFFICIENT_RELEASES"
           },
           "hasBuilderSource": true,
-          "builderSourcesUnavailable": null
+          "builderSourcesUnavailable": null,
+          "ownAccountsGone": null
         },
         "market": {
           "valuationWithheld": "liquidity_removed",

@@ -575,6 +575,12 @@ export type HeyUnderTheRadar = { state: 'HELD' | 'NOT_HELD' | 'NOT_MEASURED'; re
 /** Every builder source stopped answering, and since when (2026-11-11). */
 export type HeyBuilderSourcesUnavailable = { since: string; sourceCount: number; line: string };
 
+/**
+ * Additive (2026-12-14): the team's own official X account (`officialX.status` says NOT_FOUND or SUSPENDED) or its own
+ * website HEY can no longer read, each dated by when HEY first read it so, with the one line HEY prints. Display only.
+ */
+export type HeyOwnAccountsGone = { xAccountSince: string | null; websiteSince: string | null; line: string };
+
 export type HeyProjectDetail = HeyProject & {
   longDescription?: string;
   /**
@@ -590,10 +596,22 @@ export type HeyProjectDetail = HeyProject & {
    * when it does not hold. It says what HEY read, never why.
    */
   builderSourcesUnavailable: HeyBuilderSourcesUnavailable | null;
+  /** Additive (2026-12-14): the team's own X account or website gone, each dated, with the one line; null when neither. */
+  ownAccountsGone: HeyOwnAccountsGone | null;
   /** Deprecated alias: on registry and launchpad pages it held the outside listing date. Read `firstRecordedByHeyAt` (2026-09-26). */
   firstSeenAt: string;
   /** When HEY first recorded the project: knowledge time, never an outside date (2026-09-26). */
   firstRecordedByHeyAt: string;
+  /**
+   * How old HEY's record of the project's building is (2026-12-14, additive): `recordStartedAt` is the date of the earliest
+   * ship HEY counts as building, `recordDays` the whole days from it to the answer, `recordWeeks` the distinct UTC ISO
+   * weeks holding a counted ship. With no counted ship the first two are `null` and `recordWithheld` says why
+   * (`HEY_RECORD_AGE_WITHHELD_REASONS`: `no_counted_ship`) — never 0 days. It describes HEY's record, never the project.
+   */
+  recordStartedAt?: string | null;
+  recordDays?: number | null;
+  recordWeeks?: number;
+  recordWithheld?: string;
   /** The date an outside registry or launchpad gives the project, and which (`virtuals`, …). Absent when HEY holds none. */
   externalListedAt?: string;
   externalListedSource?: string;

@@ -3,7 +3,7 @@
  * (2026-09-26). Each is read from HEY's own tables; none calls a provider.
  * Absent means HEY does not know; a withheld figure says it is withheld.
  */
-import type { HeyBuilderSourcesUnavailable, HeyBuildMomentumWithheld, HeyCodeWeek, HeyDiscoveryGapWithheld, HeyOfficialX, HeyProject, HeyProjectActivity, HeyShipEntryLinks, HeyStillBuildingState, HeyStillBuildingWithheld, HeyUnderTheRadar, HeyVerifiedBuilderWithheld } from './projects';
+import type { HeyBuilderSourcesUnavailable, HeyBuildMomentumWithheld, HeyOwnAccountsGone, HeyCodeWeek, HeyDiscoveryGapWithheld, HeyOfficialX, HeyProject, HeyProjectActivity, HeyShipEntryLinks, HeyStillBuildingState, HeyStillBuildingWithheld, HeyUnderTheRadar, HeyVerifiedBuilderWithheld } from './projects';
 import type { HeyPeerContext } from './graph';
 import type { HeyUsageSummary } from './usage';
 import type { HeyChangePrecision, HeyChangeType } from './changes';
@@ -307,6 +307,20 @@ export type HeyEvidenceReceipt =
       sources?: { evidenceRowId: string; sourceType: string; sourceUrl: string; observedAt: string; metadata: Record<string, HeyEvidenceMetadataValue> }[];
       /** A changelog or feed ship's checkable links (additive, 2026-11-30); see `HeyShipEntryLinks`. Absent is not read, never "own word". */
       entryLinks?: HeyShipEntryLinks;
+      /**
+       * A GitHub ship whose repository stopped answering (additive, 2026-12-14): Software Heritage's archived copy of that
+       * repository — the archive's public page (`browseUrl`), its visit (`archivedAt`), the snapshot's SWHID — and since
+       * when the repository has not answered, with HEY's sentence. Absent while it answers or where the archive holds none.
+       */
+      archive?: {
+        provider: 'software_heritage';
+        originUrl: string;
+        browseUrl: string;
+        archivedAt: string;
+        snapshotSwhid: string;
+        repositoryUnavailableSince: string;
+        words: string;
+      };
       disclaimer: string;
     }
   | {
@@ -599,6 +613,18 @@ export type HeyProjectSnapshot = {
     verifiedBuilderWithheldSentence?: string;
     /** Additive (2026-11-11): every builder source stopped answering, and since when, with the one dated line; null when it does not hold. */
     builderSourcesUnavailable: HeyBuilderSourcesUnavailable | null;
+    /**
+     * How old HEY's record of the project's building is (2026-12-14, additive): `recordStartedAt` is the date of the earliest
+     * ship HEY counts as building, `recordDays` the whole days from it to the answer, `recordWeeks` the distinct UTC ISO
+     * weeks holding a counted ship. With no counted ship the first two are `null` and `recordWithheld` says why
+     * (`HEY_RECORD_AGE_WITHHELD_REASONS`: `no_counted_ship`) — never 0 days. It describes HEY's record, never the project.
+     */
+    recordStartedAt?: string | null;
+    recordDays?: number | null;
+    recordWeeks?: number;
+    recordWithheld?: string;
+    /** Additive (2026-12-14): the team's own X account or website gone, each dated, with the one line; null when neither. */
+    ownAccountsGone: HeyOwnAccountsGone | null;
   };
   /** The card's market fields with the card's gates; absent for a project without a token. */
   market?: {
