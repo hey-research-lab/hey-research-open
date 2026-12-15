@@ -49,6 +49,13 @@ export type HttpRequest = {
    * intact and `Buffer.from(body, 'latin1')` gives the bytes back.
    */
   bodyEncoding?: 'utf8' | 'latin1';
+  /**
+   * What a body past `maxBytes` does (2026-12-16). `refuse` (the default) throws TOO_LARGE, as every adapter expects.
+   * `truncate` keeps the first `maxBytes` and stops reading, for a caller that only needs the start of a page: the
+   * claim's meta-tag check reads a homepage's `<head>`, and a 277 KB Next.js homepage with the tag in its first 2 KB was
+   * refused whole, so the owner's claim failed thirteen times.
+   */
+  overflow?: 'refuse' | 'truncate';
 };
 
 export type HttpResponse = {
@@ -143,9 +150,15 @@ const parseRetryAfterMs = (header: string | null): number | undefined => {
  * before it was refused. Now the stream is counted chunk by chunk and
  * cancelled the moment it passes the cap.
  */
-async function readBodyCapped(response: Response, maxBytes: number, encoding: 'utf8' | 'latin1' = 'utf8'): Promise<string> {
+async function readBodyCapped(
+  response: Response,
+  maxBytes: number,
+  encoding: 'utf8' | 'latin1' = 'utf8',
+  overflow: 'refuse' | 'truncate' = 'refuse',
+): Promise<string> {
+  const truncate = overflow === 'truncate';
   const declared = Number(response.headers.get('content-length') ?? Number.NaN);
-  if (Number.isFinite(declared) && declared > maxBytes) {
+  if (!truncate && Number.isFinite(declared) && declared > maxBytes) {
     await cancelBody(response);
     throw new SourceError('TOO_LARGE', `response declares ${declared} bytes (cap ${maxBytes})`);
   }
@@ -155,11 +168,17 @@ async function readBodyCapped(response: Response, maxBytes: number, encoding: 'u
   if (!body || typeof (body as { getReader?: unknown }).getReader !== 'function') {
     if (encoding === 'latin1') {
       const bytes = Buffer.from(await response.arrayBuffer());
-      if (bytes.byteLength > maxBytes) throw new SourceError('TOO_LARGE', `response exceeded ${maxBytes} bytes`);
+      if (bytes.byteLength > maxBytes) {
+        if (truncate) return bytes.subarray(0, maxBytes).toString('latin1');
+        throw new SourceError('TOO_LARGE', `response exceeded ${maxBytes} bytes`);
+      }
       return bytes.toString('latin1');
     }
     const text = await response.text();
-    if (Buffer.byteLength(text, 'utf8') > maxBytes) throw new SourceError('TOO_LARGE', `response exceeded ${maxBytes} bytes`);
+    if (Buffer.byteLength(text, 'utf8') > maxBytes) {
+      if (truncate) return Buffer.from(text, 'utf8').subarray(0, maxBytes).toString('utf8');
+      throw new SourceError('TOO_LARGE', `response exceeded ${maxBytes} bytes`);
+    }
     return text;
   }
 
@@ -171,11 +190,15 @@ async function readBodyCapped(response: Response, maxBytes: number, encoding: 'u
       const { done, value } = await reader.read();
       if (done) break;
       if (!value) continue;
-      total += value.byteLength;
-      if (total > maxBytes) {
+      if (total + value.byteLength > maxBytes) {
         await reader.cancel().catch(() => undefined);
-        throw new SourceError('TOO_LARGE', `response exceeded ${maxBytes} bytes`);
+        if (!truncate) throw new SourceError('TOO_LARGE', `response exceeded ${maxBytes} bytes`);
+        // Keep the start, up to the cap exactly, and stop reading.
+        chunks.push(value.subarray(0, maxBytes - total));
+        total = maxBytes;
+        break;
       }
+      total += value.byteLength;
       chunks.push(value);
     }
   } finally {
@@ -418,7 +441,7 @@ async function attemptOnce(
 
   let responseBody: string;
   try {
-    responseBody = await readBodyCapped(response, request.maxBytes ?? MAX_RESPONSE_BYTES, request.bodyEncoding ?? 'utf8');
+    responseBody = await readBodyCapped(response, request.maxBytes ?? MAX_RESPONSE_BYTES, request.bodyEncoding ?? 'utf8', request.overflow);
   } catch (error) {
     if (isAbort(error)) throw new SourceError('TIMEOUT', `reading ${urlForMessage(currentUrl)} timed out`);
     throw error;

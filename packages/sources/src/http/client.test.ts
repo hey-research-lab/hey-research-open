@@ -166,6 +166,30 @@ describe('response limits', () => {
     expect(pulled).toBeLessThan(10);
   });
 
+  it('keeps the first maxBytes of a longer body when asked to truncate, and stops reading (2026-12-16)', async () => {
+    let pulled = 0;
+    const chunk = new TextEncoder().encode('x'.repeat(64));
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        if (pulled > 1_000) controller.close();
+        else controller.enqueue(chunk);
+      },
+    });
+    const response = new Response(stream, {
+      status: 200,
+      headers: { 'content-type': 'text/html', 'content-length': String(64 * 1_000) },
+    });
+    const fetchImpl = (async () => response) as unknown as typeof fetch;
+    const outcome = await httpRequest(
+      { url: 'https://api.example.com/x', maxBytes: 200, overflow: 'truncate' },
+      testContext({ fetchImpl }),
+    );
+    expect(outcome.kind).toBe('ok');
+    if (outcome.kind === 'ok') expect(outcome.response.body).toBe('x'.repeat(200));
+    expect(pulled).toBeLessThan(10);
+  });
+
   it('pins the connection to the addresses the SSRF check validated (audit H05)', async () => {
     const seen: unknown[] = [];
     const fetchImpl = (async (_url: unknown, init?: RequestInit) => {
