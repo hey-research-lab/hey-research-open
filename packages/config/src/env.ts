@@ -455,7 +455,7 @@ export const serverEnvSchema = z
      *  - HEY_PAY_GAS_KEY: the gas wallet's private key, 0x and 64 hex characters, its own key — never the Proof of Ship,
      *    validator or review key. Worker only. It holds only gas; it never receives a payment. Secret: never logged,
      *    never returned, never in a fixture; a malformed value is refused at boot without quoting it.
-     *  - HEY_PAY_RECEIVER_BASE / HEY_PAY_RECEIVER_ROBINHOOD (web + worker): HEY's 2-of-3 Safe on each chain, where every
+     *  - HEY_PAY_RECEIVER_BASE / HEY_PAY_RECEIVER_ROBINHOOD (web + worker): HEY's receiver on each chain (one HEY address for now, a 2-of-3 Safe later: PAY.A04), where every
      *    payment settles. A chain with no receiver is not offered; with neither, pay does not start.
      */
     pay: z.object({
