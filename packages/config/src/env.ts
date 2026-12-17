@@ -483,6 +483,17 @@ export const serverEnvSchema = z
             .regex(/^0x(?!0{40}$)[0-9a-f]{40}$/, 'HEY_PAY_RECEIVER_ROBINHOOD must be 0x followed by 40 hex characters (not the zero address)')
             .optional(),
         ),
+      /*
+       * Agent Check through Raeto Pay (2026-12-17, rule PAY.A07):
+       *  - HEY_RAETO_PAY_TO (web + worker, public): HEY's Raeto account address, the payee a 402 names. Unset: the Raeto
+       *    route answers 503.
+       *  - HEY_RAETO_PAY_KEY (worker only, a secret): the Raeto key that checks, captures and releases receipts. Its own
+       *    key, never the AI layer's; never logged, never returned, a malformed value refused at boot without quoting it.
+       */
+      raetoPayTo: optionalString
+        .transform((value) => value?.toLowerCase())
+        .pipe(z.string().regex(/^0x(?!0{40}$)[0-9a-f]{40}$/, 'HEY_RAETO_PAY_TO must be 0x followed by 40 hex characters (not the zero address)').optional()),
+      raetoKey: optionalString.pipe(z.string().regex(/^sk-raeto-[A-Za-z0-9_-]{16,256}$/, 'HEY_RAETO_PAY_KEY must be a Raeto API key (sk-raeto-…)').optional()),
     }),
 
     /*
@@ -1310,6 +1321,8 @@ function shapeEnv(raw: RawEnv) {
       gasKey: raw.HEY_PAY_GAS_KEY,
       receiverBase: raw.HEY_PAY_RECEIVER_BASE,
       receiverRobinhood: raw.HEY_PAY_RECEIVER_ROBINHOOD,
+      raetoPayTo: raw.HEY_RAETO_PAY_TO,
+      raetoKey: raw.HEY_RAETO_PAY_KEY,
     },
     solana: {
       heliusApiKey: raw.HEY_HELIUS_API_KEY,
@@ -1492,6 +1505,8 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'pay.gasKey': 'HEY_PAY_GAS_KEY',
   'pay.receiverBase': 'HEY_PAY_RECEIVER_BASE',
   'pay.receiverRobinhood': 'HEY_PAY_RECEIVER_ROBINHOOD',
+  'pay.raetoPayTo': 'HEY_RAETO_PAY_TO',
+  'pay.raetoKey': 'HEY_RAETO_PAY_KEY',
   'twitterapiIo.enabled': 'TWITTERAPI_IO_ENABLED',
   'solana.heliusApiKey': 'HEY_HELIUS_API_KEY',
   'solana.seedOwnerTie': 'HEY_SOLANA_SEED_OWNER_TIE',

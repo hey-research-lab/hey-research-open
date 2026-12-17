@@ -133,7 +133,9 @@
     "secret": "[undefined]",
     "gasKey": "[undefined]",
     "receiverBase": "[undefined]",
-    "receiverRobinhood": "[undefined]"
+    "receiverRobinhood": "[undefined]",
+    "raetoPayTo": "[undefined]",
+    "raetoKey": "[undefined]"
   },
   "solana": {
     "heliusApiKey": "[undefined]",
