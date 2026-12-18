@@ -81,9 +81,10 @@ import { SDK_VERSION } from './version';
  * nobody is looking at — and this is that API as typed calls. Anyone can
  * point it at `https://heyresearch.xyz` with no credentials. A key from
  * /account names the integration, gives it its own per-minute bucket and the
- * bulk reads, and carries a monthly allowance; a free key keeps the anonymous
- * per-minute figure (2026-10-12, AG-1: this said it "lifts the anonymous rate
- * limit", which a free key never did).
+ * bulk reads, and carries a monthly allowance; a free key reads at 300 a minute
+ * against the anonymous 120 (2026-12-18: until then it kept the anonymous figure;
+ * 2026-10-12, AG-1: this once said it "lifts the anonymous rate limit" before a
+ * free key did).
  *
  * It began as the MCP server's fetch layer and still is: the server bundles
  * it, names itself in `userAgent`, and reads the same routes. Everything
