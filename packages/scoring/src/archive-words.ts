@@ -26,6 +26,13 @@ export function softwareHeritageBrowseUrl(originUrl: string): string {
 export const ARCHIVED_COPY_HELP =
   'Software Heritage, a public archive of source code, saved a copy of this repository when HEY asked. It shows what the repository held on that day, and anyone can open it. It says nothing about why the repository stopped answering.';
 
+/**
+ * The source row's definition (2026-12-19): the row draws beside a repository that may still answer, so it says what
+ * the copy is and that it is not GitHub's archived state, and leaves "stopped answering" to the page's own line.
+ */
+export const ARCHIVED_SOURCE_HELP =
+  'Software Heritage, a public archive of source code, saved a copy of this repository on that day when HEY asked. Anyone can open it. It is a saved copy, not a sign that the repository was archived or stopped answering.';
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 
 /** A UTC day as "3 Dec 2026"; null for a date that does not parse. */
@@ -44,10 +51,14 @@ export function archivedCopyWords(visitDate: Date | string): { lead: string; lab
   return day === null ? null : { lead: 'Archived copy:', label: `${SOFTWARE_HERITAGE_NAME}, ${day}` };
 }
 
-/** The source row's small link: "Archived 3 Dec 2026". Null when the date does not parse. */
+/**
+ * The source row's small link: "Copy saved 3 Dec 2026". Null when the date does not parse. The row draws whether the
+ * repository still answers or not, so it never says "Archived": beside a live repository that read as GitHub's own
+ * archived state (2026-12-19, a builder's correction).
+ */
 export function archivedSourceLinkWords(visitDate: Date | string): string | null {
   const day = utcDay(visitDate);
-  return day === null ? null : `Archived ${day}`;
+  return day === null ? null : `Copy saved ${day}`;
 }
 
 /**
