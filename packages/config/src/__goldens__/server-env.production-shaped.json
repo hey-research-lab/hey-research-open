@@ -144,6 +144,11 @@
   "nodereal": {
     "apiKey": "[undefined]"
   },
+  "tweetapi": {
+    "enabled": false,
+    "apiKey": "[undefined]",
+    "dailyCredits": "[undefined]"
+  },
   "twitterapis": {
     "enabled": false,
     "apiKey": "[undefined]",

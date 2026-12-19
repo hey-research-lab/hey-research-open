@@ -1,0 +1,271 @@
+{
+ "data": {
+  "tweet": {
+   "type": "reply",
+   "id": "1890000000000000003",
+   "url": "https://x.com/agentos_hq/status/1890000000000000003",
+   "conversationId": "1890000000000000001",
+   "text": "Third, the one asked",
+   "fullText": "Third, the one asked",
+   "displayTextRange": [
+    0,
+    20
+   ],
+   "lang": "en",
+   "author": {
+    "id": "1567890123456789012",
+    "username": "agentos_hq",
+    "name": "AgentOS",
+    "followerCount": 12873,
+    "isBlueVerified": true
+   },
+   "source": "Twitter Web App",
+   "createdAt": "2026-12-19T07:02:00.000Z",
+   "replyTo": {
+    "tweetId": "1890000000000000002",
+    "userId": "1567890123456789012"
+   },
+   "quotedTweet": null,
+   "quotedTweetUrl": null,
+   "retweetedTweet": null,
+   "isPinned": false,
+   "isReply": true,
+   "isQuote": false,
+   "isRetweet": false,
+   "likeCount": 88,
+   "retweetCount": 12,
+   "replyCount": 7,
+   "quoteCount": 3,
+   "bookmarkCount": 2,
+   "viewCount": 4410,
+   "media": [],
+   "hashtags": [],
+   "mentions": [],
+   "urls": [],
+   "symbols": [],
+   "entities": {
+    "hashtags": [],
+    "symbols": [],
+    "userMentions": [],
+    "urls": [],
+    "media": []
+   },
+   "isEdited": false
+  },
+  "ancestors": [
+   {
+    "type": "tweet",
+    "id": "1890000000000000001",
+    "url": "https://x.com/agentos_hq/status/1890000000000000001",
+    "conversationId": "1890000000000000001",
+    "text": "Root of the thread",
+    "fullText": "Root of the thread",
+    "displayTextRange": [
+     0,
+     18
+    ],
+    "lang": "en",
+    "author": {
+     "id": "1567890123456789012",
+     "username": "agentos_hq",
+     "name": "AgentOS",
+     "followerCount": 12873,
+     "isBlueVerified": true
+    },
+    "source": "Twitter Web App",
+    "createdAt": "2026-12-19T07:00:00.000Z",
+    "replyTo": null,
+    "quotedTweet": null,
+    "quotedTweetUrl": null,
+    "retweetedTweet": null,
+    "isPinned": false,
+    "isReply": false,
+    "isQuote": false,
+    "isRetweet": false,
+    "likeCount": 88,
+    "retweetCount": 12,
+    "replyCount": 7,
+    "quoteCount": 3,
+    "bookmarkCount": 2,
+    "viewCount": 4410,
+    "media": [],
+    "hashtags": [],
+    "mentions": [],
+    "urls": [],
+    "symbols": [],
+    "entities": {
+     "hashtags": [],
+     "symbols": [],
+     "userMentions": [],
+     "urls": [],
+     "media": []
+    },
+    "isEdited": false
+   },
+   {
+    "type": "reply",
+    "id": "1890000000000000002",
+    "url": "https://x.com/agentos_hq/status/1890000000000000002",
+    "conversationId": "1890000000000000001",
+    "text": "Second in the thread",
+    "fullText": "Second in the thread",
+    "displayTextRange": [
+     0,
+     20
+    ],
+    "lang": "en",
+    "author": {
+     "id": "1567890123456789012",
+     "username": "agentos_hq",
+     "name": "AgentOS",
+     "followerCount": 12873,
+     "isBlueVerified": true
+    },
+    "source": "Twitter Web App",
+    "createdAt": "2026-12-19T07:01:00.000Z",
+    "replyTo": {
+     "tweetId": "1890000000000000001",
+     "userId": "1567890123456789012"
+    },
+    "quotedTweet": null,
+    "quotedTweetUrl": null,
+    "retweetedTweet": null,
+    "isPinned": false,
+    "isReply": true,
+    "isQuote": false,
+    "isRetweet": false,
+    "likeCount": 88,
+    "retweetCount": 12,
+    "replyCount": 7,
+    "quoteCount": 3,
+    "bookmarkCount": 2,
+    "viewCount": 4410,
+    "media": [],
+    "hashtags": [],
+    "mentions": [],
+    "urls": [],
+    "symbols": [],
+    "entities": {
+     "hashtags": [],
+     "symbols": [],
+     "userMentions": [],
+     "urls": [],
+     "media": []
+    },
+    "isEdited": false
+   }
+  ],
+  "replies": [
+   {
+    "type": "reply",
+    "id": "1890000000000000010",
+    "url": "https://x.com/agentos_hq/status/1890000000000000010",
+    "conversationId": "1890000000000000001",
+    "text": "A reply @AgentOS_hq",
+    "fullText": "A reply @AgentOS_hq",
+    "displayTextRange": [
+     0,
+     19
+    ],
+    "lang": "en",
+    "author": {
+     "id": "4001",
+     "username": "replier_one",
+     "name": "AgentOS",
+     "followerCount": 12873,
+     "isBlueVerified": true
+    },
+    "source": "Twitter Web App",
+    "createdAt": "2026-12-19T07:30:00.000Z",
+    "replyTo": {
+     "tweetId": "1890000000000000003",
+     "userId": "1567890123456789012"
+    },
+    "quotedTweet": null,
+    "quotedTweetUrl": null,
+    "retweetedTweet": null,
+    "isPinned": false,
+    "isReply": true,
+    "isQuote": false,
+    "isRetweet": false,
+    "likeCount": 88,
+    "retweetCount": 12,
+    "replyCount": 7,
+    "quoteCount": 3,
+    "bookmarkCount": 2,
+    "viewCount": 4410,
+    "media": [],
+    "hashtags": [],
+    "mentions": [
+     {
+      "id": "1567890123456789012",
+      "username": "AgentOS_hq"
+     }
+    ],
+    "urls": [],
+    "symbols": [],
+    "entities": {
+     "hashtags": [],
+     "symbols": [],
+     "userMentions": [],
+     "urls": [],
+     "media": []
+    },
+    "isEdited": false
+   },
+   {
+    "type": "reply",
+    "id": "1890000000000000009",
+    "url": "https://x.com/agentos_hq/status/1890000000000000009",
+    "conversationId": "1890000000000000001",
+    "text": "An old reply",
+    "fullText": "An old reply",
+    "displayTextRange": [
+     0,
+     12
+    ],
+    "lang": "en",
+    "author": {
+     "id": "4002",
+     "username": "replier_two",
+     "name": "AgentOS",
+     "followerCount": 12873,
+     "isBlueVerified": true
+    },
+    "source": "Twitter Web App",
+    "createdAt": "2026-12-10T07:30:00.000Z",
+    "replyTo": {
+     "tweetId": "1890000000000000003",
+     "userId": "1567890123456789012"
+    },
+    "quotedTweet": null,
+    "quotedTweetUrl": null,
+    "retweetedTweet": null,
+    "isPinned": false,
+    "isReply": true,
+    "isQuote": false,
+    "isRetweet": false,
+    "likeCount": 88,
+    "retweetCount": 12,
+    "replyCount": 7,
+    "quoteCount": 3,
+    "bookmarkCount": 2,
+    "viewCount": 4410,
+    "media": [],
+    "hashtags": [],
+    "mentions": [],
+    "urls": [],
+    "symbols": [],
+    "entities": {
+     "hashtags": [],
+     "symbols": [],
+     "userMentions": [],
+     "urls": [],
+     "media": []
+    },
+    "isEdited": false
+   }
+  ],
+  "nextCursor": "CURSOR-R-1"
+ }
+}

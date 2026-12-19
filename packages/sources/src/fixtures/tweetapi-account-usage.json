@@ -1,0 +1,21 @@
+{
+  "data": {
+    "availableUnits": 52500,
+    "plan": {
+      "active": true,
+      "requestLimit": 50000,
+      "usedUnits": 0,
+      "remainingUnits": 50000,
+      "periodEnd": "2030-01-01T00:00:00.000Z"
+    },
+    "payg": {
+      "availableUnits": 2500,
+      "expiresAt": "2030-06-01T00:00:00.000Z"
+    },
+    "rateLimit": {
+      "requestsPerMinute": 1200,
+      "searchesPerMinute": 30
+    },
+    "apiKey": null
+  }
+}

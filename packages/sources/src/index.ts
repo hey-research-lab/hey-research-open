@@ -68,6 +68,8 @@ export * from './adapters/erc8004-reputation';
 export * from './adapters/erc8004-validation';
 export * from './adapters/twitterapis';
 export * from './adapters/twitterapis-research';
+export * from './adapters/tweetapi';
+export * from './adapters/tweetapi-research';
 export * from './adapters/hoodlock';
 export * from './http/explorer-api';
 export * from './http/rpc-failover';

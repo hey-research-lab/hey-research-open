@@ -497,14 +497,18 @@ export const serverEnvSchema = z
     }),
 
     /*
-     * twitterapis (2026-10-18, founder: "ok buat"; CLAUDE.md cost rule 7, amended): a metered,
-     * pay-per-use read of projects' OFFICIAL X accounts — their state and their newest own posts, as
-     * identity context and discovery leads. Off unless both are set:
+     * The metered read of projects' OFFICIAL X accounts (2026-10-18, founder: "ok buat"; CLAUDE.md cost rule 7,
+     * amended) — their state and their newest own posts, as identity context and discovery leads — through TweetAPI
+     * since 2026-12-19 (COST-7.A15). Off unless both are set:
      *
-     *  - TWITTERAPIS_ENABLED: exactly "true" (a kill switch that leaves the key in place);
-     *  - TWITTERAPIS_KEY: the provider's API key. Worker only; never logged, never sent to a browser.
-     *  - TWITTERAPIS_DAILY_CREDITS: optional, lowers the day's credit ceiling (60,000 credits, about
-     *    $0.60, since 2026-10-18); empty means the ceiling, 0 turns the reads off, a higher figure is clamped to it.
+     *  - TWEETAPI_ENABLED: exactly "true" (a kill switch that leaves the key in place);
+     *  - TWEETAPI_KEY: the provider's API key. Worker only; never logged, never sent to a browser.
+     *  - TWEETAPI_DAILY_CREDITS: optional, lowers the day's credit ceiling (115,000 HEY X credits, a hundred-thousandth
+     *    of a dollar each: 2,300 TweetAPI calls, since the Pro plan on 2026-12-19); empty means the ceiling, 0 turns the reads off, a higher figure is
+     *    clamped to it.
+     *
+     * twitterapis (TWITTERAPIS_ENABLED, TWITTERAPIS_KEY, TWITTERAPIS_DAILY_CREDITS; the provider from 2026-12-19 until it
+     * could not answer for capacity the same day) is still parsed and its adapters kept, but no job reads it: it is off.
      */
     /*
      * Solana's node (2026-12-01, the Solana groundwork; D12 for Solana as amended by the advisor review). Helius's free
@@ -534,6 +538,14 @@ export const serverEnvSchema = z
       apiKey: optionalString,
     }),
 
+    tweetapi: z.object({
+      enabled: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
+      apiKey: optionalString,
+      dailyCredits: optionalString
+        .transform((value) => (value === undefined ? undefined : Number(value)))
+        .pipe(z.number().finite().nonnegative().optional()),
+    }),
+
     twitterapis: z.object({
       enabled: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
       apiKey: optionalString,
@@ -549,10 +561,10 @@ export const serverEnvSchema = z
      *
      *  - X_ANNOUNCEMENTS_ENABLED: derive announcements from confirmed official posts already stored (no provider
      *    call) and label them on the project page's "Posted on X";
-     *  - X_ECOSYSTEM_WATCH_ENABLED: read the operator-verified ecosystem accounts (needs twitterapis on and keyed);
-     *  - X_OPPORTUNITIES_ENABLED: build the admin review queue (no provider call) and, with twitterapis on and
+     *  - X_ECOSYSTEM_WATCH_ENABLED: read the operator-verified ecosystem accounts (needs TweetAPI on and keyed);
+     *  - X_OPPORTUNITIES_ENABLED: build the admin review queue (no provider call) and, with TweetAPI on and
      *    keyed, read the replies, quotes and thread of a shortlisted item;
-     *  - X_POST_RECHECK_ENABLED: re-read kept posts by id and withdraw the ones not returned (needs twitterapis).
+     *  - X_POST_RECHECK_ENABLED: re-read kept posts by id and withdraw the ones not returned (needs TweetAPI).
      */
     xResearch: z.object({
       announcements: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
@@ -1331,6 +1343,11 @@ function shapeEnv(raw: RawEnv) {
     nodereal: {
       apiKey: raw.HEY_NODEREAL_API_KEY,
     },
+    tweetapi: {
+      enabled: raw.TWEETAPI_ENABLED,
+      apiKey: raw.TWEETAPI_KEY,
+      dailyCredits: raw.TWEETAPI_DAILY_CREDITS,
+    },
     twitterapis: {
       enabled: raw.TWITTERAPIS_ENABLED,
       apiKey: raw.TWITTERAPIS_KEY,
@@ -1507,10 +1524,13 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'pay.receiverRobinhood': 'HEY_PAY_RECEIVER_ROBINHOOD',
   'pay.raetoPayTo': 'HEY_RAETO_PAY_TO',
   'pay.raetoKey': 'HEY_RAETO_PAY_KEY',
+  'tweetapi.enabled': 'TWEETAPI_ENABLED',
   'twitterapis.enabled': 'TWITTERAPIS_ENABLED',
   'solana.heliusApiKey': 'HEY_HELIUS_API_KEY',
   'solana.seedOwnerTie': 'HEY_SOLANA_SEED_OWNER_TIE',
   'nodereal.apiKey': 'HEY_NODEREAL_API_KEY',
+  'tweetapi.apiKey': 'TWEETAPI_KEY',
+  'tweetapi.dailyCredits': 'TWEETAPI_DAILY_CREDITS',
   'twitterapis.apiKey': 'TWITTERAPIS_KEY',
   'twitterapis.dailyCredits': 'TWITTERAPIS_DAILY_CREDITS',
   'xResearch.announcements': 'X_ANNOUNCEMENTS_ENABLED',
@@ -1728,19 +1748,24 @@ export function marketIntegrityExitLabelsVisible(env: ServerEnv, surface: 'admin
 
 /** AI must be opt-in; every caller checks this before doing enrichment work. */
 /**
- * The twitterapis reads of official X accounts (2026-10-18): on only with the flag set to exactly "true"
- * AND a key. Either missing, no request is made and nothing is written.
+ * The reads of official X accounts (2026-10-18), through TweetAPI since 2026-12-19: on only with the flag set to
+ * exactly "true" AND a key. Either missing, no request is made and nothing is written.
  */
+export function isTweetApiEnabled(env: ServerEnv): boolean {
+  return env.tweetapi.enabled && typeof env.tweetapi.apiKey === 'string' && env.tweetapi.apiKey.length > 0;
+}
+
+/** twitterapis (2026-12-19): parsed and kept, read by no job; HEY reads X through TweetAPI. */
 export function isTwitterApisEnabled(env: ServerEnv): boolean {
   return env.twitterapis.enabled && typeof env.twitterapis.apiKey === 'string' && env.twitterapis.apiKey.length > 0;
 }
 
 /**
  * Bounded X research (2026-10-20). Announcements and the opportunity queue make no provider call and need only
- * their own switch (and are read in the web process, which never holds the key); everything that asks twitterapis
- * also needs `isTwitterApisEnabled` — the master switch turns every X read off at once. These three are the
+ * their own switch (and are read in the web process, which never holds the key); everything that asks TweetAPI
+ * also needs `isTweetApiEnabled` — the master switch turns every X read off at once. These three are the
  * worker's checks: the web never holds the key, so its checks read `workerXResearchSwitches` (apps/web
- * `lib/admin-config.ts`), which takes the key's presence from `HEY_WORKER_HAS_TWITTERAPIS_KEY`.
+ * `lib/admin-config.ts`), which takes the key's presence from `HEY_WORKER_HAS_TWEETAPI_KEY`.
  */
 export function isXAnnouncementsEnabled(env: ServerEnv): boolean {
   return env.xResearch.announcements;
@@ -1749,13 +1774,13 @@ export function isXOpportunitiesEnabled(env: ServerEnv): boolean {
   return env.xResearch.opportunities;
 }
 export function isXOpportunityContextEnabled(env: ServerEnv): boolean {
-  return env.xResearch.opportunities && isTwitterApisEnabled(env);
+  return env.xResearch.opportunities && isTweetApiEnabled(env);
 }
 export function isXEcosystemWatchEnabled(env: ServerEnv): boolean {
-  return env.xResearch.ecosystemWatch && isTwitterApisEnabled(env);
+  return env.xResearch.ecosystemWatch && isTweetApiEnabled(env);
 }
 export function isXPostRecheckEnabled(env: ServerEnv): boolean {
-  return env.xResearch.postRecheck && isTwitterApisEnabled(env);
+  return env.xResearch.postRecheck && isTweetApiEnabled(env);
 }
 
 export function isAiEnabled(env: ServerEnv): boolean {

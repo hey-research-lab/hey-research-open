@@ -1,0 +1,181 @@
+{
+ "data": [
+  {
+   "type": "tweet",
+   "id": "1880000000000000001",
+   "url": "https://x.com/agentos_hq/status/1880000000000000001",
+   "conversationId": "1880000000000000001",
+   "text": "Building on Robinhood Chain https://github.com/rc-builder/vault 0x1111111111111111111111111111111111111111",
+   "fullText": "Building on Robinhood Chain https://github.com/rc-builder/vault 0x1111111111111111111111111111111111111111",
+   "displayTextRange": [
+    0,
+    106
+   ],
+   "lang": "en",
+   "author": {
+    "id": "2001",
+    "username": "rc_builder",
+    "name": "AgentOS",
+    "followerCount": 12873,
+    "isBlueVerified": true
+   },
+   "source": "Twitter Web App",
+   "createdAt": "2026-12-19T09:00:00.000Z",
+   "replyTo": null,
+   "quotedTweet": null,
+   "quotedTweetUrl": null,
+   "retweetedTweet": null,
+   "isPinned": false,
+   "isReply": false,
+   "isQuote": false,
+   "isRetweet": false,
+   "likeCount": 88,
+   "retweetCount": 12,
+   "replyCount": 7,
+   "quoteCount": 3,
+   "bookmarkCount": 2,
+   "viewCount": 4410,
+   "media": [],
+   "hashtags": [],
+   "mentions": [],
+   "urls": [
+    "https://github.com/rc-builder/vault"
+   ],
+   "symbols": [],
+   "entities": {
+    "hashtags": [],
+    "symbols": [],
+    "userMentions": [],
+    "urls": [
+     {
+      "url": "https://t.co/x",
+      "expandedUrl": "https://github.com/rc-builder/vault"
+     }
+    ],
+    "media": []
+   },
+   "isEdited": false
+  },
+  {
+   "type": "retweet",
+   "id": "1880000000000000002",
+   "url": "https://x.com/agentos_hq/status/1880000000000000002",
+   "conversationId": "1880000000000000002",
+   "text": "RT",
+   "fullText": "RT",
+   "displayTextRange": [
+    0,
+    2
+   ],
+   "lang": "en",
+   "author": {
+    "id": "2002",
+    "username": "fan",
+    "name": "AgentOS",
+    "followerCount": 12873,
+    "isBlueVerified": true
+   },
+   "source": "Twitter Web App",
+   "createdAt": "2026-12-19T08:59:00.000Z",
+   "replyTo": null,
+   "quotedTweet": null,
+   "quotedTweetUrl": null,
+   "retweetedTweet": {
+    "id": "1880000000000000001"
+   },
+   "isPinned": false,
+   "isReply": false,
+   "isQuote": false,
+   "isRetweet": true,
+   "likeCount": 88,
+   "retweetCount": 12,
+   "replyCount": 7,
+   "quoteCount": 3,
+   "bookmarkCount": 2,
+   "viewCount": 4410,
+   "media": [],
+   "hashtags": [],
+   "mentions": [],
+   "urls": [],
+   "symbols": [],
+   "entities": {
+    "hashtags": [],
+    "symbols": [],
+    "userMentions": [],
+    "urls": [],
+    "media": []
+   },
+   "isEdited": false
+  },
+  {
+   "type": "reply",
+   "id": "1880000000000000003",
+   "url": "https://x.com/agentos_hq/status/1880000000000000003",
+   "conversationId": "1880000000000000001",
+   "text": "@rc_builder nice, see https://github.com/rc-builder/vault",
+   "fullText": "@rc_builder nice, see https://github.com/rc-builder/vault",
+   "displayTextRange": [
+    0,
+    57
+   ],
+   "lang": "en",
+   "author": {
+    "id": "2003",
+    "username": "replier",
+    "name": "AgentOS",
+    "followerCount": 12873,
+    "isBlueVerified": true
+   },
+   "source": "Twitter Web App",
+   "createdAt": "2026-12-19T08:58:00.000Z",
+   "replyTo": {
+    "tweetId": "1880000000000000001",
+    "userId": "2001",
+    "username": "rc_builder"
+   },
+   "quotedTweet": null,
+   "quotedTweetUrl": null,
+   "retweetedTweet": null,
+   "isPinned": false,
+   "isReply": true,
+   "isQuote": false,
+   "isRetweet": false,
+   "likeCount": 88,
+   "retweetCount": 12,
+   "replyCount": 7,
+   "quoteCount": 3,
+   "bookmarkCount": 2,
+   "viewCount": 4410,
+   "media": [],
+   "hashtags": [],
+   "mentions": [
+    {
+     "id": "2001",
+     "username": "RC_Builder",
+     "name": ""
+    }
+   ],
+   "urls": [
+    "https://github.com/rc-builder/vault"
+   ],
+   "symbols": [],
+   "entities": {
+    "hashtags": [],
+    "symbols": [],
+    "userMentions": [],
+    "urls": [
+     {
+      "url": "https://t.co/x",
+      "expandedUrl": "https://github.com/rc-builder/vault"
+     }
+    ],
+    "media": []
+   },
+   "isEdited": false
+  }
+ ],
+ "pagination": {
+  "nextCursor": "CURSOR-S-1",
+  "prevCursor": "CURSOR-S-0"
+ }
+}

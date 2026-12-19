@@ -1,0 +1,59 @@
+{
+ "data": [
+  {
+   "type": "quote",
+   "id": "1890000000000000020",
+   "url": "https://x.com/agentos_hq/status/1890000000000000020",
+   "conversationId": "1890000000000000020",
+   "text": "Quoting this",
+   "fullText": "Quoting this",
+   "displayTextRange": [
+    0,
+    12
+   ],
+   "lang": "en",
+   "author": {
+    "id": "4003",
+    "username": "quoter",
+    "name": "AgentOS",
+    "followerCount": 12873,
+    "isBlueVerified": true
+   },
+   "source": "Twitter Web App",
+   "createdAt": "2026-12-19T08:00:00.000Z",
+   "replyTo": null,
+   "quotedTweet": {
+    "id": "1890000000000000003"
+   },
+   "quotedTweetUrl": null,
+   "retweetedTweet": null,
+   "isPinned": false,
+   "isReply": false,
+   "isQuote": true,
+   "isRetweet": false,
+   "likeCount": 88,
+   "retweetCount": 12,
+   "replyCount": 7,
+   "quoteCount": 3,
+   "bookmarkCount": 2,
+   "viewCount": 4410,
+   "media": [],
+   "hashtags": [],
+   "mentions": [],
+   "urls": [],
+   "symbols": [],
+   "entities": {
+    "hashtags": [],
+    "symbols": [],
+    "userMentions": [],
+    "urls": [],
+    "media": []
+   },
+   "isEdited": false
+  }
+ ],
+ "pagination": {
+  "nextCursor": "CURSOR-Q-1",
+  "prevCursor": null
+ }
+}

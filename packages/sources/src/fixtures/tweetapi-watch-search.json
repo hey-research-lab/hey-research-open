@@ -1,0 +1,132 @@
+{
+ "data": [
+  {
+   "type": "tweet",
+   "id": "1980000000000000010",
+   "text": "Breaking change: the v3 RPC drops eth_getLogs ranges over 10k blocks on 2026-11-01. Migration guide https://t.co/m @agentos_hq",
+   "createdAt": "2026-10-20T08:00:00.000Z",
+   "conversationId": null,
+   "urls": [
+    "https://docs.chain.example/migrate-v3"
+   ],
+   "mentions": [
+    {
+     "id": null,
+     "username": "AgentOS_HQ"
+    }
+   ],
+   "replyTo": null,
+   "quotedTweet": null,
+   "retweetedTweet": null,
+   "author": {
+    "id": "2000000000000000001"
+   },
+   "likeCount": 999,
+   "viewCount": 50000
+  },
+  {
+   "type": "tweet",
+   "id": "1980000000000000011",
+   "text": "Grant round 4 closes 2026-11-15 \u2014 builders on Robinhood Chain apply here https://t.co/g",
+   "createdAt": "2026-10-20T07:00:00.000Z",
+   "conversationId": null,
+   "urls": [
+    "https://grants.example.org/round-4"
+   ],
+   "mentions": [],
+   "replyTo": null,
+   "quotedTweet": null,
+   "retweetedTweet": null,
+   "author": {
+    "id": "2000000000000000002"
+   },
+   "likeCount": 0,
+   "viewCount": 0
+  },
+  {
+   "type": "tweet",
+   "id": "1980000000000000012",
+   "text": "I am pretending to be @chain_dev \u2014 new SDK at https://t.co/x",
+   "createdAt": "2026-10-20T06:00:00.000Z",
+   "conversationId": null,
+   "urls": [
+    "https://github.com/impostor/sdk"
+   ],
+   "mentions": [],
+   "replyTo": null,
+   "quotedTweet": null,
+   "retweetedTweet": null,
+   "author": {
+    "id": "3000000000000000003"
+   },
+   "likeCount": 0,
+   "viewCount": 0
+  },
+  {
+   "type": "retweet",
+   "id": "1980000000000000013",
+   "text": "RT @someone: anything",
+   "createdAt": "2026-10-20T05:00:00.000Z",
+   "conversationId": null,
+   "urls": [],
+   "mentions": [],
+   "replyTo": null,
+   "quotedTweet": null,
+   "retweetedTweet": {
+    "id": "1"
+   },
+   "author": {
+    "id": "2000000000000000001"
+   },
+   "likeCount": 0,
+   "viewCount": 0
+  },
+  {
+   "type": "quote",
+   "id": "1980000000000000014",
+   "text": "Worth reading \u202e=HYPERLINK(\"http://evil.example\",\"x\")\u200b <script>alert(1)</script> javascript:alert(1)",
+   "createdAt": "2026-10-20T04:00:00.000Z",
+   "conversationId": null,
+   "urls": [
+    "javascript:alert(1)",
+    "https://user:pw@evil.example/",
+    "https://github.com/chain/sdk/releases/tag/v3.0.0"
+   ],
+   "mentions": [],
+   "replyTo": null,
+   "quotedTweet": {
+    "id": "1979000000000000001"
+   },
+   "retweetedTweet": null,
+   "author": {
+    "id": "2000000000000000001"
+   },
+   "likeCount": 0,
+   "viewCount": 0
+  },
+  {
+   "type": "reply",
+   "id": "1980000000000000015",
+   "text": "@someone yes, the SDK supports it",
+   "createdAt": "2026-10-20T03:00:00.000Z",
+   "conversationId": "1970000000000000001",
+   "urls": [],
+   "mentions": [],
+   "replyTo": {
+    "tweetId": "1970000000000000001",
+    "userId": null
+   },
+   "quotedTweet": null,
+   "retweetedTweet": null,
+   "author": {
+    "id": "2000000000000000001"
+   },
+   "likeCount": 0,
+   "viewCount": 0
+  }
+ ],
+ "pagination": {
+  "nextCursor": "WATCH-CURSOR-1",
+  "prevCursor": null
+ }
+}

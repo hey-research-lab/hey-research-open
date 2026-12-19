@@ -1,0 +1,27 @@
+{
+ "data": [
+  {
+   "type": "quote",
+   "id": "1980000000000000201",
+   "text": "Good thread. Builders: check your log ranges before Nov 1.",
+   "createdAt": "2026-10-20T10:00:00.000Z",
+   "conversationId": null,
+   "urls": [],
+   "mentions": [],
+   "replyTo": null,
+   "quotedTweet": {
+    "id": "1980000000000000010"
+   },
+   "retweetedTweet": null,
+   "author": {
+    "id": "2000000000000000002"
+   },
+   "likeCount": 0,
+   "viewCount": 0
+  }
+ ],
+ "pagination": {
+  "nextCursor": null,
+  "prevCursor": null
+ }
+}

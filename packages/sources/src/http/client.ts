@@ -56,6 +56,13 @@ export type HttpRequest = {
    * refused whole, so the owner's claim failed thirteen times.
    */
   overflow?: 'refuse' | 'truncate';
+  /**
+   * On a refusal (any non-2xx answer), read at most this many bytes of its body into the error's message (2026-12-19).
+   * Off by default: the body is discarded unread. TweetAPI says why it refused only in the body (`403 {"message":"User is
+   * suspended"}` against a 403 about HEY's own account), and a suspended project account must never be guessed from a
+   * bare status. The words are redacted like every error message and never parsed as an answer.
+   */
+  errorBodyBytes?: number;
 };
 
 export type HttpResponse = {
@@ -223,6 +230,17 @@ const CREDENTIAL_HEADERS = new Set([...SECRET_HEADERS, 'if-none-match', 'if-modi
 async function cancelBody(response: Response): Promise<void> {
   const body = response.body as { cancel?: () => Promise<void>; locked?: boolean } | null;
   if (body && typeof body.cancel === 'function' && !body.locked) await body.cancel().catch(() => undefined);
+}
+
+/** The start of a refusal's body, one line, printable characters only; undefined when it cannot be read. */
+async function readErrorBody(response: Response, maxBytes: number): Promise<string | undefined> {
+  try {
+    const text = await readBodyCapped(response, Math.min(Math.max(1, maxBytes), 2_048), 'utf8', 'truncate');
+    const line = text.replace(/[^\x20-\x7e]+/g, ' ').trim();
+    return line.length > 0 ? line : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 async function discard(response: Response, dispatcher: Agent | undefined): Promise<void> {
@@ -399,6 +417,7 @@ async function attemptOnce(
   }
 
   if (!response.ok) {
+    const said = request.errorBodyBytes ? await readErrorBody(response, request.errorBodyBytes) : undefined;
     await discard(response, dispatcher);
     /*
      * GitHub answers a primary or secondary rate limit with 403, not 429,
@@ -414,7 +433,7 @@ async function attemptOnce(
     const retryAfterMs = parseRetryAfterMs(response.headers.get('retry-after'));
     throw new SourceError(
       code,
-      `${urlForMessage(currentUrl)} responded ${response.status}`,
+      `${urlForMessage(currentUrl)} responded ${response.status}${said ? `: ${said}` : ''}`,
       response.status,
       retryAfterMs === undefined ? undefined : Math.ceil(retryAfterMs / 1000),
       { ...(retryAfterMs === undefined ? {} : { retryAfterMs }), ...(quota ? { quota } : {}) },
