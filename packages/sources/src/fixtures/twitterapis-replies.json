@@ -1,0 +1,56 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/tweet/replies?sort=latest: replies by the project's own account, an unrelated reader and a ticker shill; counts present and never read.",
+  "tweets": [
+    {
+      "id": "1980000000000000101",
+      "text": "Does this break the AgentOS router? Their docs at agentos.example say v2.4 moved to logs v2.",
+      "created_at": "Tue Oct 20 09:00:00 +0000 2026",
+      "author": {
+        "id": "5000000000000000005",
+        "username": "a_reader",
+        "followers_count": 10
+      },
+      "favorite_count": 12,
+      "is_reply": true,
+      "in_reply_to_status_id": "1980000000000000010",
+      "conversation_id": "1980000000000000010",
+      "entities": {
+        "urls": []
+      },
+      "is_retweet": false
+    },
+    {
+      "id": "1980000000000000102",
+      "text": "We are already on the new ranges, see https://t.co/r",
+      "created_at": "Tue Oct 20 09:10:00 +0000 2026",
+      "author": {
+        "id": "1567890123456789012",
+        "username": "agentos_hq"
+      },
+      "is_reply": true,
+      "in_reply_to_status_id": "1980000000000000010",
+      "entities": {
+        "urls": [
+          {
+            "expanded_url": "https://github.com/agentos/agentos/releases/tag/v2.4.0"
+          }
+        ]
+      },
+      "is_retweet": false
+    },
+    {
+      "id": "1980000000000000103",
+      "text": "$AOS to the moon, what is the contract?",
+      "created_at": "Tue Oct 20 09:20:00 +0000 2026",
+      "author": {
+        "id": "6000000000000000006",
+        "username": "shill"
+      },
+      "is_reply": true,
+      "in_reply_to_status_id": "1980000000000000010",
+      "is_retweet": false
+    }
+  ],
+  "next_cursor": "REPLIES-CURSOR-1",
+  "count": 3
+}

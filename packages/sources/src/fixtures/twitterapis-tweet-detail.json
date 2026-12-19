@@ -1,0 +1,31 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/tweet/detail?id=1846000000000000005.",
+  "id": "1846000000000000005",
+  "tweet": {
+    "id": "1846000000000000005",
+    "url": "https://x.com/agentos_hq/status/1846000000000000005",
+    "text": "v2.4 is out: agent memory and a new router. Release notes https://t.co/rel1",
+    "created_at": "Sat Oct 17 14:02:11 +0000 2026",
+    "author": {
+      "id": "1567890123456789012",
+      "username": "agentos_hq",
+      "followers_count": 12873
+    },
+    "favorite_count": 340,
+    "retweet_count": 51,
+    "reply_count": 9,
+    "quote_count": 2,
+    "view_count": 18233,
+    "bookmark_count": 4,
+    "is_reply": false,
+    "entities": {
+      "urls": [
+        {
+          "expanded_url": "https://github.com/agentos/agentos/releases/tag/v2.4.0",
+          "url": "https://t.co/rel1"
+        }
+      ]
+    },
+    "is_retweet": false
+  }
+}

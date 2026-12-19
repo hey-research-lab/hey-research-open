@@ -1,0 +1,22 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/tweet/quotes?product=Latest.",
+  "tweets": [
+    {
+      "id": "1980000000000000201",
+      "text": "Good thread. Builders: check your log ranges before Nov 1.",
+      "created_at": "Tue Oct 20 10:00:00 +0000 2026",
+      "author": {
+        "id": "2000000000000000002",
+        "username": "grants_prog"
+      },
+      "is_retweet": false,
+      "is_quote": true,
+      "quoted_tweet": {
+        "id": "1980000000000000010"
+      }
+    }
+  ],
+  "next_cursor": null,
+  "has_more": false,
+  "count": 1
+}

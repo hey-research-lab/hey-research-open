@@ -1,0 +1,10 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/user/info for an account X holds back for another reason.",
+  "user": {
+    "id": "1600000000000000002",
+    "username": "locked_project",
+    "unavailable": true,
+    "unavailable_reason": "Protected",
+    "unavailable_message": "This account's posts are protected"
+  }
+}

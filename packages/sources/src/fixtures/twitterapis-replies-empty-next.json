@@ -1,0 +1,6 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). an empty page that still carries a cursor: the provider's rule is to stop on an empty array.",
+  "tweets": [],
+  "next_cursor": "REPLIES-CURSOR-1",
+  "count": 0
+}

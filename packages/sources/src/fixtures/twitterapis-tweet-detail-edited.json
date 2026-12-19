@@ -1,0 +1,22 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/tweet/detail?id=1846000000000000004.",
+  "id": "1846000000000000004",
+  "tweet": {
+    "id": "1846000000000000004",
+    "text": "Edited: the testnet faucet moved to https://t.co/f",
+    "created_at": "Fri Oct 16 09:00:00 +0000 2026",
+    "author": {
+      "id": "1567890123456789012",
+      "username": "agentos_hq"
+    },
+    "entities": {
+      "urls": [
+        {
+          "expanded_url": "https://docs.agentos.example/faucet",
+          "url": "https://t.co/f"
+        }
+      ]
+    },
+    "is_retweet": false
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/user/info with the links in a top-level `entities` instead of profile_bio: the adapter reads either.",
+  "user": {
+    "id": "1567890123456789012",
+    "username": "agentos_hq",
+    "name": "AgentOS",
+    "verified": false,
+    "is_blue_verified": true,
+    "verified_type": "Business",
+    "followers_count": 12873,
+    "following_count": 211,
+    "description": "Agents for Robinhood Chain. Docs: https://t.co/docs1",
+    "location": "Onchain",
+    "url": "https://t.co/abc123",
+    "created_at": "Thu Sep 08 11:20:31 +0000 2022",
+    "profile_image_url": "https://pbs.twimg.com/profile_images/1/a.jpg",
+    "cover_picture": "https://pbs.twimg.com/profile_banners/1/a",
+    "protected": false,
+    "unavailable": false,
+    "unavailable_message": null,
+    "unavailable_reason": null,
+    "entities": {
+      "description": {
+        "symbols": [],
+        "urls": [
+          {
+            "display_url": "docs.agentos.example",
+            "expanded_url": "https://docs.agentos.example/",
+            "indices": [
+              40,
+              63
+            ],
+            "url": "https://t.co/docs1"
+          }
+        ]
+      },
+      "url": {
+        "urls": [
+          {
+            "display_url": "agentos.example",
+            "expanded_url": "https://www.agentos.example/",
+            "indices": [
+              0,
+              23
+            ],
+            "url": "https://t.co/abc123"
+          }
+        ]
+      }
+    }
+  }
+}

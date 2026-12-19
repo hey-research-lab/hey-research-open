@@ -1,0 +1,10 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/user/info for a suspended account answered as an unavailable user.",
+  "user": {
+    "id": "1600000000000000001",
+    "username": "gone_project",
+    "unavailable": true,
+    "unavailable_reason": "Suspended",
+    "unavailable_message": "User is suspended"
+  }
+}

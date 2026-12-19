@@ -1,0 +1,5 @@
+{
+  "error": "upstream_unavailable",
+  "message": "Read capacity is temporarily exhausted. Not billed; retry after the given delay.",
+  "retry_after_seconds": 120
+}

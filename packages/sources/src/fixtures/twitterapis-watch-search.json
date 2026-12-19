@@ -1,0 +1,123 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/tweet/advanced_search for a watch query over two verified ecosystem accounts (ids 2000000000000000001 and 2000000000000000002): a post by an account the allowlist does not hold, a repost, a quote, a reply, and hostile text (a direction override, zero-width characters, a formula, markup and a javascript: link).",
+  "tweets": [
+    {
+      "id": "1980000000000000010",
+      "url": "https://x.com/chain_dev/status/1980000000000000010",
+      "text": "Breaking change: the v3 RPC drops eth_getLogs ranges over 10k blocks on 2026-11-01. Migration guide https://t.co/m @agentos_hq",
+      "created_at": "Tue Oct 20 08:00:00 +0000 2026",
+      "author": {
+        "id": "2000000000000000001",
+        "username": "chain_dev",
+        "followers_count": 90000
+      },
+      "favorite_count": 999,
+      "view_count": 50000,
+      "is_reply": false,
+      "entities": {
+        "urls": [
+          {
+            "expanded_url": "https://docs.chain.example/migrate-v3",
+            "url": "https://t.co/m"
+          }
+        ],
+        "user_mentions": [
+          {
+            "screen_name": "AgentOS_HQ",
+            "id": "1567890123456789012"
+          }
+        ]
+      },
+      "is_retweet": false
+    },
+    {
+      "id": "1980000000000000011",
+      "text": "Grant round 4 closes 2026-11-15 — builders on Robinhood Chain apply here https://t.co/g",
+      "created_at": "Tue Oct 20 07:00:00 +0000 2026",
+      "author": {
+        "id": "2000000000000000002",
+        "username": "grants_prog"
+      },
+      "entities": {
+        "urls": [
+          {
+            "expanded_url": "https://grants.example.org/round-4",
+            "url": "https://t.co/g"
+          }
+        ]
+      },
+      "is_retweet": false
+    },
+    {
+      "id": "1980000000000000012",
+      "text": "I am pretending to be @chain_dev — new SDK at https://t.co/x",
+      "created_at": "Tue Oct 20 06:00:00 +0000 2026",
+      "author": {
+        "id": "3000000000000000003",
+        "username": "chain_dev_"
+      },
+      "entities": {
+        "urls": [
+          {
+            "expanded_url": "https://github.com/impostor/sdk",
+            "url": "https://t.co/x"
+          }
+        ]
+      },
+      "is_retweet": false
+    },
+    {
+      "id": "1980000000000000013",
+      "text": "RT @someone: anything",
+      "created_at": "Tue Oct 20 05:00:00 +0000 2026",
+      "author": {
+        "id": "2000000000000000001"
+      },
+      "is_retweet": true,
+      "retweeted_tweet": {
+        "id": "1"
+      }
+    },
+    {
+      "id": "1980000000000000014",
+      "text": "Worth reading ‮=HYPERLINK(\"http://evil.example\",\"x\")​ <script>alert(1)</script> javascript:alert(1)",
+      "created_at": "Tue Oct 20 04:00:00 +0000 2026",
+      "author": {
+        "id": "2000000000000000001"
+      },
+      "entities": {
+        "urls": [
+          {
+            "expanded_url": "javascript:alert(1)"
+          },
+          {
+            "expanded_url": "https://user:pw@evil.example/"
+          },
+          {
+            "expanded_url": "https://github.com/chain/sdk/releases/tag/v3.0.0"
+          }
+        ]
+      },
+      "is_retweet": false,
+      "is_quote": true,
+      "quoted_tweet": {
+        "id": "1979000000000000001"
+      }
+    },
+    {
+      "id": "1980000000000000015",
+      "text": "@someone yes, the SDK supports it",
+      "created_at": "Tue Oct 20 03:00:00 +0000 2026",
+      "author": {
+        "id": "2000000000000000001"
+      },
+      "is_reply": true,
+      "in_reply_to_status_id": "1970000000000000001",
+      "conversation_id": "1970000000000000001",
+      "is_retweet": false
+    }
+  ],
+  "next_cursor": "WATCH-CURSOR-1",
+  "has_more": true,
+  "count": 6
+}

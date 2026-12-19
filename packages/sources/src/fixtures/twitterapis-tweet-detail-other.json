@@ -1,0 +1,13 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/tweet/detail answering about a post nobody asked for.",
+  "id": "1999999999999999999",
+  "tweet": {
+    "id": "1999999999999999999",
+    "text": "Not asked for",
+    "created_at": "Fri Oct 16 09:00:00 +0000 2026",
+    "author": {
+      "id": "42"
+    },
+    "is_retweet": false
+  }
+}

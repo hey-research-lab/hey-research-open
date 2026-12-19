@@ -1,0 +1,10 @@
+{
+  "_fixture": "FIXTURE in the shape GET /account/me answered live on 2026-12-19; the email and name are placeholders and never kept.",
+  "email": "ops@example.invalid",
+  "name": "Example",
+  "credits_remaining": 10.5492,
+  "credits_used": 0.0008,
+  "total_requests": 11,
+  "created_at": "2026-12-19T08:00:00Z",
+  "read_plan": "pay_as_you_go"
+}

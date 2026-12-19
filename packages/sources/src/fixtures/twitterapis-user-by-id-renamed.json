@@ -1,0 +1,29 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/user/info_by_id?user_id=1700000000000000002: the account now answers under another handle.",
+  "user": {
+    "id": "1700000000000000002",
+    "username": "renamed_labs",
+    "name": "Renamed Labs",
+    "verified": false,
+    "is_blue_verified": false,
+    "verified_type": null,
+    "followers_count": 4,
+    "following_count": null,
+    "description": "",
+    "location": null,
+    "url": "",
+    "created_at": "Mon Jan 01 00:00:00 +0000 2024",
+    "profile_image_url": null,
+    "cover_picture": null,
+    "protected": false,
+    "unavailable": false,
+    "unavailable_message": null,
+    "unavailable_reason": null,
+    "profile_bio": {
+      "description": "",
+      "entities": {
+        "description": {}
+      }
+    }
+  }
+}

@@ -497,13 +497,13 @@ export const serverEnvSchema = z
     }),
 
     /*
-     * twitterapi.io (2026-10-18, founder: "ok buat"; CLAUDE.md cost rule 7, amended): a metered,
+     * twitterapis (2026-10-18, founder: "ok buat"; CLAUDE.md cost rule 7, amended): a metered,
      * pay-per-use read of projects' OFFICIAL X accounts — their state and their newest own posts, as
      * identity context and discovery leads. Off unless both are set:
      *
-     *  - TWITTERAPI_IO_ENABLED: exactly "true" (a kill switch that leaves the key in place);
-     *  - TWITTERAPI_IO_KEY: the provider's API key. Worker only; never logged, never sent to a browser.
-     *  - TWITTERAPI_IO_DAILY_CREDITS: optional, lowers the day's credit ceiling (60,000 credits, about
+     *  - TWITTERAPIS_ENABLED: exactly "true" (a kill switch that leaves the key in place);
+     *  - TWITTERAPIS_KEY: the provider's API key. Worker only; never logged, never sent to a browser.
+     *  - TWITTERAPIS_DAILY_CREDITS: optional, lowers the day's credit ceiling (60,000 credits, about
      *    $0.60, since 2026-10-18); empty means the ceiling, 0 turns the reads off, a higher figure is clamped to it.
      */
     /*
@@ -534,7 +534,7 @@ export const serverEnvSchema = z
       apiKey: optionalString,
     }),
 
-    twitterapiIo: z.object({
+    twitterapis: z.object({
       enabled: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
       apiKey: optionalString,
       dailyCredits: optionalString
@@ -549,10 +549,10 @@ export const serverEnvSchema = z
      *
      *  - X_ANNOUNCEMENTS_ENABLED: derive announcements from confirmed official posts already stored (no provider
      *    call) and label them on the project page's "Posted on X";
-     *  - X_ECOSYSTEM_WATCH_ENABLED: read the operator-verified ecosystem accounts (needs twitterapi.io on and keyed);
-     *  - X_OPPORTUNITIES_ENABLED: build the admin review queue (no provider call) and, with twitterapi.io on and
+     *  - X_ECOSYSTEM_WATCH_ENABLED: read the operator-verified ecosystem accounts (needs twitterapis on and keyed);
+     *  - X_OPPORTUNITIES_ENABLED: build the admin review queue (no provider call) and, with twitterapis on and
      *    keyed, read the replies, quotes and thread of a shortlisted item;
-     *  - X_POST_RECHECK_ENABLED: re-read kept posts by id and withdraw the ones not returned (needs twitterapi.io).
+     *  - X_POST_RECHECK_ENABLED: re-read kept posts by id and withdraw the ones not returned (needs twitterapis).
      */
     xResearch: z.object({
       announcements: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
@@ -1331,10 +1331,10 @@ function shapeEnv(raw: RawEnv) {
     nodereal: {
       apiKey: raw.HEY_NODEREAL_API_KEY,
     },
-    twitterapiIo: {
-      enabled: raw.TWITTERAPI_IO_ENABLED,
-      apiKey: raw.TWITTERAPI_IO_KEY,
-      dailyCredits: raw.TWITTERAPI_IO_DAILY_CREDITS,
+    twitterapis: {
+      enabled: raw.TWITTERAPIS_ENABLED,
+      apiKey: raw.TWITTERAPIS_KEY,
+      dailyCredits: raw.TWITTERAPIS_DAILY_CREDITS,
     },
     xResearch: {
       announcements: raw.X_ANNOUNCEMENTS_ENABLED,
@@ -1507,12 +1507,12 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'pay.receiverRobinhood': 'HEY_PAY_RECEIVER_ROBINHOOD',
   'pay.raetoPayTo': 'HEY_RAETO_PAY_TO',
   'pay.raetoKey': 'HEY_RAETO_PAY_KEY',
-  'twitterapiIo.enabled': 'TWITTERAPI_IO_ENABLED',
+  'twitterapis.enabled': 'TWITTERAPIS_ENABLED',
   'solana.heliusApiKey': 'HEY_HELIUS_API_KEY',
   'solana.seedOwnerTie': 'HEY_SOLANA_SEED_OWNER_TIE',
   'nodereal.apiKey': 'HEY_NODEREAL_API_KEY',
-  'twitterapiIo.apiKey': 'TWITTERAPI_IO_KEY',
-  'twitterapiIo.dailyCredits': 'TWITTERAPI_IO_DAILY_CREDITS',
+  'twitterapis.apiKey': 'TWITTERAPIS_KEY',
+  'twitterapis.dailyCredits': 'TWITTERAPIS_DAILY_CREDITS',
   'xResearch.announcements': 'X_ANNOUNCEMENTS_ENABLED',
   'xResearch.ecosystemWatch': 'X_ECOSYSTEM_WATCH_ENABLED',
   'xResearch.opportunities': 'X_OPPORTUNITIES_ENABLED',
@@ -1728,19 +1728,19 @@ export function marketIntegrityExitLabelsVisible(env: ServerEnv, surface: 'admin
 
 /** AI must be opt-in; every caller checks this before doing enrichment work. */
 /**
- * The twitterapi.io reads of official X accounts (2026-10-18): on only with the flag set to exactly "true"
+ * The twitterapis reads of official X accounts (2026-10-18): on only with the flag set to exactly "true"
  * AND a key. Either missing, no request is made and nothing is written.
  */
-export function isTwitterApiIoEnabled(env: ServerEnv): boolean {
-  return env.twitterapiIo.enabled && typeof env.twitterapiIo.apiKey === 'string' && env.twitterapiIo.apiKey.length > 0;
+export function isTwitterApisEnabled(env: ServerEnv): boolean {
+  return env.twitterapis.enabled && typeof env.twitterapis.apiKey === 'string' && env.twitterapis.apiKey.length > 0;
 }
 
 /**
  * Bounded X research (2026-10-20). Announcements and the opportunity queue make no provider call and need only
- * their own switch (and are read in the web process, which never holds the key); everything that asks twitterapi.io
- * also needs `isTwitterApiIoEnabled` — the master switch turns every X read off at once. These three are the
+ * their own switch (and are read in the web process, which never holds the key); everything that asks twitterapis
+ * also needs `isTwitterApisEnabled` — the master switch turns every X read off at once. These three are the
  * worker's checks: the web never holds the key, so its checks read `workerXResearchSwitches` (apps/web
- * `lib/admin-config.ts`), which takes the key's presence from `HEY_WORKER_HAS_TWITTERAPI_IO_KEY`.
+ * `lib/admin-config.ts`), which takes the key's presence from `HEY_WORKER_HAS_TWITTERAPIS_KEY`.
  */
 export function isXAnnouncementsEnabled(env: ServerEnv): boolean {
   return env.xResearch.announcements;
@@ -1749,13 +1749,13 @@ export function isXOpportunitiesEnabled(env: ServerEnv): boolean {
   return env.xResearch.opportunities;
 }
 export function isXOpportunityContextEnabled(env: ServerEnv): boolean {
-  return env.xResearch.opportunities && isTwitterApiIoEnabled(env);
+  return env.xResearch.opportunities && isTwitterApisEnabled(env);
 }
 export function isXEcosystemWatchEnabled(env: ServerEnv): boolean {
-  return env.xResearch.ecosystemWatch && isTwitterApiIoEnabled(env);
+  return env.xResearch.ecosystemWatch && isTwitterApisEnabled(env);
 }
 export function isXPostRecheckEnabled(env: ServerEnv): boolean {
-  return env.xResearch.postRecheck && isTwitterApiIoEnabled(env);
+  return env.xResearch.postRecheck && isTwitterApisEnabled(env);
 }
 
 export function isAiEnabled(env: ServerEnv): boolean {

@@ -1,0 +1,29 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/tweet/thread?id=<conversation id>: the thread read forward from its root; is_partial says whether it stopped short.",
+  "tweets": [
+    {
+      "id": "1970000000000000001",
+      "text": "Does the chain SDK support batched calls?",
+      "created_at": "Mon Oct 19 20:00:00 +0000 2026",
+      "author": {
+        "id": "7000000000000000007",
+        "username": "asker"
+      },
+      "is_retweet": false
+    },
+    {
+      "id": "1980000000000000015",
+      "text": "@asker yes, the SDK supports it",
+      "created_at": "Tue Oct 20 03:00:00 +0000 2026",
+      "author": {
+        "id": "2000000000000000001",
+        "username": "chain_dev"
+      },
+      "is_reply": true,
+      "in_reply_to_status_id": "1970000000000000001",
+      "is_retweet": false
+    }
+  ],
+  "count": 2,
+  "is_partial": false
+}

@@ -1,0 +1,63 @@
+{
+  "user": {
+    "id": "1585178811179859969",
+    "username": "HeyResearch",
+    "name": "Hey Research Lab",
+    "verified": false,
+    "is_blue_verified": true,
+    "verified_type": "Business",
+    "followers_count": 4411,
+    "following_count": 654,
+    "tweet_count": 2016,
+    "favourites_count": 3364,
+    "media_count": 226,
+    "description": "Builder intelligence on Robinhood Chain, Base, Ethereum, BNB, Solana & Elysium. For researchers, investors & agents.\n0xb33eb16782776b4d738c0fd643577cb0284db610",
+    "location": "Research Lab",
+    "url": "https://heyresearch.xyz",
+    "created_at": "Wed Oct 26 07:57:48 +0000 2022",
+    "profile_image_url": "https://pbs.twimg.com/profile_images/2096175200895479808/7hXaak-u_normal.jpg",
+    "cover_picture": "https://pbs.twimg.com/profile_banners/1585178811179859969/1793351126",
+    "listed_count": null,
+    "parody_commentary_fan_label": null,
+    "creator_subscriptions_enabled": null,
+    "can_media_tag": null,
+    "has_custom_timelines": null,
+    "is_translator": null,
+    "possibly_sensitive": false,
+    "default_profile": null,
+    "default_profile_image": null,
+    "professional_type": "Business",
+    "profile_bio": {
+      "description": "Builder intelligence on Robinhood Chain, Base, Ethereum, BNB, Solana & Elysium. For researchers, investors & agents.\n0xb33eb16782776b4d738c0fd643577cb0284db610",
+      "entities": {
+        "description": {},
+        "url": {
+          "urls": [
+            {
+              "display_url": "heyresearch.xyz",
+              "expanded_url": "https://heyresearch.xyz",
+              "indices": [
+                0,
+                23
+              ],
+              "url": "https://t.co/ZVIo1eK7fi"
+            }
+          ]
+        }
+      }
+    },
+    "affiliate_label": null,
+    "pinned_tweet_ids": [
+      "2133208858399297582"
+    ],
+    "protected": false,
+    "type": "User",
+    "withheld_in_countries": null,
+    "is_automated": null,
+    "automated_by": null,
+    "unavailable": false,
+    "unavailable_message": null,
+    "unavailable_reason": null
+  },
+  "_fixture": "LIVE answer of GET /twitter/user/info?username=HeyResearch, read from production on 2026-12-19 (HEY Research Lab's own public account). Kept as the provider sent it."
+}

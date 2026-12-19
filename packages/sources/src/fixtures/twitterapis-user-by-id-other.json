@@ -1,0 +1,27 @@
+{
+  "_fixture": "FIXTURE, not a live answer: the shape docs.twitterapis.com documents (openapi.json, read 2026-12-19). GET /twitter/user/info_by_id answering about an account nobody asked for.",
+  "user": {
+    "id": "9999999999999999999",
+    "username": "not_asked",
+    "name": "Nobody Asked",
+    "verified": false,
+    "is_blue_verified": null,
+    "verified_type": null,
+    "followers_count": null,
+    "following_count": null,
+    "description": null,
+    "location": null,
+    "url": null,
+    "created_at": null,
+    "profile_image_url": null,
+    "cover_picture": null,
+    "protected": false,
+    "unavailable": false,
+    "unavailable_message": null,
+    "unavailable_reason": null,
+    "profile_bio": {
+      "description": null,
+      "entities": {}
+    }
+  }
+}
