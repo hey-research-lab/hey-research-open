@@ -28,6 +28,14 @@ import type { FeedEntry } from './feed';
  * container, never by one below it. A `<time>` that follows its own heading (a
  * release dated under its title, "Added" and "Fixed" beneath) is read as before.
  *
+ * A page's layout is never an entry (2026-12-19, by the founder, "Start fix footer"): a heading inside a
+ * `<footer>`, `<nav>` or `<aside>` element — a site's footer columns ("Product", "Developers", "Network"), its
+ * menu, a sidebar — is part of the page around the changelog, never a release. Yselo's `/changelog` put its four
+ * footer columns under the last day's date and HEY counted them as ships. Those headings are skipped, and the
+ * section of the entry before them ends where the element starts. An element left unclosed is not read as one
+ * (unknown is never a trip wire). `changelogLayoutEntryIds` names the entries the parser read from such headings
+ * before the rule, so the ingest can hold the ships it stored from them (`ships/changelog-layout.ts`).
+ *
  * Linear and bounded: one forward scan for heading tags with bounded
  * attribute and body lengths, at most `MAX_CHANGELOG_ENTRIES` entries.
  */
@@ -94,8 +102,57 @@ export function isHtmlPage(body: string): boolean {
   return head.includes('<!doctype html') || head.includes('<html') || (head.includes('<body') && !head.includes('<rss') && !head.includes('<feed'));
 }
 
-/** Dated release headings of an HTML changelog page, as feed entries. */
+/** The elements whose headings are the page's layout, never an entry (2026-12-19). */
+export const CHANGELOG_LAYOUT_ELEMENTS = ['footer', 'nav', 'aside'] as const;
+const MAX_LAYOUT_ELEMENTS = 64;
+
+/**
+ * The page's layout elements, as `[start, end)` ranges: each `<footer>`, `<nav>` or `<aside>` from its opening tag to
+ * its matching closing tag, same-name elements nested inside counted. An element with no closing tag is no range.
+ */
+export function changelogLayoutRanges(html: string): { start: number; end: number }[] {
+  const ranges: { start: number; end: number }[] = [];
+  for (const name of CHANGELOG_LAYOUT_ELEMENTS) {
+    const tag = new RegExp(`<(/?)${name}(?=[\\s>/])`, 'gi');
+    let depth = 0;
+    let start = -1;
+    let found: RegExpExecArray | null;
+    while ((found = tag.exec(html)) !== null && ranges.length < MAX_LAYOUT_ELEMENTS) {
+      if (found[1] === '') {
+        if (depth === 0) start = found.index;
+        depth += 1;
+      } else if (depth > 0) {
+        depth -= 1;
+        if (depth === 0) {
+          const close = html.indexOf('>', found.index);
+          ranges.push({ start, end: close === -1 ? html.length : close + 1 });
+        }
+      }
+    }
+  }
+  return ranges.sort((a, b) => a.start - b.start);
+}
+
+/** Dated release headings of an HTML changelog page, as feed entries; the page's layout is never one. */
 export function parseChangelogPage(html: string, pageUrl: string): FeedEntry[] {
+  return readChangelogPage(html, pageUrl, true);
+}
+
+/**
+ * The `externalId`s of the entries the parser read from layout headings before 2026-12-19: read with the layout and
+ * not without it, and whose title no entry read without it carries (a menu that repeats a release's title is that
+ * release, never layout). The ingest holds the ships it stored from them.
+ */
+export function changelogLayoutEntryIds(html: string, pageUrl: string): string[] {
+  const entries = readChangelogPage(html, pageUrl, true);
+  const ids = new Set(entries.map((entry) => entry.externalId));
+  const titles = new Set(entries.map((entry) => entry.title.trim().toLowerCase()));
+  return readChangelogPage(html, pageUrl, false)
+    .filter((entry) => !ids.has(entry.externalId) && !titles.has(entry.title.trim().toLowerCase()))
+    .map((entry) => entry.externalId);
+}
+
+function readChangelogPage(html: string, pageUrl: string, skipLayout: boolean): FeedEntry[] {
   let base: URL;
   try {
     base = new URL(pageUrl);
@@ -119,6 +176,14 @@ export function parseChangelogPage(html: string, pageUrl: string): FeedEntry[] {
     headings.push({ start: match.index, end: closeAt, level: Number(level), tag: html.slice(match.index, tagEnd + 1), body: html.slice(tagEnd + 1, closeAt) });
     open.lastIndex = closeAt;
   }
+  // The page's layout (2026-12-19): a heading inside a footer, a menu or a sidebar is never an entry.
+  const layout = skipLayout ? changelogLayoutRanges(html) : [];
+  if (layout.length > 0) {
+    const inLayout = (at: number) => layout.some((range) => at >= range.start && at < range.end);
+    for (let index = headings.length - 1; index >= 0; index -= 1) if (inLayout(headings[index]!.start)) headings.splice(index, 1);
+  }
+  /** Where a section ends: the next heading, or a layout element that starts first. */
+  const sectionLimit = (from: number, next: number) => Math.min(next, layout.find((range) => range.start >= from)?.start ?? next);
 
   // Every `<time datetime>` on the page, in order (bounded), for the date-group rule.
   const times: { at: number; end: number; date: Date | undefined }[] = [];
@@ -174,7 +239,7 @@ export function parseChangelogPage(html: string, pageUrl: string): FeedEntry[] {
     const heading = headings[index]!;
     const title = sanitizeText(heading.body).slice(0, 200);
     if (title === '') continue;
-    const sectionEnd = Math.min(headings[index + 1]?.start ?? html.length, heading.end + MAX_SECTION);
+    const sectionEnd = Math.min(sectionLimit(heading.end, headings[index + 1]?.start ?? html.length), heading.end + MAX_SECTION);
     const section = html.slice(heading.end, sectionEnd);
     const sectionText = sanitizeText(section);
     const group = groupOf.get(index);

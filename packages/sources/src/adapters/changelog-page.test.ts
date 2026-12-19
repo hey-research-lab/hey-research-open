@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { hasData } from '../adapter';
 import { readFixture, stubFetch, testContext } from '../testing';
-import { dateInText, isHtmlPage, parseChangelogPage } from './changelog-page';
+import { changelogLayoutEntryIds, changelogLayoutRanges, dateInText, isHtmlPage, parseChangelogPage } from './changelog-page';
 import { createFeedAdapter } from './feed';
 
 /**
@@ -125,5 +125,67 @@ describe('a changelog page’s day heading carries its first bold phrase (2026-1
       ['2026-11-16', 'Your fly can hold BNB.'],
       ['2026-11-12', undefined],
     ]);
+  });
+});
+
+describe('a changelog page’s layout is never an entry (2026-12-19, "Start fix footer")', () => {
+  const yselo = readFixture('changelog-page-yselo-footer.html');
+  const page = 'https://yselo.com/changelog';
+  const footerIds = ['product', 'developers', 'network', 'yselo'].map((slug) => `${page}#${slug}`);
+
+  it('reads Yselo’s fifteen releases and none of its four footer columns', () => {
+    const entries = parseChangelogPage(yselo, page);
+    expect(entries).toHaveLength(15);
+    expect(entries.map((entry) => entry.title)).not.toEqual(expect.arrayContaining(['Product', 'Developers', 'Network', 'Yselo']));
+    expect(entries.at(-1)).toMatchObject({ title: 'Index v1', externalId: `${page}#index-v1` });
+    expect(entries.at(-1)?.publishedAt?.toISOString().slice(0, 10)).toBe('2026-12-12');
+  });
+
+  it('ends the last release’s section where the footer starts', () => {
+    const last = parseChangelogPage(yselo, page).at(-1);
+    expect(last?.summary).toContain('First snapshot of the npm Readiness Index');
+    expect(last?.summary).not.toMatch(/Methodology|Explorer|Post-quantum readiness for open source/);
+  });
+
+  it('names the footer entries the parser read before the rule, so the ships stored from them can be held', () => {
+    expect(changelogLayoutEntryIds(yselo, page)).toEqual(footerIds);
+  });
+
+  it('skips headings in a nav or an aside, nested elements counted, and keeps the entry before them', () => {
+    const html = `<main>
+      <h2 id="v2">v2.0.0 — 2026-12-10</h2><p>Own release.</p>
+      <aside><h3>Related</h3><aside><h3>Inner</h3></aside><h3>Still aside — 2026-12-09</h3></aside>
+      <h2 id="v1">v1.0.0 — 2026-12-01</h2><p>Earlier release.</p>
+      <nav aria-label="Menu"><h4>Docs — 2026-12-08</h4></nav>
+    </main>`;
+    const entries = parseChangelogPage(html, 'https://acme.example/changelog');
+    expect(entries.map((entry) => entry.title)).toEqual(['v2.0.0 — 2026-12-10', 'v1.0.0 — 2026-12-01']);
+    expect(entries[0]?.summary).toBe('Own release.');
+    expect(changelogLayoutEntryIds(html, 'https://acme.example/changelog')).toEqual([
+      'https://acme.example/changelog#still-aside-2026-12-09',
+      'https://acme.example/changelog#docs-2026-12-08',
+    ]);
+  });
+
+  it('never reads an unclosed footer as one: unknown is never a trip wire', () => {
+    const html = `<main><h2 id="a">v1.1.0 — 2026-12-10</h2><p>One.</p><footer class="note"><h2 id="b">v1.0.0 — 2026-12-01</h2><p>Two.</p></main>`;
+    expect(changelogLayoutRanges(html)).toEqual([]);
+    expect(parseChangelogPage(html, 'https://acme.example/changelog').map((entry) => entry.externalId)).toEqual([
+      'https://acme.example/changelog#a',
+      'https://acme.example/changelog#b',
+    ]);
+    expect(changelogLayoutEntryIds(html, 'https://acme.example/changelog')).toEqual([]);
+  });
+
+  it('never names a menu link that repeats a release’s title as layout', () => {
+    const html = `<nav><h3>v1.0.0 — 2026-12-01</h3></nav><main><h2 id="v1">v1.0.0 — 2026-12-01</h2><p>The release.</p></main>`;
+    expect(parseChangelogPage(html, 'https://acme.example/changelog').map((entry) => entry.externalId)).toEqual(['https://acme.example/changelog#v1']);
+    expect(changelogLayoutEntryIds(html, 'https://acme.example/changelog')).toEqual([]);
+  });
+
+  it('does not read a tag that only starts with the element’s name (<navigation>, <footer-note>)', () => {
+    const html = `<navigation><h2 id="a">v1.1.0 — 2026-12-10</h2></navigation><footer-note><h2 id="b">v1.0.0 — 2026-12-01</h2></footer-note>`;
+    expect(changelogLayoutRanges(html)).toEqual([]);
+    expect(parseChangelogPage(html, 'https://acme.example/changelog')).toHaveLength(2);
   });
 });

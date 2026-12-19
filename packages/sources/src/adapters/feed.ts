@@ -6,7 +6,7 @@ import { entryEvidenceLinks, type EntryEvidenceLink } from '../entry-links';
 import { decodeEntities, sanitizeText } from '../html';
 import { performSourceFetch } from '../http/perform';
 import { parseBoundedXml } from '../xml';
-import { isHtmlPage, parseChangelogPage } from './changelog-page';
+import { changelogLayoutEntryIds, isHtmlPage, parseChangelogPage } from './changelog-page';
 import { hashContent } from './website';
 
 /**
@@ -49,6 +49,12 @@ export type FeedResult = {
   feedTitle?: string;
   entries: FeedEntry[];
   contentHash: string;
+  /**
+   * An HTML changelog page only (2026-12-19): the ids of the entries the parser read from the page's footer, menu or
+   * sidebar headings before it skipped them (`changelogLayoutEntryIds`), so the ingest can hold the ships stored from
+   * them. Absent on a feed.
+   */
+  layoutEntryIds?: string[];
 };
 
 const CACHE_TTL_SECONDS = 7200;
@@ -244,7 +250,11 @@ export function createFeedAdapter(): SourceAdapter<FeedInput, FeedResult> {
           cacheTtlSeconds: CACHE_TTL_SECONDS,
           normalize: ({ body, document, page }, response): FeedResult =>
             page
-              ? { entries: parseChangelogPage(body, response.url ?? input.url), contentHash: hashContent(body) }
+              ? {
+                  entries: parseChangelogPage(body, response.url ?? input.url),
+                  contentHash: hashContent(body),
+                  layoutEntryIds: changelogLayoutEntryIds(body, response.url ?? input.url),
+                }
               : { ...normalizeEntries(document, response.url ?? input.url), contentHash: hashContent(body) },
         },
       );

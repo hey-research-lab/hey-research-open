@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog — Yselo</title>
+<meta name="description" content="Changes to the Yselo scanner, rules and index.">
+<link rel="canonical" href="https://yselo.com/changelog">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/spline-sans-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=10">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yselo">
+<meta property="og:title" content="Changelog — Yselo">
+<meta property="og:description" content="Changes to the Yselo scanner, rules and index.">
+<meta property="og:url" content="https://yselo.com/changelog">
+<meta property="og:image" content="https://yselo.com/og/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@yselorobin">
+<meta name="twitter:image" content="https://yselo.com/og/home.png">
+<meta name="theme-color" content="#F2F5F7">
+
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="wordmark" href="/" aria-label="Yselo home"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 28A20 20 0 0 1 10.4 13.336L10.4 42.664A20 20 0 0 1 4 28ZM12.4 9.708A20 20 0 0 1 18.8 6.688L18.8 45.312A20 20 0 0 1 12.4 42.292ZM20.8 4.258A20 20 0 0 1 27.2 4.258L27.2 43.742A20 20 0 0 1 20.8 43.742ZM29.2 2.688A20 20 0 0 1 35.6 5.708L35.6 38.292A20 20 0 0 1 29.2 41.312ZM37.6 5.336A20 20 0 0 1 44 20L44 20A20 20 0 0 1 37.6 34.664Z"/></svg><span>yselo</span></a>
+    <nav class="primary" aria-label="Primary"><a href="/index">Index</a><a href="/scan">Scan</a><a href="/tls">TLS check</a><a href="/ssh">SSH check</a><a href="/web3">Web3 board</a><a href="/bounties">Fix targets</a><a href="/changes">Changes</a><a href="/docs">Docs</a></nav>
+    <div class="top-right">
+      <a href="/token">Token</a>
+      <a href="https://x.com/yselorobin" rel="noopener" aria-label="Yselo on X">X</a>
+      <a class="btn" href="/scan">Scan a repo</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet">Menu</button>
+    </div>
+  </div>
+</header>
+<div class="slim" aria-hidden="true">
+  <div class="wrap slim-in"><a class="wordmark" href="/" aria-label="Yselo home"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 28A20 20 0 0 1 10.4 13.336L10.4 42.664A20 20 0 0 1 4 28ZM12.4 9.708A20 20 0 0 1 18.8 6.688L18.8 45.312A20 20 0 0 1 12.4 42.292ZM20.8 4.258A20 20 0 0 1 27.2 4.258L27.2 43.742A20 20 0 0 1 20.8 43.742ZM29.2 2.688A20 20 0 0 1 35.6 5.708L35.6 38.292A20 20 0 0 1 29.2 41.312ZM37.6 5.336A20 20 0 0 1 44 20L44 20A20 20 0 0 1 37.6 34.664Z"/></svg><span>yselo</span></a><span class="slim-title"></span><a class="btn btn-sm" href="/scan" tabindex="-1">Scan a repo</a></div>
+</div>
+<div class="sheet" id="sheet" hidden>
+  <nav aria-label="Menu"><a href="/index">Index</a><a href="/scan">Scan</a><a href="/tls">TLS check</a><a href="/ssh">SSH check</a><a href="/web3">Web3 board</a><a href="/bounties">Fix targets</a><a href="/changes">Changes</a><a href="/docs">Docs</a><a href="/token">Token</a><a href="https://x.com/yselorobin" rel="noopener">X</a><a href="/article">Article</a><a href="/methodology">Methodology</a><a href="/changelog">Changelog</a></nav>
+</div>
+<main id="main" data-title="Changelog">
+
+<article class="wrap prose">
+  <p class="plate-no">Changelog</p>
+  <h1>Changelog</h1>
+  <ol class="ruled log"><li><time datetime="2026-12-18">18 Dec 2026</time><div><h2 class="h3">Repository badge</h2><p>Any public GitHub repository can show its readiness score in a README: /badge/repo/&lt;owner&gt;/&lt;repo&gt;.svg, linked to /repo/&lt;owner&gt;/&lt;repo&gt;, which opens the current report. The badge rescans the default branch once its last scan is a day old. Every repository report and the web3 board give the snippet.</p></div></li><li><time datetime="2026-12-17">17 Dec 2026</time><div><h2 class="h3">Web3 board</h2><p>Thirty-one wallets, SDKs, chain clients and contracts, from MetaMask and viem to Geth, Lighthouse and OpenZeppelin, rescanned about once a day on /web3: score, classical signing by family, and any ML-DSA, SLH-DSA or ML-KEM code found. JSON at /api/web3.</p></div></li><li><time datetime="2026-12-17">17 Dec 2026</time><div><h2 class="h3">Rules for chain code</h2><p>Three new rules: BLS12-381 signatures and pairings (blst, herumi, Go bls packages, @noble/curves/bls12-381), Rust signing crates (ed25519-dalek, k256 and p256 ecdsa, secp256k1, ring, rsa) and Rust key agreement (x25519-dalek, ring agreement, ecdh). Signature recovery now also matches Go crypto.Ecrecover and Rust recover_signer. Index scores pick them up as packages publish new releases.</p></div></li><li><time datetime="2026-12-16">16 Dec 2026</time><div><h2 class="h3">Pull request comments</h2><p>The GitHub Action Yselo-Agents/yselo@v0 now comments on pull requests: readiness score before and after, each classical signature, key exchange, JWT or certificate the change adds with a link to the line and its migration path, and what it removes. One comment, updated on every push; none when the cryptography does not change.</p></div></li><li><time datetime="2026-12-16">16 Dec 2026</time><div><h2 class="h3">Claim checks</h2><p>A bounty claim now has written rules: the pull request is in the package repository, opened after the bounty was funded, and names the claiming wallet in its description. The Claim button checks them on GitHub before anything is signed, and the claims table on /bounties shows the pull request, its author and which rules it meets.</p></div></li><li><time datetime="2026-12-16">16 Dec 2026</time><div><h2 class="h3">SSH check</h2><p>Enter a server on /ssh, as host, host:port or git@host:owner/repo: one read of the clear-text KEXINIT shows whether OpenSSH 10 gets mlkem768x25519-sha256, sntrup761x25519-sha512 or a classical method. A board of git hosts is re-checked every hour. Badge at /badge/ssh/&lt;host&gt;.svg, JSON at /api/ssh, MCP tool check_ssh.</p></div></li><li><time datetime="2026-12-15">15 Dec 2026</time><div><h2 class="h3">Lockfile bumps</h2><p>A lockfile scan compares each installed version with the release the index scored. Behind that release, the report says to bump and gives the indexed score. Already on it and under 80, it says there is no newer release and the fix is in the calling code. The same text comes back from MCP check_dependencies.</p></div></li><li><time datetime="2026-12-15">15 Dec 2026</time><div><h2 class="h3">TLS badge and switches</h2><p>Any checked domain has a README / site badge at /badge/tls/&lt;domain&gt;.svg. When a domain on the TLS board changes its key exchange and two probes in a row agree, the switch is recorded on /tls and /changes, and in JSON at /api/tls/changes.</p></div></li><li><time datetime="2026-12-15">15 Dec 2026</time><div><h2 class="h3">TLS check</h2><p>Enter a domain on /tls: two TLS 1.3 ClientHello probes show whether a current browser gets X25519MLKEM768, whether the server accepts it at all, or whether it is classical only. A board of exchanges, wallets, RPCs, banks and developer services is re-checked every hour. JSON at /api/tls, MCP tool check_tls.</p></div></li><li><time datetime="2026-12-15">15 Dec 2026</time><div><h2 class="h3">Fix code</h2><p>Every signature, key-exchange, JWT and certificate finding opens runnable hybrid code in JavaScript, Go and Python, plus OpenSSL for certificates: ML-DSA-65 next to the classical signature, ML-KEM-768 + X25519, ML-DSA JWT and ML-DSA certificates. Each snippet runs as-is and prints true. MCP migration_guide returns the same code.</p></div></li><li><time datetime="2026-12-15">15 Dec 2026</time><div><h2 class="h3">Changes feed</h2><p>Every rescanned release that moves a score or changes the cryptography it ships is listed on /changes, with an Atom feed and JSON. MCP tool recent_changes.</p></div></li><li><time datetime="2026-12-15">15 Dec 2026</time><div><h2 class="h3">MCP server</h2><p>https://yselo.com/mcp: Cursor, Claude Code and other agents can scan repositories, check packages and lockfiles, read migration paths and list bounties. No key, no install.</p></div></li><li><time datetime="2026-12-15">15 Dec 2026</time><div><h2 class="h3">Bounties from the site</h2><p>Every fixable finding on a package page has Fund a fix: lock ETH against it in one wallet transaction. Open bounties show on the finding and on Fix targets with Claim: paste the pull request, approve the $YSELO stake, claim.</p></div></li><li><time datetime="2026-12-14">14 Dec 2026</time><div><h2 class="h3">CLI, GitHub Action and YseloBounties</h2><p>npx yselo-cli scans locally with SARIF output; Yselo-Agents/yselo@v0 runs it in CI; YseloBounties deployed and verified on Robinhood Chain.</p></div></li><li><time datetime="2026-12-12">12 Dec 2026</time><div><h2 class="h3">Index v1</h2><p>First snapshot of the npm Readiness Index; repository and lockfile scanning; CycloneDX CBOM export; README badges; HTTP API.</p></div></li></ol>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div><a class="wordmark" href="/" aria-label="Yselo home"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 28A20 20 0 0 1 10.4 13.336L10.4 42.664A20 20 0 0 1 4 28ZM12.4 9.708A20 20 0 0 1 18.8 6.688L18.8 45.312A20 20 0 0 1 12.4 42.292ZM20.8 4.258A20 20 0 0 1 27.2 4.258L27.2 43.742A20 20 0 0 1 20.8 43.742ZM29.2 2.688A20 20 0 0 1 35.6 5.708L35.6 38.292A20 20 0 0 1 29.2 41.312ZM37.6 5.336A20 20 0 0 1 44 20L44 20A20 20 0 0 1 37.6 34.664Z"/></svg><span>yselo</span></a><p class="foot-note">Post-quantum readiness for open source.</p></div>
+      <div><h2>Product</h2><a href="/index">Index</a><a href="/scan">Scan</a><a href="/tls">TLS check</a><a href="/ssh">SSH check</a><a href="/web3">Web3 board</a><a href="/bounties">Fix targets</a><a href="/changes">Changes</a></div>
+      <div><h2>Developers</h2><a href="/docs">Docs</a><a href="/docs#api">API</a><a href="/docs#rules">Rules</a><a href="https://github.com/Yselo-Agents/yselo" rel="noopener">GitHub</a><a href="https://www.npmjs.com/package/yselo-cli" rel="noopener">npm package</a></div>
+      <div><h2>Network</h2><a href="/token">Token</a><a href="https://x.com/yselorobin" rel="noopener">X</a></div>
+      <div><h2>Yselo</h2><a href="/article">Article</a><a href="/methodology">Methodology</a><a href="/changelog">Changelog</a></div>
+    </div>
+    <div class="foot-ca">
+      <span class="ca-label">$YSELO</span>
+      <code class="ca" id="ca" data-ca="0x230e87c84c674ed36b4974af85d1aad0cf5b4ba9">0x230e87c84c674ed36b4974af85d1aad0cf5b4ba9</code>
+      <button class="copy" type="button" data-copy="0x230e87c84c674ed36b4974af85d1aad0cf5b4ba9">Copy</button>
+      <span class="ca-chain">Robinhood Chain · 4663</span>
+      <a href="https://robinhoodchain.blockscout.com/token/0x230e87c84c674ed36b4974af85d1aad0cf5b4ba9" rel="noopener">Explorer</a>
+      <a href="https://ponsfamily.com/launchpad/0x230e87c84c674ed36b4974af85d1aad0cf5b4ba9" rel="noopener">Pons</a>
+    </div>
+  </div>
+</footer>
+
+
+</body>
+</html>
