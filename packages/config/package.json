@@ -10,7 +10,8 @@
     "./chains": "./src/chains.ts",
     "./constants": "./src/constants.ts",
     "./zod-messages": "./src/zod-messages.ts",
-    "./golden": "./src/golden.ts"
+    "./golden": "./src/golden.ts",
+    "./locales": "./src/locales.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

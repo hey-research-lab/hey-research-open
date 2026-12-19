@@ -9,7 +9,21 @@ import { utcDaysAgo } from '@hey/scoring/calendar';
 import { entryEvidenceWords, shipVerificationWords } from '@hey/scoring/verification-words';
 import { valuationKindOf } from '@hey/scoring/valuation-kind';
 
-export function formatRelativeTime(date: Date, now: Date = new Date()): string {
+/**
+ * A relative age as parts (multi-language phase 1, 2026-12-19): the unit and count `formatRelativeTime` prints, so the
+ * chips can print the same age in the reader's language by key (`state-words.ts`, `relativeTimeIn`). One rule: the
+ * English below is built from these parts.
+ */
+export type RelativeTimeUnit = 'm' | 'h' | 'd' | 'mo' | 'y';
+export type RelativeTimeParts =
+  | { kind: 'justNow' }
+  | { kind: 'today' }
+  | { kind: 'yesterday' }
+  | { kind: 'inMoment' }
+  | { kind: 'ago'; unit: RelativeTimeUnit; count: number }
+  | { kind: 'in'; unit: RelativeTimeUnit; count: number };
+
+export function relativeTimeParts(date: Date, now: Date = new Date()): RelativeTimeParts {
   const delta = (now.getTime() - date.getTime()) / 1000;
   /*
    * A deadline ahead reads "in 5d", never "just now" (2026-09-17). The
@@ -18,7 +32,11 @@ export function formatRelativeTime(date: Date, now: Date = new Date()): string {
    * site — and six admin surfaces — said "just now", which for a claim window
    * reads as already lapsed.
    */
-  if (delta < 0) return -delta >= DAY_SECONDS && -delta < MONTH_SECONDS ? `in ${-utcDaysAgo(date, now)}d` : `in ${span(-delta)}`;
+  if (delta < 0) {
+    if (-delta >= DAY_SECONDS && -delta < MONTH_SECONDS) return { kind: 'in', unit: 'd', count: -utcDaysAgo(date, now) };
+    const ahead = spanParts(-delta);
+    return ahead ? { kind: 'in', ...ahead } : { kind: 'inMoment' };
+  }
   /*
    * A date is a date (10-agent audit, 2026-09-25). A source that gives only a
    * day is stored at 00:00 UTC — the rule `precisionOf` reads — and printing
@@ -27,11 +45,11 @@ export function formatRelativeTime(date: Date, now: Date = new Date()): string {
    */
   if (isMidnightUtc(date)) {
     const days = utcDaysAgo(date, now);
-    if (days <= 0) return 'today';
-    if (days === 1) return 'yesterday';
-    if (days < AGE_DAYS_LIMIT) return `${days}d ago`;
+    if (days <= 0) return { kind: 'today' };
+    if (days === 1) return { kind: 'yesterday' };
+    if (days < AGE_DAYS_LIMIT) return { kind: 'ago', unit: 'd', count: days };
   }
-  if (delta < 60) return 'just now';
+  if (delta < 60) return { kind: 'justNow' };
   /*
    * Days are UTC calendar dates (final production review, 2026-09-28), the
    * rule `@hey/scoring/calendar` gives every surface: under a day this is an
@@ -40,8 +58,32 @@ export function formatRelativeTime(date: Date, now: Date = new Date()): string {
    * summary call "2 days ago".
    */
   /* Days up to 60, then months (2026-10-24 full audit, UI-12): "1mo ago" sat beside "37 days ago" on one page. */
-  if (delta >= DAY_SECONDS && delta < AGE_DAYS_LIMIT * DAY_SECONDS) return `${utcDaysAgo(date, now)}d ago`;
-  return `${span(delta)} ago`;
+  if (delta >= DAY_SECONDS && delta < AGE_DAYS_LIMIT * DAY_SECONDS) return { kind: 'ago', unit: 'd', count: utcDaysAgo(date, now) };
+  const past = spanParts(delta);
+  // Never reached (under a minute is "just now" above); kept so the parts are total.
+  return past ? { kind: 'ago', ...past } : { kind: 'justNow' };
+}
+
+/** The English of a relative age's parts: "2d ago", "today", "in 5d", "in a moment". */
+export function relativeTimeEnglish(parts: RelativeTimeParts): string {
+  switch (parts.kind) {
+    case 'justNow':
+      return 'just now';
+    case 'today':
+      return 'today';
+    case 'yesterday':
+      return 'yesterday';
+    case 'inMoment':
+      return 'in a moment';
+    case 'ago':
+      return `${parts.count}${parts.unit} ago`;
+    case 'in':
+      return `in ${parts.count}${parts.unit}`;
+  }
+}
+
+export function formatRelativeTime(date: Date, now: Date = new Date()): string {
+  return relativeTimeEnglish(relativeTimeParts(date, now));
 }
 
 /**
@@ -65,16 +107,17 @@ const AGE_DAYS_LIMIT = 60;
 const isMidnightUtc = (date: Date): boolean =>
   date.getUTCHours() === 0 && date.getUTCMinutes() === 0 && date.getUTCSeconds() === 0 && date.getUTCMilliseconds() === 0;
 
-function span(seconds: number): string {
+/** An elapsed span's unit and count; null under a minute ("a moment"). */
+function spanParts(seconds: number): { unit: RelativeTimeUnit; count: number } | null {
   const minutes = seconds / 60;
   const hours = minutes / 60;
   const days = hours / 24;
-  if (minutes < 1) return 'a moment';
-  if (minutes < 60) return `${Math.floor(minutes)}m`;
-  if (hours < 24) return `${Math.floor(hours)}h`;
-  if (days < 30) return `${Math.floor(days)}d`;
-  if (days < 365) return `${Math.floor(days / 30)}mo`;
-  return `${Math.floor(days / 365)}y`;
+  if (minutes < 1) return null;
+  if (minutes < 60) return { unit: 'm', count: Math.floor(minutes) };
+  if (hours < 24) return { unit: 'h', count: Math.floor(hours) };
+  if (days < 30) return { unit: 'd', count: Math.floor(days) };
+  if (days < 365) return { unit: 'mo', count: Math.floor(days / 30) };
+  return { unit: 'y', count: Math.floor(days / 365) };
 }
 
 /**

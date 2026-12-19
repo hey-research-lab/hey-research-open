@@ -515,6 +515,14 @@ a FACT either cites typed evidence ids or names a basis no evidence id can cite 
 reading, a usage reading, HEY's own registry record, a field of the canonical read, the change
 ledger or a coverage state. A FACT with neither is never published as a FACT.
 
+## Seven languages (2026-12-20)
+
+The homepage and every project page read in Simplified Chinese, Spanish, Brazilian Portuguese, Vietnamese, Indonesian
+and Malay beside English, at `/zh-cn`, `/es`, `/pt-br`, `/vi`, `/id` and `/ms`. The language is in the address, never a
+cookie; a page not translated yet goes to its English address. Project data, ship titles and source text are never
+translated, and nothing is machine-translated in a request. Every language keeps the proper nouns letter for letter,
+its own glossary of state words and the same banned-word rules as the English.
+
 ## The record survives deletion (2026-12-14)
 
 When HEY reads a project's own GitHub repository it asks Software Heritage, the public archive of source code, to save

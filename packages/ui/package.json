@@ -9,7 +9,9 @@
     ".": "./src/index.ts",
     "./terminal-chart-view": "./src/terminal-chart-view.tsx",
     "./public-daily-chart": "./src/public-daily-chart.tsx",
-    "./around-event-beacon": "./src/around-event-beacon.ts"
+    "./around-event-beacon": "./src/around-event-beacon.ts",
+    "./state-words": "./src/state-words.ts",
+    "./messages": "./src/messages/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -26,7 +28,9 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
+    "@hey/config": "workspace:*",
     "@hey/scoring": "workspace:*",
-    "lucide-react": "^1.39.0"
+    "lucide-react": "^1.39.0",
+    "next-intl": "^4.17.4"
   }
 }

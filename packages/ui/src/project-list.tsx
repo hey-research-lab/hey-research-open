@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+
+import { localizedHref, type Locale } from '@hey/config/locales';
 
 import { ChainChips, type ChainMark } from './chain-tracked';
 import { cn } from './cn';
@@ -8,7 +11,7 @@ import { cardIdentity, cardPreviewFacts, FDV_HELP, type CardPreviewFacts, type P
 import { ProjectLogo } from './project-logo';
 import { RelativeTimeText } from './relative-time';
 import { ShipWeeksChart, type ShipWeekSeriesData } from './ship-weeks';
-import { ActivityChip } from './status';
+import { ActivityChip, useStateWords } from './status';
 import { valuationDisplay } from '@hey/scoring/valuation-display';
 
 /**
@@ -67,6 +70,17 @@ const COLUMN_CLASS: Record<(typeof PROJECT_LIST_COLUMNS)[number], string> = {
   Preview: 'v2-col-preview',
 };
 
+/** Each column's name in the catalogue (`ui.list.columns`): the English names above are the code's, the header reads these. */
+const COLUMN_KEY = {
+  Project: 'project',
+  Status: 'status',
+  'Latest ship': 'latestShip',
+  '8 weeks': 'weeks',
+  'Token check': 'tokenCheck',
+  Valuation: 'valuation',
+  Preview: 'preview',
+} as const satisfies Record<(typeof PROJECT_LIST_COLUMNS)[number], string>;
+
 /** The key under the list: what the bars count, what they compare, and the week still running. */
 export const SHIP_WEEKS_KEY =
   '8 weeks: counted ships per UTC week, oldest first. Bars compare weeks within one project only; the last bar is this week so far, drawn lighter. A dotted week is one HEY did not read building for, never a zero; a flat tick is a week read with no counted ship.';
@@ -99,6 +113,7 @@ export function ProjectList({
   /** Draw the chart's key under the list; a page stacking several lists draws it once, under the last. */
   withKey?: boolean;
 }) {
+  const t = useTranslations('ui');
   return (
     <div className={cn('v2-list-wrap', className)}>
       {/*
@@ -111,7 +126,13 @@ export function ProjectList({
           <tr role="row">
             {PROJECT_LIST_COLUMNS.filter((column) => (withPreview || column !== 'Preview') && (!hideStatus || column !== 'Status')).map((column) => (
               <th key={column} scope="col" role="columnheader" className={COLUMN_CLASS[column]}>
-                {column === 'Preview' ? <span className="sr-only">Preview</span> : column === '8 weeks' ? <span title="Counted ships per week, the last 8 weeks">8 weeks</span> : column}
+                {column === 'Preview' ? (
+                  <span className="sr-only">{t('list.columns.preview')}</span>
+                ) : column === '8 weeks' ? (
+                  <span title={t('list.weeksTitle')}>{t('list.columns.weeks')}</span>
+                ) : (
+                  t(`list.columns.${COLUMN_KEY[column]}`)
+                )}
               </th>
             ))}
           </tr>
@@ -121,7 +142,7 @@ export function ProjectList({
       {/* The chart's key, once a list, in words: what a dotted week and a flat tick mean. */}
       {withKey ? (
         <p className="v2-list-key" data-testid="ship-weeks-key">
-          {SHIP_WEEKS_KEY}
+          {t('list.weeksKey')}
         </p>
       ) : null}
     </div>
@@ -135,6 +156,12 @@ const VERIFICATION_TONE: Record<string, string> = {
 };
 
 export function ProjectListRow({ project, weeks, now, disclosure, preview, hideStatus = false, chains }: ProjectListRowProps) {
+  const t = useTranslations('ui');
+  // Relative ages and the record-age line in the reader's words (`states`, `statesClient`).
+  const words = useStateWords();
+  const states = useTranslations('states');
+  // The project's page in the reader's language: a zh-CN reader stays in zh-CN.
+  const projectHref = localizedHref(useLocale() as Locale, `/project/${project.slug}`);
   const facts = cardPreviewFacts(project, { ...(now ? { now } : {}), ...(disclosure ? { disclosure } : {}) });
   const identity = cardIdentity(project);
   const subline = [identity.narrative, identity.kind].filter(Boolean).join(' · ');
@@ -151,6 +178,7 @@ export function ProjectListRow({ project, weeks, now, disclosure, preview, hideS
     : undefined;
   const isFdv = valuationKind?.shown === true && valuationKind.kind === 'fdv';
   const previewControl = preview ? preview(facts) : null;
+  const record = facts.record && project.recordStartedAt ? words.recordAge({ startedAt: project.recordStartedAt, now: now ?? new Date() }) : null;
   const shipWhat = facts.latest?.what ? codeWeekShipWhat(facts.latest.what, project.latestShip) : undefined;
   return (
     <tr
@@ -167,7 +195,7 @@ export function ProjectListRow({ project, weeks, now, disclosure, preview, hideS
           <span className="min-w-0">
             <span className="v2-row-name">
               {/* The row's one link; its target is stretched over the row (`.v2-row-link::after`). */}
-              <a href={`/project/${project.slug}`} className="v2-row-link" data-testid="row-name">
+              <a href={projectHref} className="v2-row-link" data-testid="row-name">
                 {identity.name}
               </a>
               {identity.ticker ? (
@@ -226,20 +254,29 @@ export function ProjectListRow({ project, weeks, now, disclosure, preview, hideS
             ) : null}
             <span className="v2-row-ship-age">
               <time dateTime={facts.latest.at} data-testid="row-last-ship">
-                {facts.latest.live !== undefined ? <RelativeTimeText at={facts.latest.at} initial={facts.latest.when} prefix={facts.latest.live} /> : facts.latest.when}
+                {facts.latest.live !== undefined ? (
+                  // The latest ship's own age, or "Shipped …" from the scorer's date alone: either in the reader's words.
+                  <RelativeTimeText
+                    at={facts.latest.at}
+                    initial={`${facts.latest.live === '' ? '' : t('list.shippedPrefix')}${words.relativeTime(new Date(facts.latest.at), now)}`}
+                    prefix={facts.latest.live === '' ? '' : t('list.shippedPrefix')}
+                  />
+                ) : (
+                  facts.latest.when
+                )}
               </time>
               {/* How old HEY's record of the building is (2026-12-14): on the age's own line, so the row keeps its height. */}
-              {facts.record ? (
-                <span data-testid="row-record-age" title={facts.record.title}>
+              {record ? (
+                <span data-testid="row-record-age" title={`${record.line}. ${states('recordAge.definition')}`}>
                   {' · '}
-                  {facts.record.short}
+                  {record.short}
                 </span>
               ) : null}
             </span>
           </>
         ) : (
           // HEY's record holds no counted ship: a reading of the record, never "never shipped".
-          <span className="v2-row-ship-age">No counted ship on record</span>
+          <span className="v2-row-ship-age">{t('list.noShip')}</span>
         )}
       </td>
 
@@ -250,13 +287,13 @@ export function ProjectListRow({ project, weeks, now, disclosure, preview, hideS
 
       <td role="cell" className="v2-cell-check" data-testid="row-token-check">
         {!hasToken ? (
-          <span className="text-hey-muted">No token tracked</span>
+          <span className="text-hey-muted">{t('list.noToken')}</span>
         ) : facts.verification ? (
           <span className={VERIFICATION_TONE[facts.verification.value] ?? 'text-hey-muted'} data-verification={facts.verification.value}>
             {facts.verification.label}
           </span>
         ) : (
-          <span className="text-hey-unavailable">Not checked</span>
+          <span className="text-hey-unavailable">{t('list.notChecked')}</span>
         )}
       </td>
 

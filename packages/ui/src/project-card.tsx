@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+
+import { localizedHref, type Locale } from '@hey/config/locales';
 
 import { cn } from './cn';
 import { emailSafe } from './email-safe';
@@ -23,7 +26,7 @@ import { RECORD_AGE_DEFINITION, recordAgeWords } from '@hey/scoring/record-age-w
 import { projectCategory } from './project-category';
 import { ProjectLogo } from './project-logo';
 import { cardShipPhrase, displayShipTitle } from './ship-phrase';
-import { ActivityChip, activityPresentation, type ActivityStatusValue, isLaunchPoolOnlyMarket, LAUNCH_POOL_ONLY_PRESENTATION, unknownActivityReason, StillBuildingBadge, TokenVerificationChip, tokenMarketLabel, tokenVerificationHelp, tokenVerificationLabel, tokenVerificationLabelFor } from './status';
+import { ActivityChip, activityPresentation, type ActivityStatusValue, isLaunchPoolOnlyMarket, LAUNCH_POOL_ONLY_PRESENTATION, unknownActivityReason, StillBuildingBadge, TokenVerificationChip, tokenMarketLabel, tokenVerificationHelp, tokenVerificationLabel, tokenVerificationLabelFor, useStateWords } from './status';
 import { ContractAddress, ExternalRef } from './token-identity';
 import { cardTokenLock, TokenLockChip, type TokenLockFacts } from './token-lock';
 import { BrandNotice, type BrandNoticeData } from './brand-notice';
@@ -509,6 +512,12 @@ export function ProjectCard({
   preview?: (facts: CardPreviewFacts) => ReactNode;
   className?: string;
 }) {
+  // The card's own words in the reader's language (`ui.card`); a project's page link keeps the reader in it.
+  const t = useTranslations('ui');
+  // Relative ages and the record-age line in the reader's words (`states`, `statesClient`).
+  const words = useStateWords();
+  const states = useTranslations('states');
+  const projectHref = localizedHref(useLocale() as Locale, `/project/${project.slug}`);
   const marketSource = formatMarketSource(project.marketCapSource);
   /*
    * Whether a figure is printed and under which name, from one rule
@@ -613,21 +622,21 @@ export function ProjectCard({
     <div className="flex items-center justify-between gap-3 text-t-ui">
       <span className="flex min-w-0 shrink-0 items-center gap-1.5" data-testid="launched-via">
         {/* No launch record and no pool: say so, never "via Unknown" (2026-10-12, audit RD-10), nor "via Independent" (F5). */}
-        {launch.takesVia ? <span className="text-hey-muted">via</span> : null}
+        {launch.takesVia ? <span className="text-hey-muted">{t('card.via')}</span> : null}
         {launchUnobserved ? (
-          <span className="truncate text-hey-muted" title="HEY did not observe where this token launched.">
+          <span className="truncate text-hey-muted" title={t('card.launchNotObservedTitle')}>
             {LAUNCH_NOT_OBSERVED}
           </span>
         ) : project.launchedVia?.url ? (
           // Named, not linked (DISC-7): the launch page is one press away on the project page.
-          <span className="truncate text-hey-secondary" title={`Launched on ${project.launchedVia.name}`}>
+          <span className="truncate text-hey-secondary" title={t('card.launchedOn', { name: project.launchedVia.name })}>
             {project.launchedVia.name}
           </span>
         ) : launchNotObserved(project.launchedVia?.name) && project.marketVenue ? (
           // No launch record, but a pool: say where the token trades, never where it launched.
-          <span className="truncate text-hey-secondary" title={`HEY did not observe the launch; the token trades on ${project.marketVenue}.`}>
+          <span className="truncate text-hey-secondary" title={t('card.tradesOnTitle', { venue: project.marketVenue })}>
             {/* A venue HEY cannot name is "DEX" already (`venueLabel`): print it once, never "DEX (DEX)" (full audit, 2026-10-03). */}
-            {project.marketVenue === 'DEX' ? 'DEX' : `DEX (${project.marketVenue})`}
+            {project.marketVenue === 'DEX' ? 'DEX' : t('card.dexVenue', { venue: project.marketVenue })}
           </span>
         ) : (
           <span className="truncate text-hey-secondary">{launch.label}</span>
@@ -642,7 +651,7 @@ export function ProjectCard({
         </span>
       ) : project.officialX ? (
         // The account HEY reads as the project's, named as text (DISC-7); the project page links it.
-        <span className="min-w-0 shrink-0 truncate text-hey-secondary" data-testid="official-x" title={`${name} on X`}>
+        <span className="min-w-0 shrink-0 truncate text-hey-secondary" data-testid="official-x" title={t('card.onX', { name })}>
           @{project.officialX.handle}
         </span>
       ) : null}
@@ -693,7 +702,7 @@ export function ProjectCard({
              * full width: the status moved to its own line below.
              */}
             <a
-              href={`/project/${project.slug}`}
+              href={projectHref}
               className="line-clamp-2 [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-hey-ink/30"
             >
               {name}
@@ -762,7 +771,7 @@ export function ProjectCard({
               data-testid="card-last-ship"
               className="whitespace-nowrap tabular-nums text-hey-muted"
             >
-              · {latest.eventType === 'CODE_ACTIVITY' ? latestPhrase.when : <RelativeTimeText at={latest.publishedAt.toISOString()} initial={latestPhrase.when} />}
+              · {latest.eventType === 'CODE_ACTIVITY' ? latestPhrase.when : <RelativeTimeText at={latest.publishedAt.toISOString()} initial={words.relativeTime(latest.publishedAt, now)} />}
             </time>
           </p>
         ) : !ship && lastShipAt ? (
@@ -771,14 +780,14 @@ export function ProjectCard({
             data-testid="card-last-ship"
             className="text-t-ui leading-5 tabular-nums text-hey-muted"
           >
-            Shipped <RelativeTimeText at={lastShipAt.toISOString()} initial={formatRelativeTime(lastShipAt, now)} />
+            {t.rich('card.shipped', { time: () => <RelativeTimeText at={lastShipAt.toISOString()} initial={words.relativeTime(lastShipAt, now)} /> })}
           </time>
         ) : null}
         {/* How old HEY's record of the building is (2026-12-14): one muted line, the same words for days or years. */}
         {(() => {
-          const record = ship ? null : cardRecordAge(project, now);
+          const record = ship || !project.recordStartedAt ? null : words.recordAge({ startedAt: project.recordStartedAt, now: now ?? new Date() });
           return record ? (
-            <p className="basis-full text-t-meta leading-5 tabular-nums text-hey-muted" data-testid="card-record-age" title={record.title}>
+            <p className="basis-full text-t-meta leading-5 tabular-nums text-hey-muted" data-testid="card-record-age" title={`${record.line}. ${states('recordAge.definition')}`}>
               {record.line}
             </p>
           ) : null;
@@ -788,7 +797,7 @@ export function ProjectCard({
       {showStillBuilding && project.stillBuilding ? (
         <p className="flex items-center gap-2 text-t-ui text-hey-secondary" data-testid="card-still-building">
           <StillBuildingBadge />
-          <span>Kept shipping through a market drawdown.</span>
+          <span>{t('card.stillBuilding')}</span>
         </p>
       ) : null}
 
@@ -812,9 +821,9 @@ export function ProjectCard({
               * whichever event the surface handed it, and on Ships that is one
               * row of a history.
               */}
-            <span>Ship</span>
+            <span>{t('card.ship')}</span>
             <time dateTime={ship.publishedAt.toISOString()} className="shrink-0 tabular-nums">
-              {formatRelativeTime(ship.publishedAt, now)}
+              {words.relativeTime(ship.publishedAt, now)}
             </time>
           </p>
           <p className="mt-1 line-clamp-2 break-words text-t-body font-medium text-hey-ink" title={shipTitle} data-testid="ship-title">
@@ -833,11 +842,11 @@ export function ProjectCard({
             {ship.sourceUrl ? (
               <ExternalRef
                 href={ship.sourceUrl}
-                label={`Source: ${shipTitle} (opens in a new tab)`}
+                label={t('card.sourceLabel', { title: shipTitle })}
                 className="ml-auto text-t-meta"
                 data-testid="ship-source"
               >
-                Source
+                {t('card.source')}
               </ExternalRef>
             ) : null}
           </p>
@@ -878,27 +887,27 @@ export function ProjectCard({
                   : {})}
               >
                 {terms?.valuation
-                  ? terms.valuation(launchPoolOnly ? 'Valuation' : valuationDisplayLabel(valuation, 'card'), valuation.shown ? valuation.kind : undefined)
+                  ? terms.valuation(launchPoolOnly ? t('card.valuation') : valuationDisplayLabel(valuation, 'card'), valuation.shown ? valuation.kind : undefined)
                   : launchPoolOnly
-                    ? 'Valuation'
+                    ? t('card.valuation')
                     : valuationDisplayLabel(valuation, 'card')}
               </span>
               {launchPoolOnly && valuation.shown ? (
                 <span className="font-semibold tabular-nums text-hey-ink" data-valuation-state="launch_pool_only" title={LAUNCH_POOL_ONLY_PRESENTATION.help}>
                   {formatUsdCompact(valuation.usd)}
-                  <span className="ml-1 font-normal text-hey-muted">· launch pool{staleAge ? ` · ${staleAge} old` : ''}</span>
+                  <span className="ml-1 font-normal text-hey-muted">{staleAge ? t('card.launchPoolAge', { age: staleAge }) : t('card.launchPool')}</span>
                 </span>
               ) : launchPoolOnly ? (
                 <span className="text-hey-muted" data-valuation-state="launch_pool_only" title={LAUNCH_POOL_ONLY_PRESENTATION.help}>
                   {LAUNCH_POOL_ONLY_PRESENTATION.label}
                 </span>
               ) : valuation.shown ? (
-                <span className="font-semibold tabular-nums text-hey-ink" {...(marketSource ? { title: `via ${marketSource}` } : {})}>
+                <span className="font-semibold tabular-nums text-hey-ink" {...(marketSource ? { title: t('card.viaSource', { source: marketSource }) } : {})}>
                   {formatUsdCompact(valuation.usd)}
                   {/* Stale is not current (2026-09-28): a reading older than a day says how old, as the Terminal does. */}
                   {staleAge ? (
                     <span className="ml-1 font-normal text-hey-muted" data-testid="valuation-age">
-                      · {staleAge} old
+                      {t('card.valuationAge', { age: staleAge })}
                     </span>
                   ) : null}
                 </span>
@@ -956,7 +965,9 @@ export function ProjectCard({
            * ticker, which says what HEY tracks, not that no token exists.
            */
           <p className="flex min-w-0 items-baseline justify-between gap-3 text-t-ui" data-testid="no-token">
-            <span className="shrink-0 text-hey-secondary" title="HEY tracks no token for this project.">No token tracked</span>
+            <span className="shrink-0 text-hey-secondary" title={t('card.noTokenTitle')}>
+              {t('card.noToken')}
+            </span>
             {project.websiteUrl ? (
               <span className="min-w-0 truncate text-hey-secondary" data-testid="website" title={project.websiteUrl}>
                 {hostOf(project.websiteUrl)}

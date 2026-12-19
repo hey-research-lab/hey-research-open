@@ -9,12 +9,12 @@ import {
   PauseCircle,
   RefreshCcw,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import {
   ACTIVITY_NOT_MEASURABLE,
   ACTIVITY_STATUS_WORDS,
-  activityChipWords,
   activityPresentation,
   activityStatusLabel,
   NO_BUILDER_SIGNAL,
@@ -32,7 +32,6 @@ import {
   READINGS_NOT_CONFIRMED_LABEL,
   TOKEN_MARKET_LABELS,
   tokenMarketStatusLabel,
-  type UnconfirmedMarketReason,
 } from '@hey/scoring/market-status-words';
 import { RESEARCH_LEVEL_WORDS, researchLevelWordsFor } from '@hey/scoring/research-level-words';
 import { TOKEN_VERIFICATION_WORDS, tokenVerificationHelpFor, tokenVerificationLabelFor } from '@hey/scoring/verification-words';
@@ -40,6 +39,66 @@ import { TOKEN_VERIFICATION_WORDS, tokenVerificationHelpFor, tokenVerificationLa
 import type { TokenMarketStatusValue as StoredTokenMarketStatus } from '@hey/scoring';
 
 import { cn } from './cn';
+import {
+  activityLabelIn,
+  activityStatusLabelIn,
+  activityWordsIn,
+  ageShortIn,
+  LAUNCH_STAGE_LABEL,
+  NO_TOKEN_TRACKED_LABEL,
+  recordAgeIn,
+  relativeTimeIn,
+  STILL_BUILDING_HELP,
+  TOKEN_MARKET_HELP,
+  TOKEN_MARKET_REASON_HELP,
+  tokenMarketChipHelpIn,
+  tokenMarketHelpIn,
+  tokenMarketLabelIn,
+  tokenVerificationHelpIn,
+  tokenVerificationLabelIn,
+  utcDayIn,
+  type StatesTranslator,
+} from './state-words';
+
+/**
+ * The chips' translators (multi-language phase 1, 2026-12-19). `statesClient` holds every word a chip draws that a
+ * `'use client'` tree can render, so it reaches the browser; `states` holds the long titles only server components
+ * draw. The app's typed keys are held by `apps/web/src/i18n/states-coverage.test.ts`, so the cast loses no check.
+ */
+const useStatesClient = (): StatesTranslator => useTranslations('statesClient') as unknown as StatesTranslator;
+const useStatesServer = (): StatesTranslator => useTranslations('states') as unknown as StatesTranslator;
+
+/**
+ * Every state word a chip prints, in the reader's language, for a component that composes its own line from them (the
+ * card, the list row, the preview). A hook: a non-async server component or a client component calls it; an async
+ * server component builds the same functions over `getTranslations('statesClient')` with `stateWordsWith`.
+ */
+export function stateWordsWith(t: StatesTranslator) {
+  return {
+    /** `activityLabel`: the plain status word. */
+    activityLabel: (status: string) => activityStatusLabelIn(t, status),
+    /** The single-line label with its reason: "Not measured — no builder source linked". */
+    activityLine: (status: string, reason?: UnknownActivityReason | null) => activityLabelIn(t, status, reason),
+    tokenMarketLabel: (status: string, reason?: string | null, classified?: boolean | null) => tokenMarketLabelIn(t, status, reason, classified),
+    tokenVerificationLabel: (verification: string, reason?: string | null) => tokenVerificationLabelIn(t, verification, reason),
+    tokenVerificationHelp: (verification: string, reason?: string | null) => tokenVerificationHelpIn(t, verification, reason),
+    relativeTime: (date: Date, now?: Date) => relativeTimeIn(t, date, now),
+    ageShort: (date: Date, now?: Date) => ageShortIn(t, date, now),
+    utcDay: (date: Date, withYear?: boolean) => utcDayIn(t, date, withYear),
+    recordAge: (input: { startedAt: Date; now: Date; weeks?: number | undefined }) => recordAgeIn(t, input),
+    stillBuilding: { label: t('stillBuilding.label'), help: t('stillBuilding.help') },
+  };
+}
+
+export function useStateWords() {
+  return stateWordsWith(useStatesClient());
+}
+
+/** The market chip's long titles (`states`), for a server component: `tokenMarketHelp` in the reader's words. */
+export function useMarketHelpWords() {
+  const t = useStatesServer();
+  return { tokenMarketHelp: (status: string, reason?: string | null, classified?: boolean | null) => tokenMarketHelpIn(t, status, reason, classified) };
+}
 
 /**
  * Activity status (UI/UX V4 sections 31, 13).
@@ -160,8 +219,9 @@ export function ActivityChip({
   const presentation = STATUS_STYLE[status] ?? STATUS_STYLE.UNKNOWN;
   const { Icon } = presentation;
   const reason = unknownReason !== undefined ? unknownReason : noBuilderSource ? 'no_builder_signal' : null;
-  const { label: statusLabel, help } = activityPresentation(status, reason);
-  const { head, reason: reasonLine } = activityChipWords(answer ?? statusLabel);
+  // The canonical English stays in the data attributes (parity with the API); the words a reader sees are read by code.
+  const { label: statusLabel } = activityPresentation(status, reason);
+  const { head, reasonLine, help } = activityWordsIn(useStatesClient(), status, reason, answer);
 
   return (
     <span
@@ -214,7 +274,7 @@ export function activityHelp(status: ActivityStatusValue): string {
  * the measure the rule uses, the token's valuation against the high HEY tracked (2026-10-28 simplicity study, CON-19:
  * it said "Market attention declined").
  */
-export const STILL_BUILDING_HELP = 'Kept shipping while its token’s valuation fell well below the high HEY tracked.';
+export { STILL_BUILDING_HELP };
 
 /**
  * What Under the Radar means, in one sentence: the glossary, the homepage's list link and Explore's empty state and
@@ -249,6 +309,7 @@ export function resumedBuildingHelp(rule: { resumedWithinDays: number; dormancyG
 }
 
 export function StillBuildingBadge({ className }: { className?: string }) {
+  const t = useStatesClient();
   return (
     <span
       className={cn(
@@ -256,10 +317,10 @@ export function StillBuildingBadge({ className }: { className?: string }) {
         className,
       )}
       data-badge="still-building"
-      title={STILL_BUILDING_HELP}
+      title={t('stillBuilding.help')}
     >
       <Hammer aria-hidden="true" size={14} strokeWidth={1.9} />
-      Still Building
+      {t('stillBuilding.label')}
     </span>
   );
 }
@@ -290,12 +351,14 @@ export function ResearchLevelBadge({
   hasBuilderSource?: boolean | undefined;
   className?: string;
 }) {
+  const t = useStatesServer();
   const presentation = RESEARCH_PRESENTATION[level] ?? RESEARCH_PRESENTATION.INDEXED;
+  const known: ResearchLevelValue = Object.hasOwn(RESEARCH_PRESENTATION, level) ? level : 'INDEXED';
   const words = researchLevelWordsFor(level, hasBuilderSource);
   if (words.quiet) {
     return (
-      <span className={cn('text-t-ui text-hey-secondary', className)} title={words.help} data-testid="research-level-quiet">
-        {words.label}
+      <span className={cn('text-t-ui text-hey-secondary', className)} title={t('researchLevel.noBuilderSource.help')} data-testid="research-level-quiet">
+        {t('researchLevel.noBuilderSource.label')}
       </span>
     );
   }
@@ -308,21 +371,22 @@ export function ResearchLevelBadge({
         className,
       )}
       data-badge={level.toLowerCase()}
-      title={presentation.help}
+      title={t(`researchLevel.${known}.help`)}
     >
-      {presentation.label}
+      {t(`researchLevel.${known}.label`)}
     </span>
   );
 }
 
 /** Shipping streak (section 33). Vector flame — never the emoji. */
 export function ShippingStreakBadge({ weeks, className }: { weeks: number; className?: string }) {
+  const t = useStatesServer();
   if (weeks <= 0) return null;
 
   return (
     <span className={cn('inline-flex items-center gap-1.5 text-t-ui font-medium', className)}>
       <Flame aria-hidden="true" size={14} strokeWidth={1.9} className="text-gold-dark" />
-      {weeks}-week shipping streak
+      {t('shippingStreak', { weeks })}
     </span>
   );
 }
@@ -370,19 +434,14 @@ export function asTokenMarketStatus(value: string | null | undefined): StoredTok
 }
 
 const TOKEN_MARKET_PRESENTATION: Record<TokenMarketStatusValue, { label: string; help: string; tone: MarketTone }> = {
-  /*
-   * Which volume decided it, in words (2026-11-09 data-trust audit, lane E issue 3): the classifier takes the larger of
-   * the reading's own 24h volume and HEY's record of on-chain trades from within a day of that reading, so "traded in
-   * the last 24 hours" sat beside "24h volume $0" on 53 tokens whose reading carried none.
-   */
-  ACTIVE_MARKET: { label: TOKEN_MARKET_LABELS.ACTIVE_MARKET, help: 'The tracked token has liquidity, and trading volume was read for it within a day of its newest market reading — in that reading, or in HEY’s record of on-chain trades.', tone: 'neutral' },
-  LOW_LIQUIDITY: { label: TOKEN_MARKET_LABELS.LOW_LIQUIDITY, help: 'The tracked token has a small pool. Trades move the price a lot.', tone: 'neutral' },
-  NO_LIQUIDITY: { label: TOKEN_MARKET_LABELS.NO_LIQUIDITY, help: 'HEY found no meaningful liquidity for the tracked token.', tone: 'neutral' },
-  TRADING_INACTIVE: { label: TOKEN_MARKET_LABELS.TRADING_INACTIVE, help: 'The tracked token has liquidity, but no trading volume was read for it within a day of its newest market reading.', tone: 'neutral' },
-  LIQUIDITY_REMOVED: { label: TOKEN_MARKET_LABELS.LIQUIDITY_REMOVED, help: 'HEY recorded meaningful liquidity earlier; it is no longer there. A fact HEY observed, not a verdict on why.', tone: 'neutral' },
-  MARKET_ABANDONED: { label: TOKEN_MARKET_LABELS.MARKET_ABANDONED, help: 'HEY recorded a market earlier and has not been able to read one for weeks.', tone: 'muted' },
-  INSUFFICIENT_DATA: { label: TOKEN_MARKET_LABELS.INSUFFICIENT_DATA, help: 'HEY has not read enough market data to describe this token.', tone: 'muted' },
-  TOKEN_NOT_LAUNCHED: { label: 'No token tracked', help: 'HEY tracks no token for this project.', tone: 'muted' },
+  ACTIVE_MARKET: { label: TOKEN_MARKET_LABELS.ACTIVE_MARKET, help: TOKEN_MARKET_HELP.ACTIVE_MARKET, tone: 'neutral' },
+  LOW_LIQUIDITY: { label: TOKEN_MARKET_LABELS.LOW_LIQUIDITY, help: TOKEN_MARKET_HELP.LOW_LIQUIDITY, tone: 'neutral' },
+  NO_LIQUIDITY: { label: TOKEN_MARKET_LABELS.NO_LIQUIDITY, help: TOKEN_MARKET_HELP.NO_LIQUIDITY, tone: 'neutral' },
+  TRADING_INACTIVE: { label: TOKEN_MARKET_LABELS.TRADING_INACTIVE, help: TOKEN_MARKET_HELP.TRADING_INACTIVE, tone: 'neutral' },
+  LIQUIDITY_REMOVED: { label: TOKEN_MARKET_LABELS.LIQUIDITY_REMOVED, help: TOKEN_MARKET_HELP.LIQUIDITY_REMOVED, tone: 'neutral' },
+  MARKET_ABANDONED: { label: TOKEN_MARKET_LABELS.MARKET_ABANDONED, help: TOKEN_MARKET_HELP.MARKET_ABANDONED, tone: 'muted' },
+  INSUFFICIENT_DATA: { label: TOKEN_MARKET_LABELS.INSUFFICIENT_DATA, help: TOKEN_MARKET_HELP.INSUFFICIENT_DATA, tone: 'muted' },
+  TOKEN_NOT_LAUNCHED: { label: NO_TOKEN_TRACKED_LABEL, help: TOKEN_MARKET_HELP.TOKEN_NOT_LAUNCHED, tone: 'muted' },
 };
 
 const TONE: Record<MarketTone, string> = {
@@ -398,7 +457,7 @@ const TONE: Record<MarketTone, string> = {
  */
 export const LAUNCH_POOL_ONLY_PRESENTATION = {
   label: LAUNCH_POOL_ONLY_LABEL,
-  help: 'The only pool HEY reads is the one the token launched in: its "liquidity" is the token’s own supply at its last price, not depth. HEY does not measure a Discovery Gap, Under the Radar or Still Building on it.',
+  help: TOKEN_MARKET_HELP.launchPoolOnly,
   tone: 'muted' as MarketTone,
 };
 /**
@@ -417,18 +476,18 @@ export const isLaunchPoolOnlyMarket = (status: string | null | undefined, reason
  */
 const NOT_FUNGIBLE_PRESENTATION = {
   label: NOT_FUNGIBLE_LABEL,
-  help: 'The tracked token reads 0 decimals: an NFT collection or another token that is not fungible. A marketplace sale of it is not a fungible market, so HEY shows no valuation and measures no Discovery Gap, Under the Radar or Still Building on it.',
+  help: TOKEN_MARKET_HELP.notFungible,
   tone: 'muted' as MarketTone,
 };
 const READING_NOT_CURRENT_PRESENTATION = {
   label: READING_NOT_CURRENT_LABEL,
-  help: 'HEY’s newest reading of this market is more than 36 hours old, so whether it traded in the last day is not known. The figures shown are that reading’s, with its date.',
+  help: TOKEN_MARKET_HELP.readingNotCurrent,
   tone: 'muted' as MarketTone,
 };
 /* A traded market on a depth reading over a week old (2026-10-16, ruling #139): "Readings not confirmed", never "Active market". */
 const LIQUIDITY_NOT_CURRENT_PRESENTATION = {
   label: READINGS_NOT_CONFIRMED_LABEL,
-  help: 'The token traded in the last day, but HEY’s newest reading of its pool’s liquidity is more than 7 days old. How deep the market is now is not known, so HEY does not call it an active market.',
+  help: TOKEN_MARKET_HELP.liquidityNotCurrent,
   tone: 'muted' as MarketTone,
 };
 /*
@@ -443,7 +502,7 @@ const LIQUIDITY_NOT_CURRENT_PRESENTATION = {
  */
 const NOT_CLASSIFIED_PRESENTATION = {
   label: NOT_CLASSIFIED_YET_LABEL,
-  help: 'HEY has not classified this token’s market yet, so no market status is claimed. It is not a reading of an empty or thin market.',
+  help: TOKEN_MARKET_HELP.notClassified,
   tone: 'muted' as MarketTone,
 };
 
@@ -467,9 +526,11 @@ const marketPresentation = (status: TokenMarketStatusValue, reason?: string | nu
 /** `classified: false` (a token no evaluation stamped, `marketStatusClassified`) reads "Not measured — not classified yet". */
 export function TokenMarketChip({ status, reason, classified, className }: { status: TokenMarketStatusValue; reason?: string | null; classified?: boolean | null | undefined; className?: string }) {
   const presentation = marketPresentation(status, reason, classified);
+  const label = tokenMarketLabelIn(useStatesClient(), status, reason, classified);
+  const help = tokenMarketChipHelpIn(useStatesServer(), status, reason, classified);
   return (
-    <span className={cn('inline-flex items-center gap-1.5 text-sm font-medium', TONE[presentation.tone], className)} title={presentation.help} data-testid="token-market-chip">
-      {presentation.label}
+    <span className={cn('inline-flex items-center gap-1.5 text-sm font-medium', TONE[presentation.tone], className)} title={help} data-testid="token-market-chip">
+      {label}
     </span>
   );
 }
@@ -483,24 +544,7 @@ export function tokenMarketLabel(status: TokenMarketStatusValue, reason?: string
  * status alone said "has liquidity and traded" over a reading of $1, because
  * the market was in another pool the page did not name.
  */
-/* Keyed by the scoring package's list, so the summary's "Readings not confirmed" rule and these sentences cannot drift. */
-const TOKEN_MARKET_REASON_HELP: Readonly<Record<UnconfirmedMarketReason, string>> = {
-  liquidity_in_another_pool:
-    'The pool the latest reading follows is nearly empty, but another pool HEY read in the last day holds liquidity. The figures shown are the latest reading’s own pool.',
-  pool_readings_disagree:
-    'HEY’s readings disagree: the latest follows a nearly empty pool, while another pool held liquidity within the week. HEY claims neither a live market nor a drain until a fresh reading settles it.',
-  launch_pool_volume_unknown:
-    'A launch pool still holding the token’s own supply, and no reading reports its volume. Whether it trades is unknown, not zero.',
-  readings_implausible:
-    'The latest reading reports a large pool, but almost nothing traded in it and HEY’s own chain index does not find that liquidity. HEY does not show a figure it cannot believe, and claims neither a live market nor a drain.',
-  volume_unknown:
-    'The pool holds liquidity, but no reading from the last 36 hours reports its 24 h volume. Whether it trades is unknown, not zero, so HEY does not call it an active market.',
-  liquidity_not_current: LIQUIDITY_NOT_CURRENT_PRESENTATION.help,
-  liquidity_quote_side_thin:
-    'The pool’s reported liquidity is almost all the token itself, valued at its own price: HEY’s chain index finds the other side of its pools worth less than a ten-thousandth of the token’s valuation. HEY does not show that figure as liquidity and does not call it an active market.',
-  removal_unconfirmed:
-    'The latest reading finds almost no liquidity, but HEY has not measured a drain: the pool that held the market has not been read empty on two days, or a later reading still found it. HEY claims neither a live market nor a removal until it has.',
-};
+/* Keyed by the scoring package's list (`state-words.ts`), so the summary's "Readings not confirmed" rule and these sentences cannot drift. */
 
 export function tokenMarketHelp(status: TokenMarketStatusValue, reason?: string | null, classified?: boolean | null): string {
   if (classified === false) return NOT_CLASSIFIED_PRESENTATION.help;
@@ -529,13 +573,14 @@ const TOKEN_VERIFICATION_PRESENTATION: Record<TokenVerificationValue, { label: s
 /** A check that never ran (`not_checked`, 2026-11-30) reads "Not checked yet", muted, never "Not named by the project". */
 export function TokenVerificationChip({ verification, reason, className }: { verification: TokenVerificationValue; reason?: string | null | undefined; className?: string }) {
   const presentation = TOKEN_VERIFICATION_PRESENTATION[verification] ?? TOKEN_VERIFICATION_PRESENTATION.UNVERIFIED;
+  const t = useStatesClient();
   return (
     <span
       className={cn('inline-flex items-center gap-1.5 text-sm font-medium', TONE[presentation.tone], className)}
-      title={tokenVerificationHelpFor(verification, reason)}
+      title={tokenVerificationHelpIn(t, verification, reason)}
       data-testid="token-verification-chip"
     >
-      {reason ? tokenVerificationLabelFor(verification, reason) : presentation.label}
+      {tokenVerificationLabelIn(t, verification, reason)}
     </span>
   );
 }
@@ -552,12 +597,8 @@ export function tokenVerificationHelp(verification: TokenVerificationValue, reas
   return reason ? tokenVerificationHelpFor(verification, reason) : (TOKEN_VERIFICATION_PRESENTATION[verification] ?? TOKEN_VERIFICATION_PRESENTATION.UNVERIFIED).help;
 }
 
-/** Where a launch stands (Market Lens, 2026-09-12): plain words for the page. */
-export const LAUNCH_STAGE_LABEL: Record<'CURVE' | 'GRADUATED' | 'DEX', string> = {
-  CURVE: 'On the launch curve',
-  GRADUATED: 'Graduated from its launch curve',
-  DEX: 'Trading in a DEX pool',
-};
+/** Where a launch stands (Market Lens, 2026-09-12): plain words for the page (`state-words.ts`). */
+export { LAUNCH_STAGE_LABEL };
 
 /**
  * Why there is no market data, in one sentence (Market Lens, 2026-09-12):

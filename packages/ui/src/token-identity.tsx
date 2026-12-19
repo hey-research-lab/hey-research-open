@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { Check, Copy, ExternalLink } from 'lucide-react';
@@ -7,6 +8,7 @@ import { Check, Copy, ExternalLink } from 'lucide-react';
 import { explorerTokenUrl } from './brand';
 import { cn } from './cn';
 import { shortenAddress } from './format';
+import type { StatesTranslator } from './state-words';
 
 /**
  * Token identity on a card (Card V7, 2026-09-03).
@@ -72,6 +74,8 @@ export function ContractAddress({
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
+  // The controls' words in the reader's language (2026-12-19): `statesClient.contract`.
+  const t = useTranslations('statesClient') as unknown as StatesTranslator;
   const href = explorerUrl ?? explorerTokenUrl(address);
 
   useEffect(() => {
@@ -122,8 +126,8 @@ export function ContractAddress({
           event.preventDefault();
           void writeClipboard(address).then((ok) => setCopied(ok));
         }}
-        aria-label={copied ? 'Contract address copied' : 'Copy contract address'}
-        title={copied ? 'Copied' : 'Copy full address'}
+        aria-label={copied ? t('contract.copiedLabel') : t('contract.copyLabel')}
+        title={copied ? t('contract.copiedTitle') : t('contract.copyTitle')}
         // Reported only where a `TrackClicks` listener is mounted (the project page, 2026-09-18).
         data-track="link.copied"
         data-outcome="contract"
@@ -152,8 +156,8 @@ export function ContractAddress({
         target="_blank"
         rel="noopener noreferrer"
         onClick={stop}
-        aria-label="Open contract in explorer"
-        title="Open in explorer"
+        aria-label={t('contract.openLabel')}
+        title={t('contract.openTitle')}
         data-track="source.clicked"
         data-outcome="explorer"
         className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-hey-muted before:absolute before:-inset-y-1.5 before:-inset-x-0.5 before:content-[''] hover:bg-hey-subtle hover:text-hey-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hey-ink/30"
@@ -162,7 +166,7 @@ export function ContractAddress({
       </a>
       ) : null}
       <span aria-live="polite" className="sr-only">
-        {copied ? 'Copied full contract address' : ''}
+        {copied ? t('contract.copiedAnnouncement') : ''}
       </span>
     </div>
   );
