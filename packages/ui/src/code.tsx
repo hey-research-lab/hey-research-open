@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { GitBranch } from 'lucide-react';
 import { cn } from './cn';
-import { formatRelativeTime } from './format';
+import { useStateWords } from './status';
 
 /**
  * Public code activity (UI/UX V2 sections 21, 22, 44).
@@ -13,7 +14,14 @@ import { formatRelativeTime } from './format';
  */
 export type CodeActivityData =
   /** `quiet`: HEY read the repository in the window and found nothing — a finding, not "not measurable" (2026-09-25). */
-  | { measurable: false; reason: string; quiet?: true }
+  | {
+      measurable: false;
+      reason: string;
+      /** Why, by key (2026-12-21): the reader's language reads the sentence by it; without one the English `reason` prints. */
+      reasonCode?: 'quiet' | 'no_repository' | 'context_only' | 'not_observed' | undefined;
+      windowDays?: number | undefined;
+      quiet?: true;
+    }
   | {
       measurable: true;
       score: number;
@@ -26,16 +34,17 @@ export type CodeActivityData =
       /** Every GitHub release behind those days; absent from callers that do not read it. */
       releasesPublished?: number;
       lastCodeUpdate?: Date;
-      dimensions: { label: string; value: number; weight: number; measured: boolean }[];
+      dimensions: { key?: 'activeDevDays' | 'releases' | 'pullRequests' | 'contributors' | 'recency'; label: string; value: number; weight: number; measured: boolean }[];
       heatmap: { day: string; commits: number }[];
     };
 
 /** The panel's heading; the page owns the outline, so it is an h2 like the column's other blocks. */
 function CodeHeading() {
+  const t = useTranslations('ui');
   return (
     <h2 id="public-code-heading" className="flex items-center gap-2 text-t-ui font-semibold text-hey-secondary">
       <GitBranch aria-hidden="true" size={14} strokeWidth={1.9} />
-      Public code activity
+      {t('code.heading')}
     </h2>
   );
 }
@@ -59,12 +68,21 @@ export function PublicCodeCard({
   /** The day grid, drawn under the figures (`CodeHeatmap` with `bare`). */
   children?: ReactNode;
 }) {
+  // The card's words in the reader's language (2026-12-21): production printed "Public code activity" and "Quiet" in English on every translated page.
+  const t = useTranslations('ui');
+  const { relativeTime } = useStateWords();
   if (!data.measurable) {
+    const reason =
+      data.reasonCode === 'quiet' && data.windowDays !== undefined
+        ? t('code.reason.quiet', { days: String(data.windowDays) })
+        : data.reasonCode && data.reasonCode !== 'quiet'
+          ? t(`code.reason.${data.reasonCode}`)
+          : data.reason;
     return (
       <section aria-labelledby="public-code-heading" className={className} data-testid="public-code">
         <CodeHeading />
-        <p className="mt-2 text-t-prose font-medium text-hey-ink">{data.quiet ? 'Quiet' : 'Not measurable'}</p>
-        <p className="mt-1 text-t-ui text-hey-secondary">{data.reason}</p>
+        <p className="mt-2 text-t-prose font-medium text-hey-ink">{data.quiet ? t('code.quiet') : t('code.notMeasurable')}</p>
+        <p className="mt-1 text-t-ui text-hey-secondary">{reason}</p>
       </section>
     );
   }
@@ -77,8 +95,7 @@ export function PublicCodeCard({
         <span className="text-t-ui text-hey-muted">/ 100</span>
       </p>
       <p className="mt-1.5 text-t-ui text-hey-secondary">
-        A reading of the public repositories over {data.windowDays} days — active days, releases, contributors and how
-        recent — kept apart from Build Momentum.
+        {t('code.about', { days: String(data.windowDays) })}
       </p>
 
       <dl className="mt-4 space-y-2 text-t-body">
@@ -93,21 +110,24 @@ export function PublicCodeCard({
           * actually counts rather than imply a distribution HEY never recorded.
           */}
         <Row
-          label="Days with recorded activity"
+          label={t('code.activeDays')}
           value={`${data.activeDevDays} / ${data.windowDays}`}
         />
         <Row
-          label="Contributors"
+          label={t('code.contributors')}
           value={data.contributors === null || data.contributors === 0 ? '—' : String(data.contributors)}
         />
         {/*
           * Release days, said as such (2026-10-18, persona audit PB-16): three tags published seconds apart
           * read "GitHub releases 1" under three releases on the timeline, and the builder thought HEY lost two.
           */}
-        <Row label="GitHub releases" value={releasesValue(data.releases, data.releasesPublished)} />
         <Row
-          label="Last code update"
-          value={data.lastCodeUpdate ? formatRelativeTime(data.lastCodeUpdate) : '—'}
+          label={t('code.releases')}
+          value={data.releasesPublished !== undefined && data.releasesPublished > data.releases ? t('code.releasesValue', { published: String(data.releasesPublished), days: data.releases }) : String(data.releases)}
+        />
+        <Row
+          label={t('code.lastUpdate')}
+          value={data.lastCodeUpdate ? relativeTime(data.lastCodeUpdate) : '—'}
         />
       </dl>
 
@@ -115,11 +135,12 @@ export function PublicCodeCard({
 
       {data.dimensions.some((dimension) => !dimension.measured) ? (
         <p className="mt-3 text-t-ui text-hey-muted">
-          {data.dimensions
-            .filter((dimension) => !dimension.measured)
-            .map((dimension) => dimension.label)
-            .join(', ')}{' '}
-          not measured; the remaining dimensions are reweighted rather than counted as zero.
+          {t('code.notMeasuredTail', {
+            list: data.dimensions
+              .filter((dimension) => !dimension.measured)
+              .map((dimension) => (dimension.key ? t(`code.dimension.${dimension.key}`) : dimension.label))
+              .join(', '),
+          })}
         </p>
       ) : null}
     </section>
@@ -162,6 +183,7 @@ export function CodeHeatmap({
   bare?: boolean;
   className?: string;
 }) {
+  const t = useTranslations('ui');
   if (days.length === 0) return null;
 
   const byDay = new Map(days.map((entry) => [entry.day, entry.commits]));
@@ -187,25 +209,25 @@ export function CodeHeatmap({
     <div className={className}>
       {bare ? null : (
         <p className="text-t-meta font-medium text-hey-muted">
-          Code activity
+          {t('code.heatmapHeading')}
         </p>
       )}
       <div
         className={cn('grid grid-flow-col grid-rows-7 gap-[3px]', !bare && 'mt-2')}
         role="img"
-        aria-label={`Days with observed code activity over the last ${weeks} weeks`}
+        aria-label={t('code.heatmapLabel', { weeks: String(weeks) })}
       >
         {cells.map((cell) => (
           <span
             key={cell.day}
             className={cn('h-2.5 w-2.5 rounded-[2px]', intensity(cell.commits))}
             /* The attribute: `<title>` in HTML is metadata, hoisted into <head> by React 19. */
-            title={cell.commits > 0 ? `${cell.day}: ${cell.commits} commits` : `${cell.day}: no observed activity`}
+            title={cell.commits > 0 ? t('code.heatmapCommits', { day: cell.day, count: String(cell.commits) }) : t('code.heatmapNone', { day: cell.day })}
           />
         ))}
       </div>
       <p className="mt-2 text-t-ui text-hey-secondary">
-        Observed development days. Commit volume is capped and never ranked.
+        {t('code.heatmapNote')}
       </p>
     </div>
   );

@@ -378,6 +378,39 @@ export function utcDayIn(t: StatesTranslator, at: Date, withYear = true): string
   return withYear ? t('date.dayMonthYear', { day, month, year: at.getUTCFullYear() }) : t('date.dayMonth', { day, month });
 }
 
+const RUNNING_WEEK = /^Code changes this week \(since Mon (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\)(.*)$/s;
+const FINISHED_WEEK = /^Code changes, week of (\d{4}-\d{2}-\d{2}) – (\d{4}-\d{2}-\d{2})(.*)$/s;
+const COMMIT_COUNT = /^ · (at least )?(\d+) commits?$/;
+const MONTH_WORDS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+/**
+ * A code week's title in the reader's words (2026-12-21): "Code changes this week (since Mon 14 Dec)" and "Code changes,
+ * week of 2026-12-07 – 2026-12-13 · 12 commits" are the domain's English (`codeWeekTitle`, `runningWeekTitle`); this
+ * reads them back and words them from `statesClient.codeWeek`. Any other title, or a tail it does not know, is returned
+ * unchanged, so English stays byte for byte what the domain wrote.
+ */
+export function codeWeekTitleIn(t: StatesTranslator, title: string): string {
+  let head: string;
+  let rest: string;
+  const running = RUNNING_WEEK.exec(title);
+  const finished = running ? null : FINISHED_WEEK.exec(title);
+  if (running) {
+    const month = MONTH_WORDS_EN.indexOf(running[2] as (typeof MONTH_WORDS_EN)[number]);
+    head = t('codeWeek.running', { date: utcDayIn(t, new Date(Date.UTC(2000, month, Number(running[1]))), false) });
+    rest = running[3] ?? '';
+  } else if (finished) {
+    head = t('codeWeek.range', { first: finished[1]!, last: finished[2]! });
+    rest = finished[3] ?? '';
+  } else {
+    return title;
+  }
+  if (rest === '') return head;
+  const count = COMMIT_COUNT.exec(rest);
+  if (!count) return title;
+  const commits = t(count[1] ? 'codeWeek.commitsAtLeast' : 'codeWeek.commits', { count: Number(count[2]) });
+  return t('codeWeek.withCount', { title: head, commits });
+}
+
 /** The record-age span's unit and count, on `recordAgeSpan`'s thresholds (held equal by `states-coverage.test.ts`). */
 function recordSpanParts(days: number): { unit: 'underDay' | 'days' | 'months' | 'years'; count: number } {
   if (days < 1) return { unit: 'underDay', count: 0 };

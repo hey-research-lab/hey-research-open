@@ -96,6 +96,14 @@ export const statesClient = {
     short: { m: '{count}m', h: '{count}h', d: '{count}d', mo: '{count}mo', y: '{count}y' },
   },
   /** A UTC day as HEY writes it: "29 Nov 2026", "29 Nov". */
+  /* A code week's title (`codeWeekTitleIn`, `ship-phrase.ts`): the running week and a finished one, with its commit count. */
+  codeWeek: {
+    running: 'Code changes this week (since Mon {date})',
+    range: 'Code changes, week of {first} – {last}',
+    commits: '{count} {count, plural, one {commit} other {commits}}',
+    commitsAtLeast: 'at least {count} {count, plural, one {commit} other {commits}}',
+    withCount: '{title} · {commits}',
+  },
   date: {
     dayMonth: '{day} {month}',
     dayMonthYear: '{day} {month} {year}',

@@ -44,6 +44,7 @@ import {
   activityStatusLabelIn,
   activityWordsIn,
   ageShortIn,
+  codeWeekTitleIn,
   LAUNCH_STAGE_LABEL,
   NO_TOKEN_TRACKED_LABEL,
   recordAgeIn,
@@ -85,6 +86,8 @@ export function stateWordsWith(t: StatesTranslator) {
     relativeTime: (date: Date, now?: Date) => relativeTimeIn(t, date, now),
     ageShort: (date: Date, now?: Date) => ageShortIn(t, date, now),
     utcDay: (date: Date, withYear?: boolean) => utcDayIn(t, date, withYear),
+    /** A code week's title ("Code changes this week (since Mon 14 Dec)") in the reader's words; other titles unchanged. */
+    codeWeekTitle: (title: string) => codeWeekTitleIn(t, title),
     recordAge: (input: { startedAt: Date; now: Date; weeks?: number | undefined }) => recordAgeIn(t, input),
     stillBuilding: { label: t('stillBuilding.label'), help: t('stillBuilding.help') },
   };

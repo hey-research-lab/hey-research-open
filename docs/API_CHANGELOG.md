@@ -13,7 +13,82 @@ own. Changes before 2026-10-16 are dated where they happened, in the reference.
 
 The TypeScript SDK keeps its own changelog in its package; its entries are summarised here.
 
-## 2026-12-11 — BNB Smart Chain and Elysium, opt-in on the machine surfaces
+## 2026-12-21 — The OpenAPI document and the discovery files say what the routes answer
+
+### Fixed
+
+- Documentation only; no route answers differently. `/api/token/{chainId}/{address}`, `/api/token/{chainId}` and
+  `/api/contracts/{chainId}/{address}` declared `chainId` as `4663` alone and said another chain is a 400, while since
+  2026-12-02 they answer every chain the machine surfaces read where HEY indexes it now (Base 8453, Ethereum 1, BNB Smart
+  Chain 56, Elysium 99901, as the 2026-12-11 entry says). The path parameter now lists those chains, read from the one
+  machine-surface list. `GET /api/chain` documents its `chain` parameter (added 2026-11-30). `TokenLookup.scanUrl` is
+  `string | null`: another chain has always answered `null`, as the SDK typed it.
+- `POST /api/pay/raeto/agent-check` (2026-12-17) is described in the OpenAPI document (`payForAgentCheckWithRaeto`: `402`
+  with Raeto's price block until a receipt is checked) and named in `/.well-known/x402`'s `instructions`, never in its
+  `resources`, since it is Raeto's 402 and not x402.
+- A closed checkout's `503` (`reason: not_ready`) and `/.well-known/x402` say when checkout opens in the words
+  `/security` uses: on 1 January 2027 (Malaysia time) until that day, then once the checks for the release are recorded.
+- A path chain the API does not read is refused with words naming every chain the API reads, not "HEY indexes Robinhood
+  Chain (4663)"; Algorand and Solana are named as on the website only, in beta. The error code is unchanged.
+
+## 2026-12-18 — A free key reads at 300 a minute; a closed checkout says it is not open yet
+
+### Changed
+
+- A free API key reads at 300 requests a minute (was 120) and 25,000 a month (was 10,000), so a key is worth more than no
+  key. Reading without a key stays at 120 a minute.
+- A paid route whose host is configured but whose release checks are not all recorded answers `503 not_configured` with
+  `reason: not_ready` and words saying checkout is not open yet; `reason: not_configured` is a host where HEY Pay is off.
+  The error code is unchanged.
+
+### Added
+
+- `POST /api/pay/api-pass` also accepts, as `authorization: Bearer`, the 30-minute checkout token (`hap1.…`) the signed-in
+  account page mints for the account's live key; an expired or altered token answers `401` and buys nothing.
+
+## 2026-12-17 — Paid routes describe themselves to agents; Agent Check through Raeto Pay
+
+### Added
+
+- Each x402 `402` carries x402 v1's `outputSchema` (how to call the route and what a paid answer holds), and a bare
+  request (no payment, no parameters or body) answers `402` with the price and the inputs; a request that carries a
+  payment is still checked before any price is named.
+- `GET /.well-known/x402`: `{ version: 1, resources, instructions }`, listing the paid routes while checkout is open and
+  none while it is closed.
+- `POST /api/pay/raeto/agent-check` with `{ "chain", "address" }`: Agent Check for agents on Raeto, $0.20 in Raeto
+  credits. Unpaid, `402` with Raeto's price block; with `X-Raeto-Receipt`, the receipt is checked by HEY's worker, the
+  facts answer, and only then is the payment taken (an answer that fails releases it). Off unless Raeto Pay is configured
+  on the host (`503 not_configured`).
+
+## 2026-12-14 — How old HEY's record is, a team's own accounts gone, and the archive's copy of a repository
+
+### Added
+
+- `GET /api/projects/{slug}` and the snapshot (`build`) add `recordStartedAt`, `recordDays` and `recordWeeks`: the date of
+  the earliest ship HEY counts as building, the calendar UTC days since and the distinct UTC ISO weeks holding a counted
+  ship. With none, the three are `null` beside `recordWithheld: "no_counted_ship"`, never 0 days (`record-age-withheld`,
+  SDK `HEY_RECORD_AGE_WITHHELD_REASONS`).
+- `GET /api/projects/{slug}` and the snapshot (`build`) add `ownAccountsGone`: `{ xAccountSince, websiteSince, line }` when the
+  team's own confirmed X account or own website can no longer be read, `null` when neither is gone. Dated facts with the
+  one line every surface prints; display only, never a status, score or order (SDK `HeyOwnAccountsGone`).
+- `GET /api/evidence/{id}` adds `archive` on a GitHub ship's receipt where the repository stopped answering and Software
+  Heritage holds a copy: `provider`, `originUrl`, `browseUrl`, `archivedAt`, `snapshotSwhid`,
+  `repositoryUnavailableSince` and `words`. Absent otherwise; ships counted before stay counted with their original links.
+
+## 2026-12-12 — API passes through x402
+
+### Added
+
+- `POST /api/pay/api-pass` with `{ "plan": "builder" }` ($19, thirty days of the Holder tier's limits: 600 requests a
+  minute and its monthly allowance) or `{ "plan": "pro" }` ($49, Holder+'s: 1,200 a minute), paid through HEY Pay's x402
+  paywall in Base USDC or Robinhood Chain USDG, with no account. With no key sent, the answer carries a pass key
+  (`heypass_…`), shown with that payment only; with an account key or a pass key as `authorization: Bearer`, the days go
+  to it. Days stack from the end of the time already paid. Off unless HEY Pay is configured (`503 not_configured`).
+- Keyed answers carry `x-hey-pass-expires` while a pass is live, beside `x-hey-tier`. While HEY Pay is on, the public
+  gate's `429`s add `apiPass` (the route and its plans). A pass sets limits only: it reads the same data and changes
+  nothing HEY says.
+
+## 2026-12-11 — BNB Smart Chain and Elysium, opt-in on the machine surfaces; paid retests and Diff Reviews
 
 ### Added
 
@@ -33,12 +108,31 @@ The TypeScript SDK keeps its own changelog in its package; its entries are summa
   (`hooks-bsc.ndjson` and `hooks-elysium.ndjson` are named as not produced). The builder card's deploy environment reads
   `bsc-56` or `elysium-99901`. SDK 0.6.0 widens `HeyChainId`.
 
+- `POST /api/pay/retest` ($200: `{ repository, advisoryId, fixCommit, contact }`, HEY retests one published advisory
+  against the commit that fixes it) and `POST /api/pay/diff-review` ($250: `{ repository, baseCommit, headCommit,
+  contact }`, HEY reviews the change between two commits), through HEY Pay's x402 paywall in Base USDC or Robinhood Chain
+  USDG. Strict bodies, checked before any price is named (400); HEY never fetches a repository or anything the buyer
+  names. Paid, `200` with the queued order (`schema: hey.pay.order`); the result comes by e-mail. Off unless HEY Pay is
+  configured (`503 not_configured`).
+
 ### Changed
 
 - Nothing a call that names no chain reads: every default stays Robinhood Chain (4663), forever. No market, Discovery Gap,
   Under the Radar or Still Building is measured on either chain (their lines are not ruled), and Proof of Ship and the
   ERC-8004 validator stay Robinhood Chain's. The beta line beside a page published on another chain now names Base,
   Ethereum, BNB Smart Chain and Elysium; a 404 no longer says the API does not read BNB Smart Chain or Elysium.
+
+## 2026-12-10 — Agent Check, HEY's first paid route
+
+### Added
+
+- `GET /api/pay/agent-check?chain=&address=`: the contract facts HEY stores for one address on Robinhood Chain (4663),
+  Base (8453) or Ethereum (1), each with when HEY read it — whether its source is published, whether it is a proxy, its
+  control kinds, BN254 call sites and labels; unknown is a reason, never 0. $0.20 a call through HEY Pay's own x402
+  paywall (scheme `exact`) in Base USDC or Robinhood Chain USDG: `402` with x402 v1's `accepts` until a valid
+  `X-PAYMENT`, `200` with `X-PAYMENT-RESPONSE` once HEY's worker settled it, `409` with `retry-after` while it settles,
+  and the same header is never charged twice. Shipped off: `503 not_configured` until HEY Pay is configured and its
+  checkout opens. Not a judgement of the contract or its project, and paying changes no status, score, badge or order.
 
 ## 2026-12-08 — DefiLlama's figures are not served on the API
 
