@@ -165,6 +165,11 @@ describe('a list’s repeated words (UI audit, 2026-10-30)', () => {
     expect(html).toContain('title="Code changes in organikcncpt/qpull"');
     expect(codeWeekShipWhat('Code changes', { ...codeWeek.latestShip!, repository: undefined })).toEqual({ what: 'Code changes' });
     expect(codeWeekShipWhat('Release v0.4', measured.latestShip)).toEqual({ what: 'Release v0.4' });
+    // Another language's words come from the catalogue: production printed the English line in every language (2026-12-20).
+    expect(codeWeekShipWhat('Code changes', codeWeek.latestShip, (repository) => `${repository} のコード変更`)).toEqual({
+      what: 'qpull のコード変更',
+      title: 'organikcncpt/qpull のコード変更',
+    });
   });
 
   it('gives HEY’s own disclosure its own wrapping line and the brand notice its own line under the name', () => {

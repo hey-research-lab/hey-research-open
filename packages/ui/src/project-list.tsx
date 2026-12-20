@@ -89,11 +89,16 @@ export const SHIP_WEEKS_KEY =
  * A code week's line names its repository (UI audit, 2026-10-30): every running code week reads "Code changes", so a
  * list of them said one thing a row. The repository's name is what differs; its owner stays in the hover title.
  */
-export function codeWeekShipWhat(what: string, latestShip: ProjectCardData['latestShip']): { what: string; title?: string } {
+export function codeWeekShipWhat(
+  what: string,
+  latestShip: ProjectCardData['latestShip'],
+  // The reader's words (`states.ship.codeChangesIn`, 2026-12-20): production printed the English line in all 13 languages.
+  codeChangesIn: (repository: string) => string = (repository) => `Code changes in ${repository}`,
+): { what: string; title?: string } {
   const repository = latestShip?.eventType === 'CODE_ACTIVITY' ? latestShip.repository : undefined;
   if (!repository || what !== 'Code changes') return { what };
   const name = repository.split('/').pop() || repository;
-  return { what: `Code changes in ${name}`, title: `Code changes in ${repository}` };
+  return { what: codeChangesIn(name), title: codeChangesIn(repository) };
 }
 
 export function ProjectList({
@@ -179,7 +184,9 @@ export function ProjectListRow({ project, weeks, now, disclosure, preview, hideS
   const isFdv = valuationKind?.shown === true && valuationKind.kind === 'fdv';
   const previewControl = preview ? preview(facts) : null;
   const record = facts.record && project.recordStartedAt ? words.recordAge({ startedAt: project.recordStartedAt, now: now ?? new Date() }) : null;
-  const shipWhat = facts.latest?.what ? codeWeekShipWhat(facts.latest.what, project.latestShip) : undefined;
+  const shipWhat = facts.latest?.what
+    ? codeWeekShipWhat(facts.latest.what, project.latestShip, (repository) => states('ship.codeChangesIn', { repository }))
+    : undefined;
   return (
     <tr
       role="row"
