@@ -29,10 +29,17 @@ import {
   type UnconfirmedMarketReason,
 } from '@hey/scoring/market-status-words';
 import { recordAgeDays } from '@hey/scoring/record-age-words';
-import { TOKEN_NOT_CHECKED_WORDS, TOKEN_NOT_CONFIRMED_LABEL, tokenCheckNotRun, tokenVerificationLabelFor } from '@hey/scoring/verification-words';
+import {
+  ENTRY_EVIDENCE_KIND_WORDS,
+  SHIP_VERIFICATION_WORDS,
+  TOKEN_NOT_CHECKED_WORDS,
+  TOKEN_NOT_CONFIRMED_LABEL,
+  tokenCheckNotRun,
+  tokenVerificationLabelFor,
+} from '@hey/scoring/verification-words';
 import type { TokenMarketStatusValue as StoredTokenMarketStatus } from '@hey/scoring/token-market';
 
-import { relativeTimeParts, type RelativeTimeParts } from './format';
+import { formatEventType, isVerifiedContractShip, relativeTimeParts, SHIP_EVENT_TYPE_LABELS, type RelativeTimeParts } from './format';
 
 /** A next-intl translator over one namespace, as the chips call it (the app's typed keys are held by `states-coverage.test.ts`). */
 export type StatesTranslator = (key: string, values?: Record<string, string | number>) => string;
@@ -317,6 +324,51 @@ export function ageShortIn(t: StatesTranslator, date: Date, now: Date = new Date
     default:
       return relativeWordsIn(t, parts);
   }
+}
+
+/**
+ * A ship's kind and backing in the reader's words (2026-12-20, the homepage's ship rows and Shipping now tiles). The kind
+ * is keyed by the stored event type, or `CONTRACT_SOURCE_PUBLISHED` for a verified-contract ship (`shipKindLabel`'s own
+ * rule); a type this build has no word for keeps `formatEventType`'s English, never a key path.
+ */
+export const CONTRACT_SOURCE_KIND = 'CONTRACT_SOURCE_PUBLISHED';
+
+export function shipKindCode(ship: { eventType: string; sourceKind?: string | null | undefined }): string {
+  return isVerifiedContractShip(ship) ? CONTRACT_SOURCE_KIND : ship.eventType;
+}
+
+/** `shipKindLabel` in the reader's words, from `shipKindCode`. Namespace `states`. */
+export function shipKindIn(t: StatesTranslator, code: string): string {
+  return code === CONTRACT_SOURCE_KIND || Object.hasOwn(SHIP_EVENT_TYPE_LABELS, code) ? t(`ship.kind.${code}`) : formatEventType(code);
+}
+
+/** `formatVerification` in the reader's words. Namespace `states`. */
+export function shipVerificationIn(t: StatesTranslator, status: string): string {
+  return Object.hasOwn(SHIP_VERIFICATION_WORDS, status) ? t(`shipVerification.${status}`) : t('ship.notChecked');
+}
+
+/**
+ * `formatEntryEvidence` in the reader's words: "Links a commit and a release", "Project’s own word", undefined with no
+ * reading. English joins the phrases as `entryEvidenceWords` does; another language with its own list words
+ * (`Intl.ListFormat`). Namespace `states`.
+ */
+export function entryEvidenceIn(
+  t: StatesTranslator,
+  locale: string,
+  entryLinks: { links: readonly { kind: string }[] } | null | undefined,
+): { label: string; help: string } | undefined {
+  if (!entryLinks) return undefined;
+  const kinds = entryLinks.links.map((link) => link.kind);
+  const known = (Object.keys(ENTRY_EVIDENCE_KIND_WORDS) as (keyof typeof ENTRY_EVIDENCE_KIND_WORDS)[]).filter((kind) => kinds.includes(kind));
+  if (known.length === 0) return kinds.length === 0 ? { label: t('ship.entry.ownWord'), help: t('ship.entry.ownWordHelp') } : undefined;
+  const phrases = known.map((kind) => t(`ship.entry.kind.${kind}`));
+  const list =
+    locale === 'en'
+      ? phrases.length === 1
+        ? phrases[0]!
+        : `${phrases.slice(0, -1).join(', ')} and ${phrases.at(-1)!}`
+      : new Intl.ListFormat(locale, { type: 'conjunction' }).format(phrases);
+  return { label: t('ship.entry.links', { list }), help: t('ship.entry.linksHelp') };
 }
 
 /** A UTC day as HEY writes it ("29 Nov 2026", or "29 Nov" without the year), in the reader's order and month words. */

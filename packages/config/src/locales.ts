@@ -1,5 +1,6 @@
 /**
- * The languages heyresearch.xyz reads in (founder, 2026-12-19: "ya setuju plan multi bahasa 7 bahasa tu").
+ * The languages heyresearch.xyz reads in (founder, 2026-12-19: "ya setuju plan multi bahasa 7 bahasa tu"; 2026-12-20: "Lagi
+ * satu kau patut tambah bahasa bahasa major dunia" added Japanese, Korean, French, German, Russian, Turkish and Thai).
  *
  * English is the default and keeps every URL it had: no prefix, no redirect, no link anywhere breaks. Every other
  * language lives under its own lower-case prefix (`/zh-cn/…`, `/pt-br/…`), because the edge caches a page by its URL
@@ -10,7 +11,7 @@
  *
  * This module has no React and no Next import: the middleware, the request config, the switcher and the tests share it.
  */
-export const LOCALES = ['en', 'zh-CN', 'es', 'pt-BR', 'vi', 'id', 'ms'] as const;
+export const LOCALES = ['en', 'zh-CN', 'es', 'pt-BR', 'vi', 'id', 'ms', 'ja', 'ko', 'fr', 'de', 'ru', 'tr', 'th'] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
@@ -27,6 +28,13 @@ export const LOCALE_SEGMENTS: Readonly<Record<Exclude<Locale, 'en'>, string>> = 
   vi: 'vi',
   id: 'id',
   ms: 'ms',
+  ja: 'ja',
+  ko: 'ko',
+  fr: 'fr',
+  de: 'de',
+  ru: 'ru',
+  tr: 'tr',
+  th: 'th',
 };
 
 /** Each language in its own words, as the switcher lists it. Never translated: a reader looks for their own name. */
@@ -38,6 +46,13 @@ export const LOCALE_NATIVE_NAMES: Readonly<Record<Locale, string>> = {
   vi: 'Tiếng Việt',
   id: 'Bahasa Indonesia',
   ms: 'Bahasa Melayu',
+  ja: '日本語',
+  ko: '한국어',
+  fr: 'Français',
+  de: 'Deutsch',
+  ru: 'Русский',
+  tr: 'Türkçe',
+  th: 'ไทย',
 };
 
 /** The `hreflang` value for each language (BCP 47). `x-default` is English, the unprefixed page. */
@@ -49,6 +64,13 @@ export const LOCALE_HREFLANG: Readonly<Record<Locale, string>> = {
   vi: 'vi',
   id: 'id',
   ms: 'ms',
+  ja: 'ja',
+  ko: 'ko',
+  fr: 'fr',
+  de: 'de',
+  ru: 'ru',
+  tr: 'tr',
+  th: 'th',
 };
 
 /** The Open Graph `og:locale` value (language_TERRITORY). */
@@ -60,13 +82,20 @@ export const LOCALE_OG: Readonly<Record<Locale, string>> = {
   vi: 'vi_VN',
   id: 'id_ID',
   ms: 'ms_MY',
+  ja: 'ja_JP',
+  ko: 'ko_KR',
+  fr: 'fr_FR',
+  de: 'de_DE',
+  ru: 'ru_RU',
+  tr: 'tr_TR',
+  th: 'th_TH',
 };
 
 /**
  * The pages that answer in every language (phase 1): the homepage and a project's page. A path here is the English
  * path, without its prefix. Each pattern is anchored; a query string is not part of the path.
  */
-export const TRANSLATED_PATHS: readonly RegExp[] = [/^\/$/, /^\/project\/[A-Za-z0-9-]+\/?$/];
+export const TRANSLATED_PATHS: readonly RegExp[] = [/^\/$/, /^\/project\/[A-Za-z0-9-][A-Za-z0-9.-]*\/?$/];
 
 const SEGMENT_TO_LOCALE: ReadonlyMap<string, Exclude<Locale, 'en'>> = new Map(
   (Object.entries(LOCALE_SEGMENTS) as [Exclude<Locale, 'en'>, string][]).map(([locale, segment]) => [segment, locale]),

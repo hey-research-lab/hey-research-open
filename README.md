@@ -515,6 +515,12 @@ a FACT either cites typed evidence ids or names a basis no evidence id can cite 
 reading, a usage reading, HEY's own registry record, a field of the canonical read, the change
 ledger or a coverage state. A FACT with neither is never published as a FACT.
 
+## Fourteen languages (2026-12-20)
+
+Japanese, Korean, French, German, Russian, Turkish and Thai join the first seven languages, at `/ja`, `/ko`, `/fr`,
+`/de`, `/ru`, `/tr` and `/th`, each with its own glossary of state words and its own banned-word list. The homepage's
+ship rows, Shipping now tiles, Pause button and "Counted as of" line now read in the reader's language too.
+
 ## Seven languages (2026-12-20)
 
 The homepage and every project page read in Simplified Chinese, Spanish, Brazilian Portuguese, Vietnamese, Indonesian
