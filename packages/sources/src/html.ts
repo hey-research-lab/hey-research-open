@@ -372,7 +372,24 @@ export type HtmlMetadata = {
    * not collect them leaves the field absent.
    */
   githubOrgUrls?: string[];
+  /**
+   * API descriptions the page links on its own domain (2026-12-20): a `<link rel="service-desc">` (RFC 8631) or an
+   * anchor, kept only when the link's last path segment names an OpenAPI description ({@link isOpenApiPathSegment}:
+   * `openapi*`, `swagger*`, `api-docs`, `api-docs.json`). At most {@link MAX_LINKS_PER_KIND}, fragments dropped. Read,
+   * never called: the site pass counts its operations. A reader that does not collect them leaves the field absent.
+   */
+  apiDescriptionUrls?: string[];
 };
+
+/**
+ * Whether a URL path's last segment names an OpenAPI description: `openapi.json`, `openapi.yaml`, `swagger.json`,
+ * `api-docs`. The same test as the harvester's `isOpenApiPath` (`@hey/domain` harvest/links.ts); `html.test.ts`
+ * holds the shapes.
+ */
+export function isOpenApiPathSegment(path: string): boolean {
+  const last = (path.replace(/\/+$/, '').split('/').pop() ?? '').toLowerCase();
+  return last.startsWith('openapi') || last.startsWith('swagger') || last === 'api-docs' || last === 'api-docs.json';
+}
 
 /** BscScan's mainnet address or token page (2026-12-01): the exact host only, `www.` allowed; never a testnet or opBNB. */
 const BSC_EXPLORER_CONTRACT_LINK = /^https?:\/\/(?:www\.)?bscscan\.com\/(?:address|token)\/(0x[0-9a-fA-F]{40})(?:[/?#]|$)/i;
@@ -594,6 +611,11 @@ export function extractHtmlMetadata(html: string, baseUrl?: string): HtmlMetadat
     }
 
     const rels = rel.split(/\s+/);
+    // The page's own API description (RFC 8631): kept only on the site's domain and by an OpenAPI file name.
+    if (rels.includes('service-desc')) {
+      links.addApiDescription(href);
+      return;
+    }
     if (rels.includes('apple-touch-icon') || rels.includes('apple-touch-icon-precomposed')) {
       const resolved = resolveUrl(href, baseUrl);
       if (resolved) {
@@ -657,6 +679,7 @@ export function extractHtmlMetadata(html: string, baseUrl?: string): HtmlMetadat
   const orgs = new Set(links.githubOrgs);
   for (const owner of jsonLdGithubOwners(page)) if (orgs.size < MAX_LINKS_PER_KIND) orgs.add(`https://github.com/${owner}`);
   meta.githubOrgUrls = [...orgs];
+  if (links.apiDescriptions.size > 0) meta.apiDescriptionUrls = [...links.apiDescriptions];
   return meta;
 }
 
@@ -748,6 +771,8 @@ class ProjectLinks {
   readonly algorandApps = new Set<string>();
   /** Feeds the site links from an anchor on its own domain (2026-10-18). */
   readonly feeds = new Set<string>();
+  /** API descriptions the site links on its own domain, from an anchor or `<link rel="service-desc">` (2026-12-20). */
+  readonly apiDescriptions = new Set<string>();
   private anchors = 0;
   private readonly baseHost: string | undefined;
 
@@ -878,6 +903,32 @@ class ProjectLinks {
       parsed.hash = '';
       this.feeds.add(parsed.toString());
     }
+    // An API description the site links from a plain anchor (2026-12-20): nullpools.com links `/openapi.yaml` this way.
+    if (sameDomain) this.keepApiDescription(parsed);
+  }
+
+  /** `<link rel="service-desc" href>` (RFC 8631): one more way a site names its API description. */
+  addApiDescription(href: string | undefined): void {
+    if (!href) return;
+    const resolved = resolveUrl(href, this.baseUrl);
+    if (!resolved) return;
+    let parsed: URL;
+    try {
+      parsed = new URL(resolved);
+    } catch {
+      return;
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
+    const site = this.baseHost === undefined ? undefined : registrableHost(this.baseHost);
+    if (site === undefined || registrableHost(parsed.hostname.toLowerCase()) !== site) return;
+    this.keepApiDescription(parsed);
+  }
+
+  private keepApiDescription(parsed: URL): void {
+    if (this.apiDescriptions.size >= MAX_LINKS_PER_KIND || !isOpenApiPathSegment(parsed.pathname)) return;
+    const url = new URL(parsed.toString());
+    url.hash = '';
+    this.apiDescriptions.add(url.toString());
   }
 }
 

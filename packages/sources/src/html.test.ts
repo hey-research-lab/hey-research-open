@@ -4,6 +4,7 @@ import {
   decodeEntities,
   explorerContractLink,
   extractHtmlMetadata,
+  isOpenApiPathSegment,
   jsonLdGithubOwners,
   MAX_ANCHORS,
   MAX_EXTRACT_CHARS,
@@ -353,5 +354,36 @@ describe('GitHub accounts the page names (2026-12-03)', () => {
       'https://github.com/escaped-org',
     ]);
     expect(jsonLdGithubOwners('<script>{"a":"https://github.com/not-json-ld"}</script>')).toEqual([]);
+  });
+});
+
+describe('API descriptions the site links (2026-12-20, nullpools.com)', () => {
+  const page = `<html><head>
+    <link rel="service-desc" type="application/yaml" href="/openapi.yaml" title="API description" />
+    <link rel="service-desc" href="https://other.example/openapi.json" />
+    <link rel="service-desc" href="/api/spec" />
+  </head><body>
+    <a href="https://nullpools.com/openapi.yaml#paths">API description</a>
+    <a href="https://www.nullpools.com/v2/swagger.json">Swagger</a>
+    <a href="https://other.example/openapi.json">Someone else's API</a>
+    <a href="/docs/introduction">Docs</a>
+  </body></html>`;
+
+  it('keeps a same-domain service-desc and anchor by an OpenAPI file name, fragments dropped, once each', () => {
+    const meta = extractHtmlMetadata(page, 'https://nullpools.com/');
+    expect(meta.apiDescriptionUrls).toEqual(['https://nullpools.com/openapi.yaml', 'https://www.nullpools.com/v2/swagger.json']);
+  });
+
+  it('keeps no other domain, no path that is not an API description, and leaves the field absent when there is none', () => {
+    const meta = extractHtmlMetadata('<a href="/docs/introduction">Docs</a><link rel="service-desc" href="/api/spec">', 'https://nullpools.com/');
+    expect(meta.apiDescriptionUrls).toBeUndefined();
+    expect(meta.docsUrls).toEqual(['https://nullpools.com/docs/introduction']);
+  });
+
+  it('reads the OpenAPI file name the harvester reads', () => {
+    for (const path of ['/openapi.yaml', '/openapi.json', '/api/openapi', '/swagger.json', '/v2/api-docs', '/api-docs.json', '/openapi.yaml/']) {
+      expect(isOpenApiPathSegment(path)).toBe(true);
+    }
+    for (const path of ['/', '/docs', '/api/spec', '/my-openapi.yaml', '/api-docs-v2']) expect(isOpenApiPathSegment(path)).toBe(false);
   });
 });
