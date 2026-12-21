@@ -8,8 +8,8 @@ import { homeChainIdFromRawEnv, parseServerEnv, safeParseServerEnv } from './env
 const MINIMAL = { DATABASE_URL: 'postgresql://hey:hey@localhost:5432/hey_research' };
 
 describe('the chain registry', () => {
-  it('holds Robinhood Chain as home, and Base, Ethereum, Solana, Elysium, BSC and Algorand, each under its own id and slug', () => {
-    expect(CHAIN_SLUGS).toEqual(['robinhood', 'base', 'ethereum', 'solana', 'elysium', 'bsc', 'algorand']);
+  it('holds Robinhood Chain as home, and Base, Ethereum, Solana, Elysium, BSC, Algorand and Arbitrum One, each under its own id and slug', () => {
+    expect(CHAIN_SLUGS).toEqual(['robinhood', 'base', 'ethereum', 'solana', 'elysium', 'bsc', 'algorand', 'arbitrum']);
     expect(CHAIN_SLUGS.map((slug) => [slug, CHAIN_REGISTRY[slug].id, CHAIN_REGISTRY[slug].slug])).toEqual([
       ['robinhood', ROBINHOOD_CHAIN_ID, 'robinhood'],
       ['base', 8453, 'base'],
@@ -18,6 +18,7 @@ describe('the chain registry', () => {
       ['elysium', 99901, 'elysium'],
       ['bsc', 56, 'bsc'],
       ['algorand', 4160, 'algorand'],
+      ['arbitrum', 42161, 'arbitrum'],
     ]);
     // Chain 56 exactly: never opBNB (204) or the BSC testnet (97).
     expect(chainById(56)?.name).toBe('BNB Smart Chain');

@@ -13,6 +13,25 @@ own. Changes before 2026-10-16 are dated where they happened, in the reference.
 
 The TypeScript SDK keeps its own changelog in its package; its entries are summarised here.
 
+## 2026-12-22 — HEY Pay: a keyless API pass carries the buyer's own secret; one transfer settles one payment
+
+### Changed
+
+- `POST /api/pay/api-pass` with no key now needs `passSecret` in the body: 32 random bytes you make and keep, in
+  base64url (43 to 128 characters; a shorter, repeated or made-up string is refused). Without it, or with a weak one, the
+  answer is `400` before any price, and `passSecret` with a key is `400` too.
+  The pass key in the answer is read with that secret: the same order with the same secret reads it again, and a
+  payment's `X-PAYMENT` alone, which is public on chain once settled, reads nothing (`409` with another secret). Checkout
+  has not opened, so no pass was sold under the old form.
+- A settled payment's days are applied by HEY's worker after settlement whether or not the request is sent again, and a
+  request for a settled payment sent after its authorization's window answers it as paid instead of asking again.
+- `POST /api/pay/api-pass`: an order for a pass HEY revoked (by its secret, its account or its pass key) is `403` with
+  `reason: pass_revoked` before any price, so it is never charged.
+- `GET /api/pay/agent-check`: a request sent again with a settled payment's `X-PAYMENT` answers the facts that payment
+  was first delivered, not a fresh reading. Pay again for a fresh reading.
+- A payment settles only on the transfer its own authorization made in the transaction that used its nonce, and one
+  transaction settles one payment. Checkout has not opened, so no payment was settled under the old reading.
+
 ## 2026-12-21 — Retired research services answer 410; the OpenAPI document and the discovery files say what the routes answer
 
 ### Removed

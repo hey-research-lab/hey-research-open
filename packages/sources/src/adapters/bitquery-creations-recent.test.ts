@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { ChainNotRuledError } from '@hey/config/chains';
+
 import { hasData } from '../adapter';
 import { readFixture, stubFetch, testContext } from '../testing';
 import { BITQUERY_POINTS } from './bitquery';
@@ -7,6 +9,7 @@ import {
   BITQUERY_RECENT_CREATIONS_BATCH,
   BITQUERY_RECENT_CREATIONS_QUERY,
   BITQUERY_RECENT_CREATIONS_ROW_LIMIT,
+  bitqueryRecentCreationsQuery,
   createBitqueryRecentCreationsAdapter,
   normalizeBitqueryRecentCreations,
 } from './bitquery-creations-recent';
@@ -109,5 +112,80 @@ describe('bitquery recent contract creations (2026-10-16)', () => {
     expect(BITQUERY_RECENT_CREATIONS_QUERY).toMatch(/Call \{ To \}/);
     expect(BITQUERY_RECENT_CREATIONS_QUERY).not.toMatch(/Call \{[^}]*From/);
     expect(BITQUERY_RECENT_CREATIONS_QUERY).not.toMatch(/\w+:\s*count\b|count\(|sum\(/);
+  });
+});
+
+/*
+ * Base and BNB Smart Chain (2026-12-22, founder "buat semua", delegated): the same document on Bitquery's `base` and `bsc`
+ * networks, for the follow-up deployment lane (`chains/deployer-followups.ts`). Hand-built fixtures in the shape above;
+ * nothing here calls Bitquery.
+ */
+describe('bitquery recent contract creations on Base and BNB Smart Chain (2026-12-22)', () => {
+  const BASE_DEPLOYER = '0x5b38da6a701c568545dcfcb03fcb875f56beddc4';
+  const BSC_DEPLOYER = '0xab8483f64d9c6d1ecf9b849ae677dd3315835cb2';
+  const at = new Date('2026-12-21T08:45:00Z');
+
+  it('asks Base on the base network and keeps only the asked deployer, lower-cased', async () => {
+    const stub = stubFetch({ status: 200, body: readFixture('bitquery-recent-creations-base.json'), headers: json });
+    const result = await createBitqueryRecentCreationsAdapter().fetch({ chainId: 8453, senders: [BASE_DEPLOYER], since: at, apiKey: 'k' }, testContext({ fetchImpl: stub.fetchImpl }));
+    const body = JSON.parse(String(stub.requests[0]?.init?.body)) as { query: string };
+    expect(body.query).toBe(bitqueryRecentCreationsQuery('base', { caller: true }));
+    expect(body.query).toContain('EVM(network: base, dataset: realtime)');
+    // The follow-up networks also ask who made the creating call.
+    expect(body.query).toContain('Call { To From }');
+    expect(result.meteredUnits).toBe(BITQUERY_POINTS.perRealtimeCube);
+    expect(hasData(result) && result.data).toEqual({
+      rows: 3,
+      truncated: false,
+      creations: [
+        {
+          address: '0xd9145cce52d386f254917e481eb44e9943f39138',
+          sender: BASE_DEPLOYER,
+          txHash: '0xa1b2c3d4e5f60718293a4b5c6d7e8f9001122334455667788990aabbccddeeff',
+          blockNumber: 39_871_204,
+          createdAt: new Date('2026-12-21T09:12:05Z'),
+          caller: BASE_DEPLOYER,
+        },
+        {
+          // Made inside the deployer's own transaction by Bankr's Base factory: kept here, with its caller, for the lane to judge.
+          address: '0x1111111111111111111111111111111111111b0b',
+          sender: BASE_DEPLOYER,
+          txHash: '0x5555555555555555555555555555555555555555555555555555555555555555',
+          blockNumber: 39_871_288,
+          createdAt: new Date('2026-12-21T09:14:53Z'),
+          caller: '0x8cde4edb9a51909eef93f102f5ce1b950769792e',
+        },
+      ],
+    });
+  });
+
+  it('asks BNB Smart Chain on the bsc network', async () => {
+    const stub = stubFetch({ status: 200, body: readFixture('bitquery-recent-creations-bsc.json'), headers: json });
+    const result = await createBitqueryRecentCreationsAdapter().fetch({ chainId: 56, senders: [BSC_DEPLOYER], since: at, apiKey: 'k' }, testContext({ fetchImpl: stub.fetchImpl }));
+    const body = JSON.parse(String(stub.requests[0]?.init?.body)) as { query: string };
+    expect(body.query).toBe(bitqueryRecentCreationsQuery('bsc', { caller: true }));
+    expect(hasData(result) && result.data.creations.map((creation) => [creation.address, creation.blockNumber, creation.caller])).toEqual([
+      ['0x0000000000000000000000000000000000000b5c', 71_388_012, BSC_DEPLOYER],
+    ]);
+  });
+
+  it('Robinhood Chain reads the document it always read, named or not', async () => {
+    expect(BITQUERY_RECENT_CREATIONS_QUERY).toBe(bitqueryRecentCreationsQuery('robinhood'));
+    expect(BITQUERY_RECENT_CREATIONS_QUERY).toContain('Call { To }');
+    const stub = stubFetch({ status: 200, body: JSON.stringify({ data: { EVM: { Calls: [] } } }), headers: json });
+    await createBitqueryRecentCreationsAdapter().fetch({ chainId: 4663, senders: [DEPLOYER], since, apiKey: 'k' }, testContext({ fetchImpl: stub.fetchImpl }));
+    expect((JSON.parse(String(stub.requests[0]?.init?.body)) as { query: string }).query).toBe(BITQUERY_RECENT_CREATIONS_QUERY);
+  });
+
+  it('refuses every other chain before a request: Ethereum, Elysium, Arbitrum One, Solana', async () => {
+    const adapter = createBitqueryRecentCreationsAdapter();
+    const stub = stubFetch({ status: 200, body: '{}', headers: json });
+    for (const chainId of [1, 99901, 42161, 792703809]) {
+      expect(adapter.canHandle({ chainId, senders: [DEPLOYER], since, apiKey: 'k' })).toBe(false);
+      await expect(adapter.fetch({ chainId, senders: [DEPLOYER], since, apiKey: 'k' }, testContext({ fetchImpl: stub.fetchImpl }))).rejects.toBeInstanceOf(ChainNotRuledError);
+    }
+    expect(stub.requests).toHaveLength(0);
+    expect(adapter.canHandle({ chainId: 8453, senders: [DEPLOYER], since, apiKey: 'k' })).toBe(true);
+    expect(adapter.canHandle({ chainId: 56, senders: [DEPLOYER], since, apiKey: 'k' })).toBe(true);
   });
 });

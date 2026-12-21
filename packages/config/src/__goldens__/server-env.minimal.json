@@ -86,6 +86,15 @@
         "rpcFallbackUrl": "[undefined]",
         "blockscoutBaseUrl": "[undefined]",
         "blockscoutApiKey": "[undefined]"
+      },
+      "arbitrum": {
+        "chainId": 42161,
+        "dexscreenerSlug": "arbitrum",
+        "geckoterminalNetwork": "arbitrum",
+        "rpcUrl": "[undefined]",
+        "rpcFallbackUrl": "[undefined]",
+        "blockscoutBaseUrl": "https://arbitrum.blockscout.com",
+        "blockscoutApiKey": "[undefined]"
       }
     }
   },

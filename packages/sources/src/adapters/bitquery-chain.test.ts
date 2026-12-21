@@ -40,7 +40,13 @@ describe('Bitquery adapters are Robinhood Chain only (I12)', () => {
     ]);
   });
 
-  it.each(factories)('%s refuses Base and Ethereum before any request', async (_name, create) => {
+  /*
+   * The recent-creations read alone also asks Base and BNB Smart Chain (2026-12-22, `BITQUERY_FOLLOWUP_NETWORKS`): its own
+   * test refuses every other chain (`bitquery-creations-recent.test.ts`). Every other adapter refuses Base as before.
+   */
+  const homeOnly = factories.filter(([name]) => name !== 'createBitqueryRecentCreationsAdapter');
+
+  it.each(homeOnly)('%s refuses Base and Ethereum before any request', async (_name, create) => {
     const adapter = create();
     const fetchImpl = vi.fn(async () => {
       throw new Error('no request may be sent');
@@ -64,5 +70,16 @@ describe('Bitquery adapters are Robinhood Chain only (I12)', () => {
     expect(inner.fetch).toHaveBeenCalledTimes(2);
     await expect(wrapped.fetch({ chainId: 8453 }, { timeoutMs: 1 })).rejects.toThrow(/the Bitquery probe adapter has no ruling for chain 8453/);
     expect(inner.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('the recent-creations read refuses Ethereum, and asks only the networks it is ruled for', async () => {
+    const adapter = sources.createBitqueryRecentCreationsAdapter();
+    const fetchImpl = vi.fn(async () => {
+      throw new Error('no request may be sent');
+    });
+    const ctx = { timeoutMs: 1_000, fetchImpl, now: () => new Date('2026-12-22T00:00:00Z') };
+    await expect(adapter.fetch({ chainId: 1, senders: ['0x' + '1'.repeat(40)], since: new Date(), apiKey: 'k' }, ctx)).rejects.toBeInstanceOf(ChainNotRuledError);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(Object.keys(sources.BITQUERY_FOLLOWUP_NETWORKS).map(Number).sort((a, b) => a - b)).toEqual([56, ROBINHOOD_CHAIN_ID, 8453].sort((a, b) => a - b));
   });
 });

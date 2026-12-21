@@ -333,6 +333,14 @@ export type HtmlMetadata = {
    */
   bscContractUrls: string[];
   /**
+   * Contract pages the site links on an Arbitrum One explorer (2026-12-22, the Arbitrum One ruling; D5 for Arbitrum One):
+   * `arbiscan.io` or `arbitrum.blockscout.com`, exact hosts only (never `nova.arbiscan.io`, chain 42170, or
+   * `sepolia.arbiscan.io`, chain 421614), address or token pages, kept as `https://arbitrum.blockscout.com/address/0x…`
+   * with the address lower-cased. An Arbiscan link is a host the site linked, never an API HEY reads (D12). Read only for
+   * a page HEY holds for Arbitrum One; collected beside the other kinds, taking nothing from them.
+   */
+  arbitrumContractUrls: string[];
+  /**
    * Accounts the site links on a Solana explorer (2026-12-02, Solana's read lanes, S1): `solscan.io/account|token/<id>`,
    * `explorer.solana.com/address/<id>` or `solana.fm/address/<id>` on mainnet (never `?cluster=devnet` or `testnet`),
    * kept as the canonical `https://solscan.io/account/<id>` with the base58 id **as written** — case is its meaning, so it
@@ -396,6 +404,9 @@ const BSC_EXPLORER_CONTRACT_LINK = /^https?:\/\/(?:www\.)?bscscan\.com\/(?:addre
 
 /** An Elysium explorer's address or token page (2026-12-01): Kinetiq's explorer path or Elyscan, never the testnet. */
 const ELYSIUM_EXPLORER_CONTRACT_LINK = /^https?:\/\/(?:(?:www\.)?elysium\.kinetiq\.xyz\/explorer|(?:www\.)?elyscan\.live)\/(?:address|token)\/(0x[0-9a-fA-F]{40})(?:[/?#]|$)/i;
+
+/** An Arbitrum One explorer's address or token page (2026-12-22): exact hosts only, `www.` allowed; never Nova or Sepolia. */
+const ARBITRUM_EXPLORER_CONTRACT_LINK = /^https?:\/\/(?:www\.)?(?:arbiscan\.io|arbitrum\.blockscout\.com)\/(?:address|token)\/(0x[0-9a-fA-F]{40})(?:[/?#]|$)/i;
 
 /** An Ethereum mainnet explorer's address or token page (2026-12-01): exact hosts only, `www.` allowed. */
 const ETHEREUM_EXPLORER_CONTRACT_LINK = /^https?:\/\/(?:www\.)?(?:etherscan\.io|eth\.blockscout\.com)\/(?:address|token)\/(0x[0-9a-fA-F]{40})(?:[/?#]|$)/i;
@@ -558,7 +569,7 @@ export function parseForgeRepoUrl(url: URL): ForgeRepoLink | undefined {
 }
 
 export function extractHtmlMetadata(html: string, baseUrl?: string): HtmlMetadata {
-  const meta: HtmlMetadata = { feedUrls: [], githubUrls: [], docsUrls: [], forgeUrls: [], securityUrls: [], contractUrls: [], baseContractUrls: [], ethereumContractUrls: [], elysiumContractUrls: [], bscContractUrls: [], solanaProgramUrls: [], xHandles: [] };
+  const meta: HtmlMetadata = { feedUrls: [], githubUrls: [], docsUrls: [], forgeUrls: [], securityUrls: [], contractUrls: [], baseContractUrls: [], ethereumContractUrls: [], elysiumContractUrls: [], bscContractUrls: [], arbitrumContractUrls: [], solanaProgramUrls: [], xHandles: [] };
   const xHandles = new Set<string>();
   let anchorsSeen = 0;
   const page = html.length > MAX_EXTRACT_CHARS ? html.slice(0, MAX_EXTRACT_CHARS) : html;
@@ -667,6 +678,7 @@ export function extractHtmlMetadata(html: string, baseUrl?: string): HtmlMetadat
   meta.ethereumContractUrls = [...links.ethereumContracts];
   meta.elysiumContractUrls = [...links.elysiumContracts];
   meta.bscContractUrls = [...links.bscContracts];
+  meta.arbitrumContractUrls = [...links.arbitrumContracts];
   meta.solanaProgramUrls = [...links.solanaPrograms];
   // Algorand (2026-12-12): set only when the page names one, so a page naming none reads exactly as before.
   if (links.algorandApps.size > 0) meta.algorandAppUrls = [...links.algorandApps];
@@ -765,6 +777,7 @@ class ProjectLinks {
   readonly ethereumContracts = new Set<string>();
   readonly elysiumContracts = new Set<string>();
   readonly bscContracts = new Set<string>();
+  readonly arbitrumContracts = new Set<string>();
   /** Solana explorer accounts, base58 as written (2026-12-02): one more than the cap, so a list reads as a list. */
   readonly solanaPrograms = new Set<string>();
   /** Algorand explorer applications (2026-12-12): one more than the cap, so a list reads as a list. */
@@ -826,6 +839,11 @@ class ProjectLinks {
     const bscContract = BSC_EXPLORER_CONTRACT_LINK.exec(resolved);
     if (bscContract?.[1] && this.bscContracts.size < MAX_LINKS_PER_KIND) {
       this.bscContracts.add(`https://bscscan.com/address/${bscContract[1].toLowerCase()}`);
+    }
+    // An Arbitrum One contract (2026-12-22): kept beside whatever else the link is, so no other kind changes.
+    const arbitrumContract = ARBITRUM_EXPLORER_CONTRACT_LINK.exec(resolved);
+    if (arbitrumContract?.[1] && this.arbitrumContracts.size < MAX_LINKS_PER_KIND) {
+      this.arbitrumContracts.add(`https://arbitrum.blockscout.com/address/${arbitrumContract[1].toLowerCase()}`);
     }
     // A Solana explorer account (2026-12-02): case kept, beside whatever else the link is, so no other kind changes.
     if (this.solanaPrograms.size <= MAX_LINKS_PER_KIND && SOLANA_EXPLORER_LINK.test(resolved)) {

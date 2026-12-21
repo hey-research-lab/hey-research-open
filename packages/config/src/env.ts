@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CHAIN_REGISTRY, chainById, hostCanReadChain, hostCanShowChain, type ChainSettings } from './chains';
+import { ARBITRUM_ONE_CHAIN_ID, CHAIN_REGISTRY, chainById, hostCanReadChain, hostCanShowChain, type ChainSettings } from './chains';
 import { ROBINHOOD_CHAIN_ID } from './constants';
 import { isUrl, URL_MESSAGE, zod3Issues, ZOD_MESSAGES } from './zod-messages';
 
@@ -469,14 +469,15 @@ export const serverEnvSchema = z
      * could not answer for capacity the same day) is still parsed and its adapters kept, but no job reads it: it is off.
      */
     /*
-     * Arbitrum One's groundwork (2026-12-21, Phase 2 work package D; `@hey/config/chains` GROUNDWORK_CHAIN_REGISTRY). Off by
-     * default and awaiting a founder ruling: Arbitrum One is in no chain list, switcher, sitemap, API enum or machine
-     * identity whatever these say, and `HEY_CHAINS_ENABLED` still refuses 42161.
+     * Arbitrum One (2026-12-22, the founder's ruling "buat semua", delegated; MCX.A106, which replaced the groundwork of
+     * 2026-12-21). Registered in `CHAIN_REGISTRY`, off by default.
      *
-     *  - HEY_ARBITRUM_ENABLED: exactly `true` lets the groundwork read Arbitrum One — the local importer
-     *    (`pnpm data:arbitrum-import`) and the network check. Anything else, or unset: off, nothing is read.
-     *  - ARBITRUM_RPC_URL, ARBITRUM_RPC_FALLBACK_URL: Arbitrum One's two nodes. Unset, the defaults (Offchain Labs' public
-     *    `arb1.arbitrum.io/rpc` and dRPC's public endpoint). Each must answer chain id 42161 before it is read.
+     *  - HEY_ARBITRUM_ENABLED: exactly `true` switches Arbitrum One on for this host. It must agree with
+     *    `HEY_CHAINS_ENABLED`: the flag on needs 42161 in the list, and 42161 in the list (or in `HEY_CHAINS_PUBLIC`) needs
+     *    the flag on — the schema refuses either half alone. Anything else, or unset: off, and nothing reads or shows it.
+     *  - ARBITRUM_RPC_URL, ARBITRUM_RPC_FALLBACK_URL: Arbitrum One's two nodes (`env.chains.settings.arbitrum`). Unset,
+     *    the keyless defaults (Offchain Labs' public `arb1.arbitrum.io/rpc` and dRPC's public endpoint). Each must answer
+     *    chain id 42161 before it is read. Blockscout is the one shared key (`api.blockscout.com/42161`).
      */
     arbitrum: z.object({
       enabled: optionalString.transform((value) => value === 'true'),
@@ -1096,6 +1097,17 @@ export const serverEnvSchema = z
     if (notEvmShown.length > 0) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'public'], message: `HEY_CHAINS_PUBLIC names a non-EVM chain no ruling shows yet: ${notEvmShown.join(', ')}` });
     }
+    // Arbitrum One's switch and the lists agree (2026-12-22, MCX.A106): the flag on with 42161 not enabled, or 42161 in
+    // either list with the flag off, is a half configuration, refused here rather than read one way by one reader and
+    // another way by the next.
+    const arbitrumOn = env.arbitrum?.enabled === true;
+    const arbitrumListed = enabled.includes(ARBITRUM_ONE_CHAIN_ID) || shown.includes(ARBITRUM_ONE_CHAIN_ID);
+    if (arbitrumOn && !enabled.includes(ARBITRUM_ONE_CHAIN_ID)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['arbitrum', 'enabled'], message: `HEY_ARBITRUM_ENABLED=true needs ${ARBITRUM_ONE_CHAIN_ID} in HEY_CHAINS_ENABLED (Arbitrum One is switched on as a whole or not at all)` });
+    }
+    if (!arbitrumOn && arbitrumListed) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'enabled'], message: `HEY_CHAINS_ENABLED or HEY_CHAINS_PUBLIC names ${ARBITRUM_ONE_CHAIN_ID} (Arbitrum One) while HEY_ARBITRUM_ENABLED is not "true"` });
+    }
     const hidden = shown.filter((id) => !enabled.includes(id));
     if (hidden.length > 0) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ['chains', 'public'], message: `HEY_CHAINS_PUBLIC names a chain that is not enabled in HEY_CHAINS_ENABLED: ${hidden.join(', ')}` });
@@ -1120,18 +1132,21 @@ function withChainSettings<
       elysium: { rpcUrl?: string | undefined; rpcFallbackUrl?: string | undefined };
       bsc: { rpcUrl?: string | undefined; rpcFallbackUrl?: string | undefined };
     };
+    arbitrum: { rpcUrl?: string | undefined; rpcFallbackUrl?: string | undefined };
   },
 >(env: E) {
   const home = env.chain.chainId;
   const homeFirst = (ids: readonly number[] | undefined): number[] => [home, ...(ids ?? []).filter((id) => id !== home)];
-  const other = (slug: 'base' | 'ethereum' | 'elysium' | 'bsc'): ChainSettings => {
+  const other = (slug: 'base' | 'ethereum' | 'elysium' | 'bsc' | 'arbitrum'): ChainSettings => {
     const meta = CHAIN_REGISTRY[slug];
+    // Arbitrum One's nodes keep their own variables (ARBITRUM_RPC_URL, ARBITRUM_RPC_FALLBACK_URL), parsed beside its switch.
+    const nodes = slug === 'arbitrum' ? env.arbitrum : env.chains[slug];
     return {
       chainId: meta.id,
       dexscreenerSlug: meta.dexscreenerSlug,
       geckoterminalNetwork: meta.geckoterminalNetwork,
-      rpcUrl: env.chains[slug].rpcUrl,
-      rpcFallbackUrl: env.chains[slug].rpcFallbackUrl,
+      rpcUrl: nodes.rpcUrl,
+      rpcFallbackUrl: nodes.rpcFallbackUrl,
       blockscoutBaseUrl: meta.explorer.kind === 'blockscout' ? meta.explorer.url : undefined,
       // The one shared Blockscout key, only for a chain HEY reads through Blockscout (never Elysium's `page` explorer).
       blockscoutApiKey: meta.explorer.kind === 'blockscout' ? env.chain.blockscoutApiKey : undefined,
@@ -1164,7 +1179,7 @@ function withChainSettings<
     public: homeFirst(env.chains.public),
     // Elysium's explorer is a `page` kind: `other` builds no Blockscout setting for it.
     // BSC's explorer is an `etherscan` kind HEY never reads (2026-12-01): `other` builds no Blockscout setting for it.
-    settings: { robinhood: env.chain, base: other('base'), ethereum: other('ethereum'), solana, elysium: other('elysium'), bsc: other('bsc'), algorand },
+    settings: { robinhood: env.chain, base: other('base'), ethereum: other('ethereum'), solana, elysium: other('elysium'), bsc: other('bsc'), algorand, arbitrum: other('arbitrum') },
   };
   return { ...env, chains };
 }

@@ -2,7 +2,16 @@ import { z } from 'zod';
 
 import { type SourceAdapter, type SourceContext, type SourceResult } from '../adapter';
 import { performSourceFetch } from '../http/perform';
-import { BITQUERY_DEFAULT_BASE_URL, BITQUERY_NETWORK, BITQUERY_POINTS, bitqueryAnswerError, withBitqueryPoints, bitqueryHomeChainOnly, type BitqueryChainInput } from './bitquery';
+import {
+  BITQUERY_DEFAULT_BASE_URL,
+  BITQUERY_NETWORK,
+  BITQUERY_POINTS,
+  bitqueryAnswerError,
+  bitqueryFollowupNetwork,
+  bitqueryFollowupNetworksOnly,
+  withBitqueryPoints,
+  type BitqueryChainInput,
+} from './bitquery';
 
 /**
  * Contracts HEY's watched token deployers created in the last hours
@@ -39,8 +48,15 @@ export const BITQUERY_RECENT_CREATIONS_BATCH = 1_000;
 /** The document's row limit: an answer that reaches it may be cut, and is refused. */
 export const BITQUERY_RECENT_CREATIONS_ROW_LIMIT = 1_000;
 
-export const BITQUERY_RECENT_CREATIONS_QUERY = `query HeyRecentContractCreations($senders: [String!], $since: DateTime) {
-  EVM(network: ${BITQUERY_NETWORK}, dataset: realtime) {
+/**
+ * The document for one network (2026-12-22: Base and BNB Smart Chain beside Robinhood Chain, `BITQUERY_FOLLOWUP_NETWORKS`):
+ * the same cube, filter, limit and order on every network, only the network's name differs. `caller` also asks who made
+ * the creating call (`Call.From`: the sender itself for a direct deployment, else the contract that created it), which
+ * the follow-up deployment lane reads to leave a launchpad's or another factory's creation out; Robinhood Chain's
+ * document does not ask it and reads exactly as before.
+ */
+export const bitqueryRecentCreationsQuery = (network: string, options: { caller?: boolean } = {}): string => `query HeyRecentContractCreations($senders: [String!], $since: DateTime) {
+  EVM(network: ${network}, dataset: realtime) {
     Calls(
       where: { Block: { Time: { since: $since } }, Call: { Create: true }, Transaction: { From: { in: $senders } } }
       limit: { count: ${BITQUERY_RECENT_CREATIONS_ROW_LIMIT} }
@@ -48,15 +64,18 @@ export const BITQUERY_RECENT_CREATIONS_QUERY = `query HeyRecentContractCreations
     ) {
       Block { Number Time }
       Transaction { Hash From }
-      Call { To }
+      Call { To${options.caller ? ' From' : ''} }
     }
   }
 }`;
 
+/** Robinhood Chain's document, as it always read. */
+export const BITQUERY_RECENT_CREATIONS_QUERY = bitqueryRecentCreationsQuery(BITQUERY_NETWORK);
+
 const rowSchema = z.object({
   Block: z.object({ Number: z.union([z.string(), z.number()]).nullish(), Time: z.string().nullish() }).nullish(),
   Transaction: z.object({ Hash: z.string().nullish(), From: z.string().nullish() }).nullish(),
-  Call: z.object({ To: z.string().nullish() }).nullish(),
+  Call: z.object({ To: z.string().nullish(), From: z.string().nullish() }).nullish(),
 });
 
 const responseSchema = z.object({
@@ -74,6 +93,12 @@ export type BitqueryRecentCreation = {
   txHash: string;
   blockNumber: number;
   createdAt: Date;
+  /**
+   * Who made the creating call, lower-cased: the sender itself for a direct deployment, else the contract that created
+   * it (a CREATE2 factory, a launchpad). Present only when the document asked for it (Base and BNB Smart Chain) and the
+   * answer carried an address; absent is unknown.
+   */
+  caller?: string;
 };
 
 export type BitqueryRecentCreations = {
@@ -102,8 +127,9 @@ export function normalizeBitqueryRecentCreations(rows: readonly z.infer<typeof r
     const block = typeof row.Block?.Number === 'number' ? row.Block.Number : row.Block?.Number ? Number(row.Block.Number) : Number.NaN;
     const createdAt = row.Block?.Time ? new Date(row.Block.Time) : undefined;
     if (!Number.isSafeInteger(block) || block <= 0 || !createdAt || Number.isNaN(createdAt.getTime())) continue;
+    const caller = row.Call?.From?.toLowerCase();
     // A contract is created once; a repeated row keeps the first.
-    if (!byAddress.has(address)) byAddress.set(address, { address, sender, txHash, blockNumber: block, createdAt });
+    if (!byAddress.has(address)) byAddress.set(address, { address, sender, txHash, blockNumber: block, createdAt, ...(caller && ADDRESS.test(caller) ? { caller } : {}) });
   }
   const count = rows?.length ?? 0;
   // A cut answer cannot tell a quiet deployer from one past the cut: refused whole, never kept in part.
@@ -113,7 +139,7 @@ export function normalizeBitqueryRecentCreations(rows: readonly z.infer<typeof r
 }
 
 export function createBitqueryRecentCreationsAdapter(): SourceAdapter<BitqueryChainInput & BitqueryRecentCreationsInput, BitqueryRecentCreations> {
-  return bitqueryHomeChainOnly({
+  return bitqueryFollowupNetworksOnly<BitqueryChainInput & BitqueryRecentCreationsInput, BitqueryRecentCreations>({
     name: 'bitquery',
     canHandle: (input) =>
       input.senders.length > 0 &&
@@ -123,13 +149,17 @@ export function createBitqueryRecentCreationsAdapter(): SourceAdapter<BitqueryCh
       input.apiKey.length > 0,
     async fetch(input, ctx: SourceContext): Promise<SourceResult<BitqueryRecentCreations>> {
       const senders = [...new Set(input.senders.map((sender) => sender.toLowerCase()))];
+      // The wrapper refused any chain it does not name, so a network is always found here.
+      const network = bitqueryFollowupNetwork(input.chainId) ?? BITQUERY_NETWORK;
+      // Only the follow-up networks ask who made the call; Robinhood Chain's document is unchanged.
+      const caller = network !== BITQUERY_NETWORK;
       return withBitqueryPoints(await performSourceFetch(
         ctx,
         {
           url: input.baseUrl ?? BITQUERY_DEFAULT_BASE_URL,
           method: 'POST',
           headers: { accept: 'application/json', 'content-type': 'application/json', authorization: `Bearer ${input.apiKey}` },
-          body: JSON.stringify({ query: BITQUERY_RECENT_CREATIONS_QUERY, variables: { senders, since: input.since.toISOString() } }),
+          body: JSON.stringify({ query: bitqueryRecentCreationsQuery(network, { caller }), variables: { senders, since: input.since.toISOString() } }),
           allowedContentTypes: ['application/json'],
         },
         {

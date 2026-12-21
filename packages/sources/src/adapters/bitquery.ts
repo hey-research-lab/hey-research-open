@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { assertChainRuled } from '@hey/config/chains';
+import { assertChainRuled, BASE_CHAIN_ID, BSC_CHAIN_ID } from '@hey/config/chains';
 import { ROBINHOOD_CHAIN_ID } from '@hey/config/constants';
 
 import { resolveNow, type SourceAdapter, type SourceContext, type SourceResult } from '../adapter';
@@ -85,6 +85,37 @@ export function bitqueryHomeChainOnly<I, O>(adapter: SourceAdapter<I, O>): Sourc
     canHandle: (input) => (input.chainId ?? BITQUERY_CHAIN_ID) === BITQUERY_CHAIN_ID && adapter.canHandle(input),
     fetch: async (input, ctx) => {
       assertChainRuled(`the Bitquery ${adapter.name} adapter`, input.chainId ?? BITQUERY_CHAIN_ID, [BITQUERY_CHAIN_ID]);
+      return adapter.fetch(input, ctx);
+    },
+  };
+}
+/**
+ * The networks the recent-creations read alone may ask (2026-12-22, founder "buat semua", delegated; the follow-up
+ * deployment lane on Base and BNB Smart Chain, `chains/deployer-followups.ts`): Robinhood Chain, its default, and Base
+ * (`base`) and BNB Smart Chain (`bsc`) as Bitquery's EVM API names them. One adapter only
+ * (`createBitqueryRecentCreationsAdapter`): every other Bitquery adapter stays {@link bitqueryHomeChainOnly}, and no other
+ * chain is here (D12 for every other chain is unchanged: no Bitquery).
+ */
+export const BITQUERY_FOLLOWUP_NETWORKS: Readonly<Record<number, string>> = {
+  [ROBINHOOD_CHAIN_ID]: BITQUERY_NETWORK,
+  [BASE_CHAIN_ID]: 'base',
+  [BSC_CHAIN_ID]: 'bsc',
+};
+
+/** The Bitquery network {@link BITQUERY_FOLLOWUP_NETWORKS} names for `chainId`, or undefined for any chain it does not. */
+export const bitqueryFollowupNetwork = (chainId: number | undefined): string | undefined => BITQUERY_FOLLOWUP_NETWORKS[chainId ?? BITQUERY_CHAIN_ID];
+
+/**
+ * {@link bitqueryHomeChainOnly}'s twin for the one adapter {@link BITQUERY_FOLLOWUP_NETWORKS} rules: a chain it does not
+ * name is refused the same way — `canHandle` false and `fetch` throwing `ChainNotRuledError` before a request or a point.
+ */
+export function bitqueryFollowupNetworksOnly<I, O>(adapter: SourceAdapter<I, O>): SourceAdapter<BitqueryChainInput & I, O> {
+  const ruled = Object.keys(BITQUERY_FOLLOWUP_NETWORKS).map(Number);
+  return {
+    name: adapter.name,
+    canHandle: (input) => bitqueryFollowupNetwork(input.chainId) !== undefined && adapter.canHandle(input),
+    fetch: async (input, ctx) => {
+      assertChainRuled(`the Bitquery ${adapter.name} adapter`, input.chainId ?? BITQUERY_CHAIN_ID, ruled);
       return adapter.fetch(input, ctx);
     },
   };
