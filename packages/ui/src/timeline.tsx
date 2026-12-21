@@ -138,12 +138,32 @@ export function shapeTimeline(
   return { shown, earlier, earlierCount };
 }
 
+/**
+ * The timeline's own words, handed in by the page in the reader's language (multi-language phase 2, 2026-12-21); this
+ * package reads no catalogue here, so a test renders it bare. Absent, the English.
+ */
+export type TimelineWords = {
+  viewEvidence: string;
+  /** The evidence link's hidden rest: ": <title> (opens in a new tab)". */
+  evidenceFor: (title: ReactNode) => ReactNode;
+  earlierShips: (count: number) => string;
+  hideEarlierShips: string;
+};
+
+export const TIMELINE_WORDS_EN: TimelineWords = {
+  viewEvidence: 'View evidence',
+  evidenceFor: (title) => <>: {title} (opens in a new tab)</>,
+  earlierShips: (count) => `Earlier ships (${count})`,
+  hideEarlierShips: 'Hide earlier ships',
+};
+
 export function BuildTimeline({
   items,
   now,
   className,
   action,
   limit = TIMELINE_SHOWN,
+  words = TIMELINE_WORDS_EN,
 }: {
   items: readonly (TimelineItem | TimelineRun | TimelineBreak)[];
   now?: Date;
@@ -156,17 +176,18 @@ export function BuildTimeline({
   action?: (item: TimelineItem) => ReactNode;
   /** Entries shown before the "Earlier ships" disclosure (UI-2). */
   limit?: number;
+  words?: TimelineWords;
 }) {
   const { shown, earlier, earlierCount } = shapeTimeline(items, limit);
   const draw = (entry: TimelineEntryShape) =>
     isBreak(entry) ? (
       <TimelineBreakEntry key={`break-${entry.id}`} entry={entry} />
     ) : isQuiet(entry) ? (
-      <TimelineQuietEntry key={`quiet-${entry.id}`} quiet={entry} now={now} action={action} />
+      <TimelineQuietEntry key={`quiet-${entry.id}`} quiet={entry} now={now} action={action} words={words} />
     ) : isRun(entry) ? (
-      <TimelineRunEntry key={`run-${entry.id}`} run={entry} now={now} action={action} />
+      <TimelineRunEntry key={`run-${entry.id}`} run={entry} now={now} action={action} words={words} />
     ) : (
-      <TimelineEntry key={entry.id} item={entry} now={now} action={action} />
+      <TimelineEntry key={entry.id} item={entry} now={now} action={action} words={words} />
     );
   return (
     <div className={className}>
@@ -174,8 +195,8 @@ export function BuildTimeline({
       {earlier.length > 0 ? (
         <details className="group mt-6" data-testid="timeline-earlier">
           <summary className="inline-flex min-h-6 cursor-pointer list-none items-center text-sm text-hey-secondary underline decoration-hey-border-strong underline-offset-4 marker:hidden hover:text-hey-ink [&::-webkit-details-marker]:hidden">
-            <span className="group-open:hidden">Earlier ships ({earlierCount})</span>
-            <span className="hidden group-open:inline">Hide earlier ships</span>
+            <span className="group-open:hidden">{words.earlierShips(earlierCount)}</span>
+            <span className="hidden group-open:inline">{words.hideEarlierShips}</span>
           </summary>
           <ol className="relative mt-6 space-y-6">{earlier.map(draw)}</ol>
         </details>
@@ -235,7 +256,7 @@ function TimelineBreakEntry({ entry }: { entry: TimelineBreak }) {
  * every ship of the run inside a disclosure (UI rule 6) — never 22 rows of
  * "Deployed a new contract".
  */
-function TimelineRunEntry({ run, now, action }: { run: TimelineRun; now?: Date | undefined; action?: ((item: TimelineItem) => ReactNode) | undefined }) {
+function TimelineRunEntry({ run, now, action, words = TIMELINE_WORDS_EN }: { run: TimelineRun; now?: Date | undefined; action?: ((item: TimelineItem) => ReactNode) | undefined; words?: TimelineWords }) {
   const newest = run.items[0];
   if (!newest) return null;
   const noun = run.kind === 'deploy_run' ? 'contracts' : 'releases';
@@ -259,7 +280,7 @@ function TimelineRunEntry({ run, now, action }: { run: TimelineRun; now?: Date |
         </summary>
         <ol className="relative mt-4 space-y-5">
           {run.items.map((item) => (
-            <TimelineEntry key={item.id} item={item} now={now} action={action} />
+            <TimelineEntry key={item.id} item={item} now={now} action={action} words={words} />
           ))}
         </ol>
       </details>
@@ -271,7 +292,7 @@ function TimelineRunEntry({ run, now, action }: { run: TimelineRun; now?: Date |
  * Weeks HEY read as maintenance or automation only, as one line (UI-2): they never count as
  * building, so they do not take a card each; every week stays listed one tap away.
  */
-function TimelineQuietEntry({ quiet, now, action }: { quiet: TimelineQuiet; now?: Date | undefined; action?: ((item: TimelineItem) => ReactNode) | undefined }) {
+function TimelineQuietEntry({ quiet, now, action, words = TIMELINE_WORDS_EN }: { quiet: TimelineQuiet; now?: Date | undefined; action?: ((item: TimelineItem) => ReactNode) | undefined; words?: TimelineWords }) {
   const newest = quiet.items[0];
   if (!newest) return null;
   return (
@@ -291,7 +312,7 @@ function TimelineQuietEntry({ quiet, now, action }: { quiet: TimelineQuiet; now?
         </summary>
         <ol className="relative mt-4 space-y-5">
           {quiet.items.map((item) => (
-            <TimelineEntry key={item.id} item={item} now={now} action={action} />
+            <TimelineEntry key={item.id} item={item} now={now} action={action} words={words} />
           ))}
         </ol>
       </details>
@@ -316,7 +337,7 @@ export function EntryEvidenceWords({ entryLinks }: { entryLinks?: { links: reado
   );
 }
 
-function TimelineEntry({ item, now, action }: { item: TimelineItem; now?: Date | undefined; action?: ((item: TimelineItem) => ReactNode) | undefined }) {
+function TimelineEntry({ item, now, action, words = TIMELINE_WORDS_EN }: { item: TimelineItem; now?: Date | undefined; action?: ((item: TimelineItem) => ReactNode) | undefined; words?: TimelineWords }) {
   return (
     <li
       id={`ship-${item.id}`}
@@ -393,9 +414,9 @@ function TimelineEntry({ item, now, action }: { item: TimelineItem; now?: Date |
               // At least 24px to press (WCAG 2.5.8; 2026-10-16, audit U13).
               className="inline-flex min-h-6 items-center text-sm text-hey-ink underline decoration-hey-border-strong underline-offset-4 transition-colors hover:decoration-hey-ink"
             >
-              View evidence
+              {words.viewEvidence}
               {/* Every row has this link: its accessible name says which ship, and that it leaves HEY (2026-10-19). */}
-              <span className="sr-only">: {emailSafe(shortenHexInText(plainText(item.title)))} (opens in a new tab)</span>
+              <span className="sr-only">{words.evidenceFor(emailSafe(shortenHexInText(plainText(item.title))))}</span>
             </a>
           ) : null}
           {action?.(item)}

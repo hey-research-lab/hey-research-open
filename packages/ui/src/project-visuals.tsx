@@ -50,12 +50,23 @@ export function builderActivityFewWeeksSentence(weeks: readonly { ships: number;
  * top value printed, the x axis names the first and last week, and each bar
  * with ships carries its own count — so the chart reads without a tooltip.
  */
+/** The chart's caption, handed in by the page in the reader's language (2026-12-21). Absent, the English. */
+export type ActivityChartWords = { caption: string; hatched: (weeks: number) => string };
+
+export const ACTIVITY_CHART_WORDS_EN: ActivityChartWords = {
+  caption:
+    'Bars: meaningful, source-backed ships per week (count). Weeks run Monday to Sunday, UTC, labelled by their Monday. Commits are aggregated, a code week counted once.',
+  hatched: (weeks) => ` Hatched: ${weeks === 1 ? 'a week' : `${weeks} weeks`} before HEY began reading this project’s sources — not yet read, not zero.`,
+};
+
 export function BuilderActivityChart({
   weeks,
   className,
+  words = ACTIVITY_CHART_WORDS_EN,
 }: {
   weeks: readonly { week: string; ships: number; headline?: string; notRead?: boolean }[];
   className?: string;
+  words?: ActivityChartWords;
 }) {
   const max = Math.max(...weeks.map((week) => week.ships), 1);
   const first = weeks[0]?.week;
@@ -122,11 +133,8 @@ export function BuilderActivityChart({
         </div>
       ) : null}
       <figcaption className="mt-2 text-t-ui text-hey-secondary">
-        Bars: meaningful, source-backed ships per week (count). Weeks run Monday to Sunday, UTC, labelled by their
-        Monday. Commits are aggregated, a code week counted once.
-        {unread > 0
-          ? ` Hatched: ${unread === 1 ? 'a week' : `${unread} weeks`} before HEY began reading this project’s sources — not yet read, not zero.`
-          : null}
+        {words.caption}
+        {unread > 0 ? words.hatched(unread) : null}
       </figcaption>
     </figure>
   );
