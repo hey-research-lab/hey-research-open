@@ -115,7 +115,7 @@ Use the packages from npm (published 27 September 2026):
 
 ```bash
 npm i @hey-research-lab/sdk                                   # the typed client
-claude mcp add hey-research -- npx -y @hey-research-lab/mcp@0.4.0   # the MCP server
+claude mcp add hey-research -- npx -y @hey-research-lab/mcp@0.5.0   # the MCP server
 ```
 
 Or build this tree:
@@ -409,7 +409,7 @@ only:
 claude mcp add --transport http hey-research https://heyresearch.xyz/mcp
 
 # or from npm
-npx -y @hey-research-lab/mcp@0.4.0
+npx -y @hey-research-lab/mcp@0.5.0
 
 # or from this repository
 pnpm --filter @hey-research-lab/mcp build
@@ -468,7 +468,7 @@ key, no account, no install for the hosted doors:
 ```bash
 claude mcp add --transport http hey-research https://heyresearch.xyz/mcp        # Claude Code, hosted
 # any MCP client, hosted:  { "mcpServers": { "hey-research": { "type": "http", "url": "https://heyresearch.xyz/mcp" } } }
-# any MCP client, local:   { "mcpServers": { "hey-research": { "command": "npx", "args": ["-y", "@hey-research-lab/mcp@0.4.0"] } } }
+# any MCP client, local:   { "mcpServers": { "hey-research": { "command": "npx", "args": ["-y", "@hey-research-lab/mcp@0.5.0"] } } }
 
 # REST end to end: find a project that shipped this week, read it, open the evidence behind it
 BASE=https://heyresearch.xyz

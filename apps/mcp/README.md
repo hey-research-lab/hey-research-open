@@ -1,7 +1,7 @@
 # @hey-research-lab/mcp
 
 ```sh
-npx -y @hey-research-lab/mcp@0.4.0          # Node 20 or newer
+npx -y @hey-research-lab/mcp@0.5.0          # Node 20 or newer
 ```
 
 Or use the hosted endpoint, which needs nothing installed:
@@ -30,7 +30,7 @@ and does not do.
 ## Local (stdio)
 
 ```sh
-npx -y @hey-research-lab/mcp@0.4.0
+npx -y @hey-research-lab/mcp@0.5.0
 ```
 
 Node 20 or newer — the floor `@modelcontextprotocol/sdk` brings with it.
@@ -38,7 +38,7 @@ Node 20 or newer — the floor `@modelcontextprotocol/sdk` brings with it.
 **Claude Code**
 
 ```sh
-claude mcp add hey-research -- npx -y @hey-research-lab/mcp@0.4.0
+claude mcp add hey-research -- npx -y @hey-research-lab/mcp@0.5.0
 ```
 
 **Claude Desktop** — in `claude_desktop_config.json`:
@@ -48,7 +48,7 @@ claude mcp add hey-research -- npx -y @hey-research-lab/mcp@0.4.0
   "mcpServers": {
     "hey-research": {
       "command": "npx",
-      "args": ["-y", "@hey-research-lab/mcp@0.4.0"]
+      "args": ["-y", "@hey-research-lab/mcp@0.5.0"]
     }
   }
 }
@@ -59,7 +59,7 @@ claude mcp add hey-research -- npx -y @hey-research-lab/mcp@0.4.0
 | Variable | Purpose |
 |---|---|
 | `HEY_API_URL` | Another HEY to read, e.g. `http://localhost:3000` when developing. Default `https://heyresearch.xyz`. Anything but https is refused except on localhost, because the key rides on every request. |
-| `HEY_API_KEY` | An API key from [heyresearch.xyz/account](https://heyresearch.xyz/account). Names your integration and gives it its own per-minute bucket instead of the one every caller on your address shares, with a monthly allowance; a free key reads at 300 a minute against the anonymous 120, a holder key or an API pass gets more. No tool is gated behind it. Sent as a bearer token, never logged. |
+| `HEY_API_KEY` | An API key from [heyresearch.xyz/account](https://heyresearch.xyz/account). Names your integration and gives it its own per-minute bucket instead of the one every caller on your address shares, with a monthly allowance; a free key reads at 300 a minute against the anonymous 120, a holder key or an API pass gets more. No public tool is gated behind it; with a key set, the five Research Terminal tools below are listed too, and the API answers them only for a Terminal account's key. Sent as a bearer token, never logged. |
 | `HEY_MARKET_INTEGRITY` | Set to `public` only when the HEY you read publishes Market Integrity; `market_integrity` is offered only then. Unset, the server offers thirteen tools. |
 | `HEY_MCP_PROFILE` | `research` serves the research profile (round 4): builder intelligence first — `research_answer` (which still carries its contract's labelled market context), `find_projects` by identity, `get_changes` without market events, `get_project_timeline`, `explain_fact`, `get_evidence`, `get_contract`, `get_v4_hook`. Unset, the full set. Hosted: `https://heyresearch.xyz/mcp/research`. |
 
@@ -72,16 +72,39 @@ claude mcp add hey-research -- npx -y @hey-research-lab/mcp@0.4.0
 | `get_changes` | The change ledger: what changed chain-wide or on one project, one event per change with its own time and precision, when HEY knew, and its evidence; a cursor to follow along. |
 | `get_project_timeline` | One project's evidence on one axis, paged with a cursor. |
 | `explain_fact` | Why HEY shows a figure: the rule, the source, the inputs, the lineage, the evidence ids. |
-| `get_evidence` | One typed evidence id (`ship:`, `signal:`, `abi:`, `impl:`, `lock:`, `source:`, `claim:`, `state:`, `integrity:` (while Market Integrity is public), `narrative:`, `method:`, `sourcechange:`, `security:`, `v4hook:`) as a receipt. |
+| `get_evidence` | One typed evidence id (`ship:`, `signal:`, `abi:`, `impl:`, `lock:`, `source:`, `claim:`, `state:`, `integrity:` (while Market Integrity is public), `narrative:`, `method:`, `sourcechange:`, `security:`, `v4hook:`, `v4pool:`, `ponsgrad:`, `ctrl:`) as a receipt. |
 | `get_token_market` | One token's market from HEY's daily index, lifecycle, pools, supply concentration (shares only), contract checks; `include: ["moves"]` adds the valuation moves with what shipped before each. |
 | `get_contract` | A contract as a research entity — creation, deployer, verified source, proxy and implementation history, interface counts, activity, and for a Uniswap v4 hook HEY stores its callbacks and attribution. |
 | `get_v4_hook` | Who built a Robinhood Chain Uniswap v4 hook: the project HEY ties it to and on what basis (named only while HEY lists the hook; never a creator account), the callbacks its address declares (never a safety verdict), source and proxy as read, Uniswap's hooklist entry as context, pools on tracked tokens by week, and what HEY does not know. |
 | `project_diff` | What changed for one project between two dates, never a cause. |
 | `ask_hey` | A free-text question about one project, answered only from HEY's record. |
 | `chain_overview` | The chain day by day, this week, an archived weekly report, scheduled HoodLock unlocks, or Build Momentum beside market attention. |
-| `research_answer` | HEY's agent contract (AgentIntelligenceResponse v1) for one of six capabilities — `research_project`, `what_changed`, `builder_status`, `verify_project`, `compare_builders`, `unknowns` — the answer first, then claims tagged FACT, DERIVED or UNKNOWN, what HEY does not know, freshness and evidence ids. `research_project`, `builder_status` and `unknowns` take `project` (a slug), `q` (a name or `$TICKER`) or `address` (a 0x contract) — exactly one; a name several projects share answers the candidate slugs and picks none. The text is the lean summary by default (`detail: "full"` for the data, freshness and evidence lines; the whole JSON is always the resource link and `structuredContent`) and ends on the citation line: "Source: HEY Research Lab, builder research for Robinhood Chain — <page>, as of <date>, rules <version>". A source's words are quoted as data. |
+| `research_answer` | HEY's agent contract (AgentIntelligenceResponse v1) for one of seven capabilities — `research_project`, `what_changed`, `builder_status`, `verify_project`, `compare_builders`, `unknowns`, `chain_brief` (the week on Robinhood Chain in one answer) — the answer first, then claims tagged FACT, DERIVED or UNKNOWN, what HEY does not know, freshness and evidence ids. `research_project`, `builder_status` and `unknowns` take `project` (a slug), `q` (a name or `$TICKER`) or `address` (a 0x contract) — exactly one; a name several projects share answers the candidate slugs and picks none. The text is the lean summary by default (`detail: "full"` for the data, freshness and evidence lines; the whole JSON is always the resource link and `structuredContent`) and ends on the citation line: "Source: HEY Research Lab, builder research for Robinhood Chain — <page>, as of <date>, rules <version>". A source's words are quoted as data. |
 
 Plus `market_integrity` where the site publishes it.
+
+### Chains
+
+Robinhood Chain (chain id 4663) is the default everywhere: a call that names no chain reads it. `find_projects`,
+`get_changes`, `get_contract` and `chain_overview` (view `days`) also take `chainId` as 8453 (Base), 1 (Ethereum),
+56 (BNB Smart Chain) or 99901 (Elysium), and read the pages HEY publishes on that chain, each with its standing
+there. On another chain `find_projects` takes `query`, `limit` and `offset` only, and `chain_overview` says HEY
+collects no chain days there yet (absent, never zero). Answers name the subject's chain. Badges and standings are
+per chain, never pooled.
+
+### Research Terminal tools (with `HEY_API_KEY`)
+
+Listed only when the server carries an API key (`HEY_API_KEY` for stdio, a bearer header on the hosted endpoint),
+and answered only for a Research Terminal account's key; any other key is refused with the reason. Each is one read
+of the API's own Terminal routes, through the same access check the Terminal uses.
+
+| Tool | What it answers |
+|---|---|
+| `terminal_deep_research` | One question about a project, the projects you follow or Robinhood Chain, answered in steps from HEY's records with a receipt for every sentence; no AI. Spends one of the account's daily deep questions, shared with the Terminal. |
+| `terminal_saved_views` | The account's saved builder-screener views, each with its new matches since it was last opened on the Terminal. |
+| `terminal_screener` | One page of the Terminal's builder screener — a saved view, or a screen by status, narrative, badge and shipping — with builder facts only, never a market figure. |
+| `terminal_contract_control` | Who can change a project's own contracts — owner and proxy admin by kind, timelock operations queued, recent control changes and upgrades — each with its receipt; no account is named. |
+| `terminal_catalysts` | HoodLock unlocks ahead for the chain, what you follow or a board, by date alone, each with its lock receipt. |
 
 Folded on 2026-09-30 and still callable, unlisted, until 2026-12-31: `lookup_token` (use
 `find_projects` with the address), `compare_projects` (use `research_answer` with

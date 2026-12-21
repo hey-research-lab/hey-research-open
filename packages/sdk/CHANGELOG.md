@@ -4,6 +4,32 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+## 0.7.0 — 2026-12-20
+
+### Added (record age, own accounts gone, the archive's copy; 2026-12-14)
+
+The types follow the API, additively. A call answers exactly as before; these fields are new beside it.
+
+- Record age: `recordStartedAt`, `recordDays`, `recordWeeks` and `recordWithheld` on `HeyProjectDetail` and on
+  `HeyProjectSnapshot.build`. `recordStartedAt` is the date of the earliest ship HEY counts as building, `recordDays` the
+  calendar UTC days from that date to the answer's, `recordWeeks` the distinct UTC ISO weeks holding a counted ship. With
+  no counted ship the first two are `null` and `recordWithheld` says why — never 0 days. It describes HEY's record, never
+  the project. `HEY_RECORD_AGE_WITHHELD_REASONS` (`no_counted_ship`) lists the reason.
+- `HeyOwnAccountsGone` (`xAccountSince`, `websiteSince`, `line`) and `ownAccountsGone` on `HeyProjectDetail` and on
+  `HeyProjectSnapshot.build`: the team's own official X account or website HEY can no longer read, each dated by when HEY
+  first read it so, with the one line HEY prints; `null` when neither. Display only.
+- `HeyEvidenceReceipt.archive`: for a GitHub ship whose repository stopped answering, Software Heritage's archived copy
+  (`provider`, `originUrl`, `browseUrl`, `archivedAt`, `snapshotSwhid`, `repositoryUnavailableSince`, `words`). Absent
+  while the repository answers or where the archive holds none.
+
+### Changed
+
+- The README and `HeyClient`'s `apiKey` documentation state the rate a free key reads at: 300 requests a minute against
+  the anonymous 120 (since 2026-12-18); a holder key or an API pass gets more. Until then they said a free key kept the
+  anonymous figure.
+
 ## 0.6.0 — 2026-12-11
 
 ### Added (BNB Smart Chain and Elysium on the machine surfaces)

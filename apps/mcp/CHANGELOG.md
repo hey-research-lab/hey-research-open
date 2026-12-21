@@ -6,6 +6,54 @@ All notable changes to `@hey-research-lab/mcp` are recorded here. The format fol
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-20
+
+### Fixed
+
+- `get_token_market` failed on every call against the live API: since 2026-12-08 the API answers `tvlDays: null` (DefiLlama's
+  figures are withheld on the API under its terms), and 0.4.0 read the newest entry of that array. A withheld value
+  locked now prints one line, "Value locked: shown on the project page with its source (DefiLlama); not served here
+  under the source’s terms.", and no figure; a measured or stale read prints as before.
+- `get_project_snapshot` prints that same line in place of the protocol-economics block when the API withholds it
+  (`protocolEconomics: null`, `protocolEconomicsWithheld`, or the coverage entry `WITHHELD` / `source_terms`), and its
+  tool description no longer promises DefiLlama protocol economics.
+- An unknown token on a chain other than Robinhood Chain no longer prints "A live read of the chain for it: null": the
+  API sends `scanUrl: null` off the home chain since 2026-12-04, and the line is left out then.
+- `get_contract`'s calls-per-method line reads "how many of its own functions were called: not read" when the API does
+  not send the count, never 0.
+
+### Added
+
+- `chainId` takes 1 (Ethereum, since 2026-12-07), 56 (BNB Smart Chain) and 99901 (Elysium, both since 2026-12-11) beside
+  4663 and 8453 on `find_projects`, `get_changes`, `get_contract`, `chain_overview` (view `days`) and the deprecated
+  `lookup_token`. Every default is still Robinhood Chain (4663); on another chain `find_projects` takes `query`,
+  `limit` and `offset` only, and answers name the chain by its own name.
+- `get_project_snapshot` prints one FACT line when the team's own official X account or website is gone
+  (`build.ownAccountsGone.line`, 2026-12-14), in place of the "builder sources stopped answering" line it covers.
+
+### Changed
+
+- `research_answer`'s output schema types `capability`, `status` and `claims[].status` as open strings (machine rule
+  10): the MCP SDK validates `structuredContent` against the schema and failed the call on a value it did not list, so a
+  status or claim tag the API adds later reaches an installed copy as a value it does not know, never a protocol error.
+  `schema` and `schemaVersion` stay literals. An unknown-activity reason or launch stage this build does not know reads
+  as nothing, never a guess.
+- The snapshot says why the Verified Builder badge is withheld in the registry's one sentence, and never twice beside
+  the integration-record sentence (2026-12-06).
+- Registry wording: a project a protocol registry lists reads "a protocol registry lists it on this chain", naming no
+  provider (2026-12-10). A chain-project row prints its activity status in HEY's words with the code beside it
+  (`activity: <label> (<CODE>)`), never the bare code.
+- README and the `HEY_API_KEY` description (`server.json`): a free key reads at 300 requests a minute against the
+  anonymous 120; a holder key or an API pass gets more. The README counts `research_answer`'s seven capabilities
+  (`chain_brief` was missing), names the chains `chainId` takes, lists the five Research Terminal tools a key lists, and
+  gives `get_evidence`'s full prefix list (`v4pool:`, `ponsgrad:` and `ctrl:` were missing).
+- Bundles SDK 0.7.0.
+
+### Deprecated
+
+- `lookup_token`, `compare_projects` and `get_project_coverage` are unchanged in this release: still callable, unlisted,
+  until 2026-12-31, each answering with one line naming its replacement.
+
 ## 0.4.0 — 2026-11-30
 
 ### Added (2026-11-30)
