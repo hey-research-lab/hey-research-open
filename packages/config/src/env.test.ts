@@ -184,7 +184,6 @@ describe('$HEY canonical token config (M13)', () => {
     expect(env.hey.tokenAddress).toBeNull();
     expect(env.hey.chainId).toBe(ROBINHOOD_CHAIN_ID);
     expect(env.hey.ponsVersion).toBe('v2');
-    expect(env.hey.requestResearchEnabled).toBe(false);
   });
 
   it('refuses a token address while prelaunch, so a placeholder can never leak', () => {
@@ -221,53 +220,32 @@ describe('$HEY canonical token config (M13)', () => {
     expect(env.hey.ponsLaunchConfigId).toBe(0);
   });
 
-  it('keeps Request Research off until the token is live', () => {
-    expect(safeParseServerEnv({ ...minimalEnv, HEY_REQUEST_RESEARCH_ENABLED: 'true' }).ok).toBe(false);
-    const env = parseServerEnv({
-      ...minimalEnv,
-      HEY_TOKEN_STATUS: 'live',
-      HEY_TOKEN_ADDRESS: '0x1111111111111111111111111111111111111111',
-      HEY_TREASURY_ADDRESS: '0x2222222222222222222222222222222222222222',
-      HEY_REQUEST_RESEARCH_ENABLED: 'true',
-      REQUEST_RESEARCH_HEY_AMOUNT: '2500',
-    });
-    expect(env.hey.requestResearchEnabled).toBe(true);
-    expect(env.hey.requestResearchHeyAmount).toBe(2500);
-  });
-
-  it('keeps the designed-only utilities switched off', () => {
+  it('keeps API credits off until the token is live', () => {
     const env = parseServerEnv(minimalEnv);
-    expect(env.hey.bountiesEnabled).toBe(false);
-    expect(env.hey.scoutStakingEnabled).toBe(false);
-    expect(env.hey.evidenceChallengesEnabled).toBe(false);
     expect(env.hey.apiCreditsEnabled).toBe(false);
-    // Bounties are built (M13-B) but move money: refused unless the token is live with a treasury.
-    const bounties = safeParseServerEnv({ ...minimalEnv, HEY_BOUNTIES_ENABLED: 'true' });
-    expect(bounties.ok).toBe(false);
-    expect(bounties.ok === false && bounties.issues.join(' ')).toContain('HEY_BOUNTIES_ENABLED');
-    const bonds = safeParseServerEnv({ ...minimalEnv, HEY_BONDS_ENABLED: 'true' });
-    expect(bonds.ok).toBe(false);
     const keys = safeParseServerEnv({ ...minimalEnv, HEY_API_CREDITS_ENABLED: 'true' });
     expect(keys.ok).toBe(false);
-    for (const key of [
-      'HEY_SCOUT_STAKING_ENABLED',
-      'HEY_EVIDENCE_CHALLENGES_ENABLED',
-    ]) {
-      const result = safeParseServerEnv({ ...minimalEnv, [key]: 'true' });
-      expect(result.ok).toBe(false);
-      expect(result.ok === false && result.issues.join(' ')).toContain(key);
-    }
   });
 
-  it('requires a treasury recipient before Request Research can be enabled', () => {
-    const result = safeParseServerEnv({
-      ...minimalEnv,
-      HEY_TOKEN_STATUS: 'live',
-      HEY_TOKEN_ADDRESS: '0x1111111111111111111111111111111111111111',
+  it('reads no flag of a retired service (21 December 2026): setting one parses and opens nothing', () => {
+    const retired = {
       HEY_REQUEST_RESEARCH_ENABLED: 'true',
-    });
-    expect(result.ok).toBe(false);
-    expect(result.ok === false && result.issues.join(' ')).toContain('HEY_TREASURY_ADDRESS');
+      REQUEST_RESEARCH_HEY_AMOUNT: '2500',
+      HEY_BOUNTIES_ENABLED: 'true',
+      HEY_BONDS_ENABLED: 'true',
+      HEY_HOLDER_VOTE_ENABLED: 'true',
+      HEY_SCOUT_STAKING_ENABLED: 'true',
+      HEY_EVIDENCE_CHALLENGES_ENABLED: 'true',
+      HEY_SHIP_ATTESTER_KEY: `0x${'1'.repeat(64)}`,
+      HEY_SHIP_ESCROW_ADDRESSES: `0x${'2'.repeat(40)}`,
+      HEY_SHIP_NEAR_ESCROWS: 'escrow.example.near',
+    };
+    const env = parseServerEnv({ ...minimalEnv, ...retired });
+    expect(env).toEqual(parseServerEnv(minimalEnv));
+    expect(Object.keys(env)).not.toContain('proofOfShip');
+    for (const key of ['requestResearchEnabled', 'requestResearchHeyAmount', 'bountiesEnabled', 'bondsEnabled', 'holderVoteEnabled', 'scoutStakingEnabled', 'evidenceChallengesEnabled']) {
+      expect(Object.keys(env.hey)).not.toContain(key);
+    }
   });
 
   it('renders no wallet UI without a WalletConnect project id, and previews only when asked', () => {

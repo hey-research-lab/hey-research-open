@@ -108,11 +108,6 @@
     "swapEnabled": false,
     "apiKey": "[undefined]"
   },
-  "proofOfShip": {
-    "attesterKey": "[undefined]",
-    "escrowAddresses": [],
-    "nearEscrows": []
-  },
   "erc8004Validator": {
     "enabled": false,
     "key": "[undefined]",
@@ -196,11 +191,8 @@
     "creatorTaxBps": 200,
     "ponsLaunchConfigId": 0,
     "ponsDexConfigId": null,
-    "requestResearchEnabled": false,
     "walletConnectProjectId": "[undefined]",
     "walletPreviewEnabled": false,
-    "bountiesEnabled": false,
-    "holderVoteEnabled": false,
     "earlyAccessEnabled": false,
     "terminalBetaEnabled": false,
     "marketIntegrityExposure": "internal",
@@ -212,12 +204,8 @@
     "alertsEnabled": true,
     "boardsEnabled": true,
     "desksEnabled": true,
-    "bondsEnabled": false,
     "paymentConfirmations": 30,
-    "scoutStakingEnabled": false,
-    "evidenceChallengesEnabled": false,
-    "apiCreditsEnabled": false,
-    "requestResearchHeyAmount": 1000
+    "apiCreditsEnabled": false
   },
   "mail": {
     "enabled": false,

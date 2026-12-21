@@ -356,7 +356,7 @@ export function mcpToolsFor(profile: HeyMcpProfile, options: { marketIntegrity?:
 /** Every name a server answers on some profile, listed or deprecated: what the request log may record as a tool. */
 export const HEY_MCP_CALLABLE_TOOL_NAMES: readonly string[] = [...HEY_MCP_TOOLS, ...HEY_MCP_GATED_TOOLS, ...HEY_MCP_HOLDER_TOOLS, ...HEY_MCP_DEPRECATED_TOOLS].map((tool) => tool.name);
 
-/** Dropped on 2026-09-26 and not replaced: bounties are not research, and stay in the SDK and API. */
+/** Dropped on 2026-09-26 and not replaced: bounties are not research. Research bounties were retired on 21 December 2026; the name stays here so a call to it is still answered as dropped. */
 export const HEY_MCP_DROPPED_TOOLS = ['list_bounties'] as const;
 
 /**

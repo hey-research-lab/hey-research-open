@@ -17,7 +17,9 @@ import * as precisionWords from './precision-words';
 import * as proofOfShipWords from './proof-of-ship-words';
 import * as recordAgeWords from './record-age-words';
 import * as researchLevelWords from './research-level-words';
+import * as shipWindowWords from './ship-window-words';
 import { STATE_VOCABULARIES, stateVocabulary } from './state-vocabulary';
+import * as tokenStandingWords from './token-standing-words';
 import * as verificationWords from './verification-words';
 import * as withheldWords from './withheld-words';
 import * as xAccountWords from './x-account-words';
@@ -114,15 +116,15 @@ const DECLARED: Readonly<Record<string, Declared>> = {
   'precision-words.PRECISION_WORDS': { vocabulary: 'precision', relation: 'equal' },
   'proof-of-ship-words.PROOF_OF_SHIP_TIE_KINDS': { vocabulary: 'proof-of-ship-tie-kind', relation: 'equal' },
   'proof-of-ship-words.PROOF_OF_SHIP_TIE_KIND_WORDS': { vocabulary: 'proof-of-ship-tie-kind', relation: 'equal' },
-  'proof-of-ship-words.TOKEN_STANDING_WITHHELD_REASONS': { vocabulary: 'proof-of-ship-tie-reason', relation: 'subset' },
+  'token-standing-words.TOKEN_STANDING_WITHHELD_REASONS': { vocabulary: 'proof-of-ship-tie-reason', relation: 'subset' },
   'proof-of-ship-words.PROOF_OF_SHIP_TIE_REASONS': { vocabulary: 'proof-of-ship-tie-reason', relation: 'equal' },
   'proof-of-ship-words.PROOF_OF_SHIP_TIE_REASON_WORDS': { vocabulary: 'proof-of-ship-tie-reason', relation: 'equal' },
   'proof-of-ship-words.PROOF_OF_SHIP_DEPLOYER_TIE_GAPS': { vocabulary: 'proof-of-ship-deployer-tie', relation: 'equal' },
   'proof-of-ship-words.PROOF_OF_SHIP_DEPLOYER_TIE_GAP_WORDS': { vocabulary: 'proof-of-ship-deployer-tie', relation: 'equal' },
   'proof-of-ship-words.PROOF_OF_SHIP_ATTESTATION_STATES': { vocabulary: 'proof-of-ship-attestation-state', relation: 'equal' },
   'proof-of-ship-words.PROOF_OF_SHIP_ATTESTATION_STATE_WORDS': { vocabulary: 'proof-of-ship-attestation-state', relation: 'equal' },
-  'proof-of-ship-words.PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS': { vocabulary: 'proof-of-ship-window-withheld', relation: 'equal' },
-  'proof-of-ship-words.PROOF_OF_SHIP_WINDOW_WITHHELD_SENTENCES': { vocabulary: 'proof-of-ship-window-withheld', relation: 'equal' },
+  'ship-window-words.SHIP_WINDOW_WITHHELD_REASONS': { vocabulary: 'proof-of-ship-window-withheld', relation: 'equal' },
+  'ship-window-words.SHIP_WINDOW_WITHHELD_SENTENCES': { vocabulary: 'proof-of-ship-window-withheld', relation: 'equal' },
   'research-level-words.VERIFIED_BUILDER_WITHHELD_REASONS': { vocabulary: 'verified-builder-withheld', relation: 'equal' },
   'research-level-words.VERIFIED_BUILDER_WITHHELD_WORDS': { vocabulary: 'verified-builder-withheld', relation: 'equal' },
   'withheld-words.STILL_BUILDING_STATES': { vocabulary: 'still-building-state', relation: 'equal' },
@@ -172,6 +174,8 @@ const modules: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
   'proof-of-ship-words': proofOfShipWords,
   'record-age-words': recordAgeWords,
   'research-level-words': researchLevelWords,
+  'ship-window-words': shipWindowWords,
+  'token-standing-words': tokenStandingWords,
   'verification-words': verificationWords,
   'withheld-words': withheldWords,
   'x-account-words': xAccountWords,

@@ -1,9 +1,14 @@
 /**
- * Proof of Ship's public reason vocabularies (2026-11-30, state-machine audit #11): the tie route's `reason`,
- * `deployerTie`, `attestation` and each tie's `kind`, and the unsigned restatement's window `reason`. They were typed by
- * hand as closed `enum`s on the payment path, so a new token-standing reason would have broken a funder's strict client
- * with nothing catching the drift. The money path's own code (`@hey/domain` `proof-of-ship/*`) reads these lists, and a
- * domain test holds its types equal to them. Nothing here decides a tie: the lists name what the rule already answers.
+ * The tie route's public reason vocabularies (2026-11-30, state-machine audit #11): `GET /api/v1/proof-of-ship/tie`'s
+ * `reason`, `deployerTie`, `attestation` and each tie's `kind`. They were typed by hand as closed `enum`s, so a new
+ * token-standing reason would have broken a strict client with nothing catching the drift. The tie rule's own code
+ * (`@hey/domain` `ships/counted-window.ts`) reads these lists, and a domain test holds its types equal to them. Nothing
+ * here decides a tie: the lists name what the rule already answers.
+ *
+ * Proof of Ship was retired on 21 December 2026 (founder decision; `docs/rules/PROOF_OF_SHIP.md` POS.A08). The tie route
+ * stays, because HEY's ERC-8004 validator ties an asking agent by the same rule, and so do these codes and their
+ * vocabulary ids (machine rule 10). The window reasons moved to `ship-window-words.ts` and the token-standing reasons to
+ * `token-standing-words.ts`; a word module re-exports nothing, so they are not repeated here.
  *
  * A word module: it imports nothing at run time (`word-modules.test.ts`).
  */
@@ -17,12 +22,12 @@ export const PROOF_OF_SHIP_TIE_KIND_WORDS: Readonly<Record<ProofOfShipTieKind, s
   token_deployer: 'The tracked token’s recorded deployer',
 };
 
-/** The token-standing reasons that withhold a payout tie (`@hey/domain` `tokens/token-standing.ts`). */
-export const TOKEN_STANDING_WITHHELD_REASONS = ['issuer_token', 'site_disclaims_contract', 'site_names_another_contract', 'contested'] as const;
-export type TokenStandingWithheldCode = (typeof TOKEN_STANDING_WITHHELD_REASONS)[number];
-
-/** Why the tie route lists no address (`reason`, present only when `ties` is empty): the first condition that failed. */
-export const PROOF_OF_SHIP_TIE_REASONS = ['no_token', 'token_not_verified', ...TOKEN_STANDING_WITHHELD_REASONS, 'no_tie'] as const;
+/**
+ * Why the tie route lists no address (`reason`, present only when `ties` is empty): the first condition that failed. The
+ * middle four are `TOKEN_STANDING_WITHHELD_REASONS` (`token-standing-words.ts`), written out because a word module
+ * imports nothing at run time; the registry's coverage test holds them a part of this list.
+ */
+export const PROOF_OF_SHIP_TIE_REASONS = ['no_token', 'token_not_verified', 'issuer_token', 'site_disclaims_contract', 'site_names_another_contract', 'contested', 'no_tie'] as const;
 export type ProofOfShipTieReason = (typeof PROOF_OF_SHIP_TIE_REASONS)[number];
 
 export const PROOF_OF_SHIP_TIE_REASON_WORDS: Readonly<Record<ProofOfShipTieReason, string>> = {
@@ -47,22 +52,17 @@ export const PROOF_OF_SHIP_DEPLOYER_TIE_GAP_WORDS: Readonly<Record<ProofOfShipDe
   none_recorded: 'HEY holds no deployer for the page on the token’s chain',
 };
 
-/** Whether the attestation route signs on this host now (`attestation` on the tie route). */
-export const PROOF_OF_SHIP_ATTESTATION_STATES = ['signing', 'paused', 'not_configured'] as const;
+/**
+ * Whether the attestation route signs on this host now (`attestation` on the tie route). Since 21 December 2026 the
+ * route answers only `retired` (additive, machine rule 10): Proof of Ship was retired and HEY signs no attestation. The
+ * three earlier codes stay known so an old answer still reads, and are never sent again.
+ */
+export const PROOF_OF_SHIP_ATTESTATION_STATES = ['signing', 'paused', 'not_configured', 'retired'] as const;
 export type ProofOfShipAttestationState = (typeof PROOF_OF_SHIP_ATTESTATION_STATES)[number];
 
 export const PROOF_OF_SHIP_ATTESTATION_STATE_WORDS: Readonly<Record<ProofOfShipAttestationState, string>> = {
-  signing: 'The attestation route signs on this host',
-  paused: 'The operator has paused attestations',
-  not_configured: 'No attester key is set on this host',
-};
-
-/** Why a window is not measured on the unsigned restatement (`reason` beside a null `ships`). */
-export const PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS = ['window_before_hey_read', 'activity_not_measured'] as const;
-export type ProofOfShipWindowWithheldCode = (typeof PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS)[number];
-
-/** The one sentence each withheld window carries on the public restatement. */
-export const PROOF_OF_SHIP_WINDOW_WITHHELD_SENTENCES: Readonly<Record<ProofOfShipWindowWithheldCode, string>> = {
-  window_before_hey_read: 'Not measured: the window began before HEY first recorded this project, so HEY cannot say what shipped in it.',
-  activity_not_measured: 'Not measured: HEY counted no ship in the window, but it cannot read this project’s building, so it cannot say none shipped.',
+  signing: 'The attestation route signed on this host (before 21 December 2026)',
+  paused: 'The operator had paused attestations (before 21 December 2026)',
+  not_configured: 'No attester key was set on this host (before 21 December 2026)',
+  retired: 'Proof of Ship was retired on 21 December 2026: HEY signs no attestation',
 };

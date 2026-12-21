@@ -96,10 +96,9 @@ import {
   PROOF_OF_SHIP_TIE_KINDS,
   PROOF_OF_SHIP_TIE_REASON_WORDS,
   PROOF_OF_SHIP_TIE_REASONS,
-  PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS,
-  PROOF_OF_SHIP_WINDOW_WITHHELD_SENTENCES,
 } from './proof-of-ship-words';
 import { RECORD_AGE_WITHHELD_REASONS, RECORD_AGE_WITHHELD_WORDS } from './record-age-words';
+import { SHIP_WINDOW_WITHHELD_REASONS, SHIP_WINDOW_WITHHELD_SENTENCES } from './ship-window-words';
 import { RESEARCH_LEVEL_WORDS, VERIFIED_BUILDER_WITHHELD_REASONS, VERIFIED_BUILDER_WITHHELD_WORDS, type ResearchLevelWordsKey } from './research-level-words';
 import {
   ENTRY_EVIDENCE_KIND_WORDS,
@@ -695,7 +694,7 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
   {
     id: 'proof-of-ship-attestation-state',
     title: 'Whether HEY signs attestations now',
-    meaning: 'Sent as `attestation` on Proof of Ship’s tie route, cached up to a minute behind the attestation route’s own answer.',
+    meaning: 'Sent as `attestation` on Proof of Ship’s tie route. Proof of Ship was retired on 21 December 2026: the route answers `retired`, and the earlier codes are never sent again.',
     codes: PROOF_OF_SHIP_ATTESTATION_STATES,
     notKnown: [],
     words: (code) => PROOF_OF_SHIP_ATTESTATION_STATE_WORDS[code as (typeof PROOF_OF_SHIP_ATTESTATION_STATES)[number]] ?? '',
@@ -704,11 +703,11 @@ export const STATE_VOCABULARIES: readonly StateVocabulary[] = [
   },
   {
     id: 'proof-of-ship-window-withheld',
-    title: 'Why a Proof of Ship window is not measured',
-    meaning: 'Sent as `reason` on the unsigned restatement beside a null `ships`: never 0.',
-    codes: PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS,
-    notKnown: PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS,
-    words: (code) => PROOF_OF_SHIP_WINDOW_WITHHELD_SENTENCES[code as (typeof PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS)[number]] ?? '',
+    title: 'Why a window of counted ships is not measured',
+    meaning: 'Sent as `reason` on the unsigned restatement (the ERC-8004 validator’s response URI) beside a null `ships`: never 0.',
+    codes: SHIP_WINDOW_WITHHELD_REASONS,
+    notKnown: SHIP_WINDOW_WITHHELD_REASONS,
+    words: (code) => SHIP_WINDOW_WITHHELD_SENTENCES[code as (typeof SHIP_WINDOW_WITHHELD_REASONS)[number]] ?? '',
     fields: ['ProofOfShipShips.reason'],
     sdkList: 'HEY_PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS',
   },

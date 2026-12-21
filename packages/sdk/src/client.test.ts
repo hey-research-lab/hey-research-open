@@ -168,8 +168,6 @@ describe('HeyClient typed methods', () => {
     await client.builders.list({ filter: 'pons', limit: 50 });
     await client.token.lookup(4663, '0X' + 'A'.repeat(40));
     await client.scanCard(4663, '0x' + 'a'.repeat(40));
-    await client.bounties.list({ status: 'all' });
-    await client.bounties.get('b1');
     await client.reports.weekly.list();
     await client.reports.weekly.get('2026-W37');
     await client.chain({ days: 7 });
@@ -201,8 +199,6 @@ describe('HeyClient typed methods', () => {
       '/api/builders?filter=pons&limit=50',
       `/api/token/4663/0X${'A'.repeat(40)}`,
       `/api/v1/scan?chain=4663&token=0x${'a'.repeat(40)}`,
-      '/api/bounties?status=all',
-      '/api/bounties/b1',
       '/api/reports/weekly',
       '/api/reports/weekly/2026-W37',
       '/api/chain?days=7',
@@ -276,6 +272,22 @@ describe('HeyClient typed methods', () => {
       '/api/signals?limit=2&offset=0',
       '/api/signals?limit=2&offset=2',
     ]);
+  });
+});
+
+describe('retired research bounties (2026-12-21)', () => {
+  it('rejects both bounty methods with 410 FEATURE_RETIRED and makes no request', async () => {
+    const { client, calls } = recording();
+
+    for (const call of [() => client.bounties.list({ status: 'all' }), () => client.bounties.get('b1')]) {
+      const error = await caught(call());
+      expect(error.status).toBe(410);
+      expect(error.code).toBe('http');
+      expect(error.apiCode).toBe('FEATURE_RETIRED');
+      expect(error.message).toBe('Research bounties were retired on 21 December 2026.');
+      expect(error.body).toEqual({ error: { code: 'FEATURE_RETIRED', message: 'This HEY service has been retired.' } });
+    }
+    expect(calls).toEqual([]);
   });
 });
 

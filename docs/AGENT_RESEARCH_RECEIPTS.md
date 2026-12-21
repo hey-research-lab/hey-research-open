@@ -165,7 +165,7 @@ agent's own, under its stated mandate.
   "evidenceCutoff": "2026-09-28T12:25:00Z",
   "thesisSummary": "HEY's own project shows recent ships and a hosted MCP in use; of its documented token utilities some are LIVE and others PLANNED per /api/hey/profile, and the valuation reading is an FDV, not a market cap.",
   "claims": [
-    { "statement": "The profile lists Request Research as LIVE on this deployment.", "kind": "FACT", "evidence": [{ "kind": "external", "url": "https://heyresearch.xyz/api/hey/profile", "retrievedAt": "2026-09-28T12:25:00Z" }] },
+    { "statement": "The profile lists API allowances by holder tier as LIVE on this deployment.", "kind": "FACT", "evidence": [{ "kind": "external", "url": "https://heyresearch.xyz/api/hey/profile", "retrievedAt": "2026-09-28T12:25:00Z" }] },
     { "statement": "HEY recorded a release for its own project this week.", "kind": "FACT", "evidence": [{ "kind": "hey_change_event", "id": "ship:0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e", "revision": 1 }] },
     { "statement": "Planned utilities are not counted as value by this agent.", "kind": "JUDGEMENT", "evidence": [] }
   ],

@@ -106,7 +106,7 @@ to the API's serialiser by a contract test.
 | `buildMarket()` | `GET /api/chain/build-market` |
 | `contractChanges({ days })` | `GET /api/chain/contract-changes` |
 | **The rest** | |
-| `bounties.list({ status, limit })` / `get(id)` | `GET /api/bounties`, `/api/bounties/{id}` |
+| `bounties.list()` / `get(id)` | Deprecated: research bounties were retired on 21 December 2026. Both reject with a `HeyApiError` (410, `FEATURE_RETIRED`) and make no request. |
 | `status()` | `GET /api/status` |
 | `get<T>(path, params)` | any route, with the same headers and errors |
 

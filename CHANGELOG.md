@@ -4,6 +4,10 @@ What changed, and when, for anyone reading the code or building on the API. Date
 change reached production. Older entries are condensed; the private repository keeps the full
 record.
 
+## 2026-12-21
+
+- **Research services retired.** Request Research (free and paid), the research queue, Scout, research bounties, claim bonds and evidence challenges, the advisory funding vote and Proof of Ship were retired on 21 December 2026. Their API routes (`/api/bounties`, `/api/bounties/{id}`, `/api/bounties/{id}/fund`, `/api/projects/{slug}/research-request`, `/api/hey/requests`, `/api/hey/intents`, `/api/hey/bonds`, `/api/v1/proof-of-ship/attestation`) answer 410 with `{"error":{"code":"FEATURE_RETIRED","message":"This HEY service has been retired."}}`; their pages print a short notice, noindex and out of the sitemap. The SDK's `client.bounties` rejects with a `HeyApiError` (410, `FEATURE_RETIRED`) and makes no request. `/api/v1/proof-of-ship/ships` and `/tie` stay for ERC-8004, and `/tie` reads `attestation: "retired"`. `/api/hey/profile` lists the retired utilities as `RETIRED` with `statusReason: feature_retired`. Payouts owed from before that day are still paid from the treasury; no row is deleted and no table is dropped. Nothing replaces these services.
+
 ## 2026-12-01
 
 - **Base, tracked by the same rules (since 28 Nov 2026).** HEY publishes builders on Base beside Robinhood Chain. Each chain is counted on its own: its own Verified Builders, cohorts and Discovery Gap, never added together; Robinhood Chain stays home and every default. A page published only on Base carries its activity status and Build Momentum by the same per-project rules. The API and MCP read Base when asked (`/api/projects?chain=8453`, `/api/changes?chain=8453`, `/api/v1/scan` and `/api/v1/builder` with `chain=8453`, MCP `chainId: 8453`); `catalogue.byChain` lists each chain's own counts; webhooks take `chains`. SDK 0.4.0 and MCP 0.4.0.

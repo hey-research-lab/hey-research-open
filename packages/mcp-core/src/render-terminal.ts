@@ -92,7 +92,7 @@ export function renderCatalysts(calendar: HeyTerminalCatalysts): RenderedParts {
   );
   const scope = calendar.view === 'chain' ? 'Robinhood Chain' : calendar.view === 'following' ? `the ${calendar.projectCount ?? 0} projects this account follows` : `the board ${calendar.board ? quotedName(calendar.board.name) : ''} (${calendar.projectCount ?? 0} projects)`;
   return {
-    body: `HoodLock unlocks for ${scope}, the next ${calendar.windowDays} days. ${calendar.order}\n${items.length > 0 ? items.join('\n') : 'No unlock dated in this window.'}\n\n${calendar.stockTokens.note}\nNot read: ${calendar.notRead.map((entry) => entry.line).join(' ')}`,
+    body: `HoodLock unlocks for ${scope}, the next ${calendar.windowDays} days. ${calendar.order}\n${items.length > 0 ? items.join('\n') : 'No unlock dated in this window.'}\n\n${calendar.stockTokens.note}${calendar.notRead.length > 0 ? `\nNot read: ${calendar.notRead.map((entry) => entry.line).join(' ')}` : ''}`,
     footer: `\nUnlocks: ${shownOf(calendar.unlocksShown, calendar.unlocksTotal, calendar.unlocksMore ?? undefined)}`,
   };
 }

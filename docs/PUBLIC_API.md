@@ -91,20 +91,21 @@ Every public read route answers an error in one envelope:
 | 400 | `invalid_json` | no | a POST body (a receipt, a webhook subscription) is empty or not a JSON object |
 | 400 | `source_required` | no | `/explain?fact=source.counted` was asked without `source=` |
 | 400 | `invalid_event` | no | `/explain?fact=build.change` was given an `event` that is not a change-ledger id (2026-10-20) |
-| 400 | `escrow_not_configured` | no | `/api/v1/proof-of-ship/attestation` was given an escrow contract HEY does not sign for (2026-10-24) |
+| 400 | `escrow_not_configured` | no | `/api/v1/proof-of-ship/attestation` was given an escrow contract HEY did not sign for (2026-10-24 to 2026-12-21; the route is retired) |
 | 401 | `unauthorized` | no | the key is not valid |
 | 401 | `key_required` | no | a keyed-only (bulk) route was called without a key |
 | 403 | `forbidden` | no | the key or account is held, or a partner key is not granted the route's group; `reason` says which |
-| 403 | `builder_not_tied` | no | `/api/v1/proof-of-ship/attestation`: HEY's evidence does not tie the payout `builder` to the project (2026-10-24) |
+| 403 | `builder_not_tied` | no | `/api/v1/proof-of-ship/attestation`: HEY's evidence did not tie the payout `builder` to the project (2026-10-24 to 2026-12-21; the route is retired) |
 | 404 | `not_found` | no | no published record, or no such route |
 | 405 | `method_not_allowed` | no | a read route was sent another method; `allow` names the ones it answers (2026-10-18; before, an empty body) |
+| 410 | `FEATURE_RETIRED` | no | a route of a service HEY retired on 2026-12-21 (research bounties, research requests, bonds, Proof of Ship attestations); the body is exactly `{"error":{"code":"FEATURE_RETIRED","message":"This HEY service has been retired."}}`, with no `requestId` |
 | 413 | `payload_too_large` | no | a bulk answer would exceed 256 KB; ask for fewer |
 | 429 | `rate_limited` | yes | the per-minute bucket is spent; `retryAfterSeconds` and `retry-after` say when |
 | 429 | `quota` | yes | the monthly allowance is spent (or a bulk request would cross it) |
 | 500 | `internal_error` | yes | HEY failed; quote the `requestId` |
 | 503 | `service_unavailable` | yes | the database was busy for a moment (a timeout or a held lock); `retryAfterSeconds` and `retry-after` say when to ask again (2026-09-30) |
-| 503 | `not_configured` | yes | `/api/v1/proof-of-ship/attestation` on a host where the attester key is not set (2026-10-24); it answers once the operator sets it |
-| 503 | `paused` | yes | `/api/v1/proof-of-ship/attestation` while the operator has paused attestations (2026-10-25) |
+| 503 | `not_configured` | yes | `/api/v1/proof-of-ship/attestation` on a host where the attester key was not set (2026-10-24 to 2026-12-21; the route is retired) |
+| 503 | `paused` | yes | `/api/v1/proof-of-ship/attestation` while the operator had paused attestations (2026-10-25 to 2026-12-21; the route is retired) |
 
 The three 400 codes `invalid_evidence_id`, `invalid_cursor` and `invalid_json` were answered long before
 they were in this table; they were added on 2026-10-18, and `api-error-table.test.ts` now fails the build when
@@ -1074,64 +1075,41 @@ provider call, `Cache-Control: public, max-age=300`. A signed state is evidence 
 verdict, and decides nothing on HEY. HEY signs from an admin's command only, never from this route, and delivers a
 signed state to x402fi as `{ "message": {…}, "signature": "0x…" }`.
 
-## `GET /api/v1/proof-of-ship/attestation?slug=&builder=&since=&until=&escrow=` (2026-10-24)
+## `GET /api/v1/proof-of-ship/attestation` (2026-10-24; retired 2026-12-21)
 
-A signed restatement of the ships HEY counts as building for one published project in one window, for the
-open-source `ShipEscrow` contract (`hey-open-ecosystem/proof-of-ship`), which pays a bounty to its builder only when
-HEY attests the project shipped after the bounty opened. Additive; the same public access rule as every read; in the
-`partner_cards` route group.
+**Retired on 21 December 2026**, with Proof of Ship. The route answers every method with `410` and
+`{"error":{"code":"FEATURE_RETIRED","message":"This HEY service has been retired."}}`; HEY signs no ship-count
+attestation any more. From 24 October to 21 December 2026 it signed, as EIP-712 typed data, how many of a published
+project's ships HEY counted in a bounty's window, for the open-source `ShipEscrow` contracts on Robinhood Chain and
+NEAR. Those escrows are independent contracts: bounties already paid stay paid, and a funder reclaims an unclaimed
+bounty on the escrow itself, by its own refund rules. The codes it answered (`escrow_not_configured`,
+`builder_not_tied`, `not_configured`, `paused`) are never sent by it again.
 
-```http
-GET /api/v1/proof-of-ship/attestation?slug=loom&builder=0x…&since=1790812800&escrow=0x…
-```
+### The counted window and the builder tie
 
-| Parameter | |
-|---|---|
-| `slug` | the bounty's project slug: the page's current HEY slug (`heyresearch.xyz/project/<slug>`), or an old slug that redirects to it (2026-10-24 full audit). It must already be the lower-case HEY slug (`^[a-z0-9][a-z0-9-]{0,127}$`, no surrounding spaces); anything else answers `400 invalid_parameter`, never a tidied copy — HEY signs over the exact bytes the escrow hashed (2026-10-25) |
-| `builder` | the bounty's payout address; must be tied to the project (below) |
-| `since` | window start, unix seconds — the bounty's `start`; at most 400 days back |
-| `until` | window end, unix seconds; optional, defaults to `issuedAt` and is never later than it |
-| `escrow` | the escrow the signature is for: a Robinhood Chain ShipEscrow contract, `0x` and 40 hex characters (the EIP-712 `verifyingContract`), or — since 2026-11-03 — `near:<account id>`, a NEAR mainnet escrow account (`hey-open-ecosystem/proof-of-ship-near`), the account id exactly as NEAR writes it (lower-case, NEAR's account-id rules, never a testnet account; anything else is `400 invalid_parameter`, never a tidied copy). Either must be one HEY signs for |
-
-```json
-{
-  "attestation": { "project": "0x23ac…", "builder": "0x…", "since": 1790812800, "until": 1792497545, "ships": 2, "evidence": "0x1b00…", "issuedAt": 1792497545 },
-  "signature": "0x…",
-  "signer": "0x…",
-  "domain": { "name": "HEY Proof of Ship", "version": "1", "chainId": 4663, "verifyingContract": "0x…" },
-  "escrow": "0x…",
-  "escrowKind": "evm",
-  "digest": "0x…",
-  "typedData": { "types": { "EIP712Domain": [ … ], "Ships": [ … ] }, "primaryType": "Ships", "domain": { … }, "message": { … } },
-  "slug": "loom",
-  "currentSlug": "loom",
-  "builderTie": "wallet_claim",
-  "evidenceIds": ["ship:…", "ship:…"],
-  "evidenceUrls": ["https://heyresearch.xyz/evidence/ship:…", "https://heyresearch.xyz/evidence/ship:…"],
-  "definition": "These are the ships HEY counts as building for this project in the window — …"
-}
-```
+What the attestation counted, and whom it tied, stay unchanged for `/api/v1/proof-of-ship/ships`, `/tie` and HEY's
+ERC-8004 validation answers (below):
 
 - **What is counted:** the project's ship events that count as building by the one definition activity status, the
   timeline and `/explain` read — approved, standing, this project's own, of a building type, corroborated
   (`SOURCE_LINKED` or better; a self-reported update never counts), a repository's release day, a prerelease week, a
   code week or a deploy run counted once — narrowed by the window only: the ship is dated inside `[since, until]` (both
-  ends included), HEY first recorded it inside `[since, until]` too (a ship already on HEY's record before the bounty
+  ends included), HEY first recorded it inside `[since, until]` too (a ship already on HEY's record before the window
   opened never counts for it, and since the 2026-10-24 full audit neither does one HEY first read after `until` — work
-  pushed during the escrow's claim grace and dated back by a commit's author date or a feed's own date is not work
-  before the deadline; there is no ingestion allowance), and a code week (`CODE_ACTIVITY`, keyed on its last commit's
+  dated back by a commit's author date or a feed's own date is not work before the window's end; there is no ingestion
+  allowance), and a code week (`CODE_ACTIVITY`, keyed on its last commit's
   UTC ISO week) counts only when that whole week lies inside the window: it starts at or after `since` and has ended by
   `until` (2026-10-31: a week still running could be counted and then move past `until` as later commits landed).
 - **One a day of each kind (2026-10-24 full audit):** at most one counted ship of each kind per UTC day of HEY's first
   record — a GitHub release (any repository), a contract deployment or upgrade, a code week, and every other counted
   entry (a feed, changelog or site entry, a moderator-verified update) — the first one HEY recorded standing for it.
   Releases a day per repository, deploy runs 61 seconds apart or a poll's worth of changelog entries would otherwise
-  each be a payable ship. `evidenceIds` lists exactly the ships counted. This narrows the attestation only; activity
-  status and every score count as before.
+  each be a counted ship. `evidenceIds` lists exactly the ships counted. This narrows the window's count only;
+  activity status and every score count as before.
 - **At the window's end:** the release-day, prerelease-week, code-week and deploy-run keepers keep a group's newest
   row before the window applies, so a group whose kept row is dated after `until` does not count, even for its rows
   inside the window. It under-counts at the edge, never over.
-- **Whom HEY signs for:** the `builder` must be tied to the project by evidence HEY already holds, and only two ties
+- **The builder tie:** an address is tied to the project only by evidence HEY already holds, and only two ties
   qualify — `wallet_claim`, the signer of a verified wallet-signature claim on the project made for its current
   tracked token (the claim's proof names that chain and contract; a claim signed for a token the page no longer
   tracks ties nothing); or `token_deployer`, the deployer HEY recorded for the project's tracked token (never an
@@ -1140,75 +1118,13 @@ GET /api/v1/proof-of-ship/attestation?slug=loom&builder=0x…&since=1790812800&e
   a Robinhood Stock Token, not disowned by the project's own site, not passed over by the site for another contract,
   and not contested by a lookalike page of the same name and ticker whose own site names a different contract — a
   wallet signature verifies a token ahead of what the site says, so these are read on their own. Nothing else, and
-  never a tie inferred from transfers. Otherwise `403 builder_not_tied` (the refusal never repeats the address). The
-  answer names the tie in `builderTie`.
-- **What is signed:** EIP-712 typed data, primary type
-  `Ships(bytes32 project,address builder,uint64 since,uint64 until,uint32 ships,bytes32 evidence,uint64 issuedAt)`,
-  exactly the contract's `SHIPS_TYPEHASH`. `project = keccak256(utf8(slug))`;
-  `evidence = keccak256(utf8(evidenceIds.join(",")))` with the ids sorted ascending; times are integer seconds.
-  `issuedAt` is HEY's clock less 60 seconds — the contract refuses an `issuedAt` ahead of the block, and the route never
-  asks the chain — and `until` is never later than it. The contract accepts an attestation for at most one day after
-  `issuedAt`, so ask close to claiming. `ships` may be 0.
-- **A NEAR escrow (2026-11-03, NEAR HACKATHON):** with `escrow=near:<account id>`, for an account listed in
-  `HEY_SHIP_NEAR_ESCROWS`, HEY signs the same `Ships` struct over the same counted set, for the same tied `builder` (an
-  EVM address: the NEAR escrow recovers the attester with ecrecover and pays the builder's address as the bounty names
-  it), with the same key, pause and limits, under the domain the NEAR escrow fixes:
-  `EIP712Domain(string name,string version,uint256 chainId,bytes32 salt)` with `name` "HEY Proof of Ship", `version`
-  "1", `chainId` 397 (NEAR mainnet) and `salt = keccak256(utf8(account id))`. A NEAR account has no 20-byte address to
-  stand as `verifyingContract`, so the salt names the escrow: a signature for the Robinhood Chain escrow (chain 4663,
-  a `verifyingContract`, a different domain type) never verifies on a NEAR escrow, nor one NEAR escrow's on another's.
-  An unlisted NEAR account answers `400 escrow_not_configured`, like an unknown contract.
-
-  ```json
-  {
-    "domain": { "name": "HEY Proof of Ship", "version": "1", "chainId": 397, "salt": "0x693e…854b" },
-    "escrow": "near:proof-of-ship.hey-research.near",
-    "escrowKind": "near",
-    "digest": "0x60dc…e91a",
-    "typedData": {
-      "types": {
-        "EIP712Domain": [
-          { "name": "name", "type": "string" }, { "name": "version", "type": "string" },
-          { "name": "chainId", "type": "uint256" }, { "name": "salt", "type": "bytes32" }
-        ],
-        "Ships": [
-          { "name": "project", "type": "bytes32" }, { "name": "builder", "type": "address" },
-          { "name": "since", "type": "uint64" }, { "name": "until", "type": "uint64" },
-          { "name": "ships", "type": "uint32" }, { "name": "evidence", "type": "bytes32" },
-          { "name": "issuedAt", "type": "uint64" }
-        ]
-      },
-      "primaryType": "Ships",
-      "domain": { "name": "HEY Proof of Ship", "version": "1", "chainId": 397, "salt": "0x693e…854b" },
-      "message": { "project": "0x23ac…", "builder": "0x…", "since": 1790812800, "until": 1792497600, "ships": 2, "evidence": "0x1b00…", "issuedAt": 1792497605 }
-    }
-  }
-  ```
-
-  Every other field (`attestation`, `signature`, `signer`, `builderTie`, `evidenceIds`, …) is as above. `escrow`,
-  `escrowKind`, `digest` and `typedData` are additive and present for a Robinhood Chain escrow too (`escrowKind: "evm"`,
-  `types.EIP712Domain` with `address verifyingContract`). The hourly release watch reads the Robinhood Chain escrows
-  only.
-- **A renamed page:** the escrow keys a bounty on `keccak256(slug)` for good, while HEY renames pages. An old slug
-  that redirects to a published page answers for that page: HEY signs over the slug as asked (the bounty's) and returns
-  the page's `currentSlug`.
-- **Check it yourself:** every id in `evidenceIds` opens its receipt at `evidenceUrls` (and `/api/evidence/{id}`), and
-  hashing them as above gives `attestation.evidence`. `signer` is the address the escrow was deployed with.
-- **Refusals:** `400 invalid_parameter` (a malformed slug, builder, window or escrow; `since` after `until`, after
-  `issuedAt` or more than 400 days back), `400 escrow_not_configured` (an escrow HEY does not sign for), `403
-  builder_not_tied`, `404 not_found` (no published page answers to the slug, by its current slug or an old one that
-  redirects to it; a slug that is one page's current slug while its redirect names another is refused too),
-  `503 not_configured` (the host has no attester key), `503 paused`. `cache-control: no-store`; no provider call.
-- **What it is not:** a signature is what HEY counted, never that a project is good, safe or worth funding. HEY holds no
-  funds and earns nothing from a bounty, stores nothing about the payout address, and the attestation changes nothing
-  on HEY — no status, score, badge or order.
-
+  never a tie inferred from transfers.
 ## `GET /api/v1/proof-of-ship/tie?slug=` (2026-11-02)
 
-The payout addresses HEY would sign an attestation for, for one published project, right now — so a funder fills in
-a bounty's `builder` with an address the escrow can pay, instead of pasting one HEY can never sign for (a bounty with
-an untied payout address can only be refunded after its deadline). Additive; the same public access rule as the
-attestation; in the `partner_cards` route group.
+The addresses HEY ties to one published project, right now, by the builder tie (above). Built for Proof of Ship's
+payout address (retired 21 December 2026); it stays because HEY's ERC-8004 validation answers an agent only when the
+agent is one of these ties, and `/developers/agents` names it as the check. Additive; the same public access rule as
+every read; in the `partner_cards` route group.
 
 ```http
 GET /api/v1/proof-of-ship/tie?slug=predict-fwa
@@ -1227,35 +1143,28 @@ GET /api/v1/proof-of-ship/tie?slug=predict-fwa
 ```
 
 - **The same rule, not a second one:** HEY puts each candidate — the deployer recorded for the project's tracked
-  token, and the signer of each verified wallet-signature claim on the project — through the attestation's own tie
-  (above, "Whom HEY signs for"), and lists only what it ties, with the `kind` the attestation would answer in
-  `builderTie`. Every listed `address` is accepted as `builder` by `/api/v1/proof-of-ship/attestation` for the same
-  slug at the same moment, for a Robinhood Chain escrow (`escrow=0x…`) and a NEAR one (`escrow=near:<account id>`)
-  alike — the tie does not depend on the escrow; an address not listed answers `403 builder_not_tied` there. Addresses are checksummed, as
-  the attestation's `attestation.builder`, sorted by address.
+  token, and the signer of each verified wallet-signature claim on the project — through the builder tie (above), and
+  lists only what it ties, with its `kind`. Addresses are checksummed and sorted by address.
 - **None:** `payable: false`, `ties: []` and `reason`, the first condition that failed: `no_token` (the page tracks no
   token), `token_not_verified`, `issuer_token`, `site_disclaims_contract`, `site_names_another_contract`, `contested`
-  (the token is not held as the project's own, by the attestation's reader), or `no_tie` (no candidate ties — a claim
+  (the token is not held as the project's own, by the tie's reader), or `no_tie` (no candidate ties — a claim
   for another token, a claim proved only as a Pons fee recipient, a launch service, or a deployer HEY has not measured
   as no serial launcher). Unknown is never a tie.
-- **The slug:** read exactly as the attestation reads it — the lower-case HEY slug as given (anything else is
+- **The slug:** the lower-case HEY slug as given (anything else is
   `400 invalid_parameter`), an old slug that redirects to a published page answers with `currentSlug`, and a slug that
   is one page's current slug while its redirect names another, or no published page's, is `404 not_found`.
-- **While paused:** the route signs nothing, so it answers while the operator has paused attestations and adds
-  `attestationsPaused: true`; the attestation itself answers `503 paused` until they resume.
-- **Whether HEY signs now (2026-11-09, additive):** `attestation` is `signing`, `paused` or `not_configured` — the
-  attestation route's own order: a host with no attester key is `not_configured` (the attestation answers
-  `503 not_configured`) whatever the pause says, else the pause decides. `payable: true` means an address is tied, not
-  that HEY signs for it now; read `attestation` for that. A payable answer never carries `reason`.
+- **`attestation` (2026-11-09, additive):** since 21 December 2026 always `retired` — HEY signs no attestation
+  (before, `signing`, `paused` or `not_configured`, never sent again). `attestationsPaused` is no longer sent.
+  `payable: true` means an address is tied. A payable answer never carries `reason`.
 - **What it is not:** `cache-control: public, max-age=60`; no provider call; nothing stored. An address here is one
-  project's payout tie, never a profile, never compared across projects, never ranked, and it decides nothing on HEY.
+  project's builder tie, never a profile, never compared across projects, never ranked, and it decides nothing on HEY.
 
 ## `GET /api/v1/proof-of-ship/ships?slug=&since=&until=` (2026-11-02)
 
-The same count the attestation signs, unsigned and with no payout address: the ships HEY counts as building for one
-published project in one closed window. It is the `responseURI` of HEY's ERC-8004 validation responses (below), so
-anyone can read what a response restated. Additive; the same public access rule as the attestation; in the
-`partner_cards` route group.
+The counted window (above), unsigned and with no address: the ships HEY counts as building for one published project
+in one closed window. It is the permanent `responseURI` of HEY's ERC-8004 validation responses (below), so anyone can
+read what a response restated. Additive; the same public access rule as every read; in the `partner_cards` route
+group.
 
 ```http
 GET /api/v1/proof-of-ship/ships?slug=predict-fwa&since=1793491200&until=1794096000
@@ -1275,11 +1184,11 @@ GET /api/v1/proof-of-ship/ships?slug=predict-fwa&since=1793491200&until=17940960
 }
 ```
 
-- **Counted:** exactly `countedShipsInWindow`, the attestation's rule (`definition` states it). `evidenceHash` is
-  keccak256 of the sorted evidence ids joined by commas — the attestation's `evidence` field, and the `responseHash` of
-  a validation response.
+- **Counted:** exactly `countedShipsInWindow`, the counted window above (`definition` states it). `evidenceHash` is
+  keccak256 of the sorted evidence ids joined by commas — the `responseHash` of a validation response (and, until
+  21 December 2026, the retired attestation's `evidence` field).
 - **Only a closed window:** `until` not after now and at most 400 days after `since` (`400 invalid_parameter`
-  otherwise): a running window's count still moves. The slug is read as the attestation reads it (`404 not_found`).
+  otherwise): a running window's count still moves. The slug is read as `/tie` reads it (`404 not_found`).
 - **Not measured, never 0 (2026-11-03):** a window HEY cannot measure answers 200 with `ships`, `evidenceIds`,
   `evidenceUrls` and `evidenceHash` all `null`, a `reason` and a one-sentence `reasonText`:
   `window_before_hey_read` — the window began before HEY first recorded the project, whatever it counts; or
@@ -1298,7 +1207,7 @@ both (and on Ethereum, where HEY reads requests and never answers). HEY's valida
 
 - **The asking agent must be tied to the project (2026-11-03):** HEY answers only when the agent's owner in the ERC-8004
   Identity Registry on the request's chain (`ownerOf(agentId)`), or the wallet the agent declared there
-  (`getAgentWallet(agentId)`), is one of the project's Proof of Ship payout ties — the signer of a verified
+  (`getAgentWallet(agentId)`), is one of the project's builder ties — the signer of a verified
   wallet-signature claim for its tracked token, or that token's recorded deployer
   (`/api/v1/proof-of-ship/tie?slug=` lists them). The agent is read from the registry's own record of the request when
   HEY decides, and nothing about it is stored. An untied agent's request is declined (`agent_not_tied`) at no cost to
@@ -2076,16 +1985,16 @@ the valuation with its kind or the reason it is withheld, `market_status`, and l
 columns: `published_at`, `date_precision`, a code week's `week_start`/`week_end` and
 `what_changed`, `event_type`, `title`, `verification`, `source_url`, `evidence_id`/`evidence_url`.
 
-## `GET /api/bounties` and `GET /api/bounties/{id}` (2026-09-13)
+## `GET /api/bounties` and `GET /api/bounties/{id}` (2026-09-13; retired 2026-12-21)
 
-Open and awarded research bounties, read-only. `status=open|awarded|all`, `limit` ≤ 50. Each
-item carries the title, kind, scope and the evidence a submission must show, the project it is
-about, the reward (`hey`, `heyBaseUnits`, `tier`, `targetUsd`, and the `quote` it was fixed at),
-and `claim` (`holdersOnlyUntil`, `openToAll`, `claimed`, `claimedBy`, `expiresAt`). The response also carries
-`rules`: reading is open to anyone; claiming is a wallet sign-in and a click on the bounty page
-(holders of a HEY tier first, then anyone); evidence is public links; a HEY moderator reviews; the
-reward is paid to the claimant's linked wallet. **There is no claim, submit or pay endpoint**, on
-purpose. When the research economy is closed the list answers `open: false` and no items.
+**Retired on 21 December 2026**, with research bounties. `/api/bounties`, `/api/bounties/{id}` and
+`/api/bounties/{id}/fund` answer every method with `410` and
+`{"error":{"code":"FEATURE_RETIRED","message":"This HEY service has been retired."}}`. Until then they listed open and
+awarded research bounties, read-only. No bounty can be posted, funded or claimed any more; payouts awarded before the
+retirement are still paid and recorded in the treasury ledger. The SDK's `client.bounties` stays as a deprecated stub
+that rejects with the same 410 and sends no request. The same day `/api/projects/{slug}/research-request`,
+`/api/hey/requests`, `/api/hey/intents` and `/api/hey/bonds` (Request Research, its quotes and bonds) began answering
+the same 410.
 
 ## `GET /api/projects/{slug}/market` (2026-09-13)
 
@@ -2916,8 +2825,10 @@ curl -s https://heyresearch.xyz/api/a2a -H 'content-type: application/json' -H '
 - `utility` — every documented use, each `LIVE`, `PLANNED`, `RETIRED` or `UNKNOWN` with a
   `statusReason`, the gate that decides it (`decidedBy`), an effective date only when HEY holds one
   as data, and a doc link. The status is computed from the same gates the product opens on
-  (`isBountiesOpen`, `isApiKeysOpen`, the console settings …); a setting HEY could not read is
-  `UNKNOWN`, never a default;
+  (`isApiKeysOpen`, the console settings …); a setting HEY could not read is `UNKNOWN`, never a default.
+  The uses retired on 21 December 2026 (`request_research`, `holder_price_discount`, `research_bounties`,
+  `claim_bonds`, `funding_vote`, `evidence_challenges`) keep their ids and read `RETIRED`, `statusReason`
+  `feature_retired`, effective `2026-12-21`; no gate reopens them;
 - `risksAndUnknowns` — what HEY does not know or holds only partly: a withheld or FDV valuation, a
   stale reading, every coverage gap, an unread supply or treasury.
 

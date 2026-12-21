@@ -198,6 +198,15 @@ function changeParams(query: HeyChangesQuery): QueryParams {
  * One value as one path segment (2026-10-25): always percent-encoded, so a `/`, `?` or `#` inside it stays
  * inside the segment.
  */
+/**
+ * The error a retired HEY service's method rejects with (21 December 2026): the same status and code the API answers
+ * there (410, `FEATURE_RETIRED`), built here so the call makes no request.
+ */
+function retiredFeatureError(service: string): HeyApiError {
+  const body = { error: { code: 'FEATURE_RETIRED', message: 'This HEY service has been retired.' } };
+  return new HeyApiError(`${service} were retired on 21 December 2026.`, { status: 410, code: 'http', apiCode: 'FEATURE_RETIRED', body });
+}
+
 function pathSegment(value: string): string {
   return encodeURIComponent(value);
 }
@@ -728,11 +737,16 @@ export class HeyClient {
 
   /* ---------------------------------------------------------------- the rest */
 
+  /**
+   * @deprecated Research bounties were retired on 21 December 2026, and `/api/bounties` answers 410 `FEATURE_RETIRED`.
+   * Both methods reject at once with a `HeyApiError` (status 410, `apiCode` `FEATURE_RETIRED`) and make no request.
+   * They stay so code written against an earlier version fails with a reason, never a type error.
+   */
   readonly bounties = {
-    /** `GET /api/bounties`. Read-only: claiming is a wallet sign-in on the site. */
-    list: (query: HeyBountiesQuery = {}): Promise<HeyBountyPage> => this.get('/api/bounties', query),
-    /** `GET /api/bounties/{id}`. */
-    get: (id: string): Promise<HeyBountyDetail> => this.get(`/api/bounties/${pathSegment(id)}`),
+    /** @deprecated Retired on 21 December 2026: rejects with a `HeyApiError` (410, `FEATURE_RETIRED`), no request. */
+    list: (_query: HeyBountiesQuery = {}): Promise<HeyBountyPage> => Promise.reject(retiredFeatureError('Research bounties')),
+    /** @deprecated Retired on 21 December 2026: rejects with a `HeyApiError` (410, `FEATURE_RETIRED`), no request. */
+    get: (_id: string): Promise<HeyBountyDetail> => Promise.reject(retiredFeatureError('Research bounties')),
   };
 
   /** `GET /api/chain/accelerating`: builders whose meaningful shipping is accelerating, by the project page's own rule. */

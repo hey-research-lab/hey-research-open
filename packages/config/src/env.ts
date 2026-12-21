@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 import { CHAIN_REGISTRY, chainById, hostCanReadChain, hostCanShowChain, type ChainSettings } from './chains';
 import { ROBINHOOD_CHAIN_ID } from './constants';
-import { isNearMainnetAccountId } from './near-account';
 import { isUrl, URL_MESSAGE, zod3Issues, ZOD_MESSAGES } from './zod-messages';
 
 const DEFAULT_APP_URL = 'http://localhost:3000';
@@ -21,8 +20,6 @@ const DEFAULT_JOB_CONCURRENCY = 6;
 const DEFAULT_JOB_CLAIM_LIMIT = 24;
 /** PRD V4 section 35: new market discovery every 5-10 minutes. */
 const DEFAULT_DISCOVERY_INTERVAL_MS = 10 * 60_000;
-/** M13: opening price of one research request, in whole HEY. */
-const DEFAULT_REQUEST_RESEARCH_HEY = 1000;
 
 /**
  * Raw `.env` values arrive as strings or `undefined`, and an empty string means
@@ -317,45 +314,6 @@ export const serverEnvSchema = z
     }),
 
     /*
-     * Proof of Ship (2026-10-24, founder ruling; CLAUDE.md "Proof of Ship"; docs/PUBLIC_API.md). HEY signs, as
-     * EIP-712, how many of a project's ships it counts as building in a window, for the open-source ShipEscrow
-     * contract to release a bounty on. Off unless the key is set; web only.
-     *
-     *  - HEY_SHIP_ATTESTER_KEY: the attester's private key, 0x and 64 hex characters. Secret: never logged, never
-     *    returned, never sent to a browser; a malformed value is refused at boot without quoting it.
-     *  - HEY_SHIP_ESCROW_ADDRESSES: the escrow contracts HEY signs for, comma-separated (the EIP-712 domain's
-     *    verifyingContract). An escrow not listed is refused, so a signature never verifies on a contract HEY did not name.
-     *  - HEY_SHIP_NEAR_ESCROWS (2026-11-03, founder "ok buat idea tu", NEAR HACKATHON): the NEAR mainnet escrow accounts
-     *    HEY signs for (`escrow=near:<account id>`), comma-separated, each a NEAR account id as NEAR's rules write it
-     *    (`isNearMainnetAccountId`: lower-case, never a testnet account). Empty means none. Never lower-cased for the
-     *    operator: the EIP-712 domain's salt hashes the account id's exact bytes, so a misspelt entry is refused at boot.
-     */
-    proofOfShip: z.object({
-      attesterKey: optionalString.pipe(
-        z
-          .string()
-          .regex(/^0x[0-9a-fA-F]{64}$/, 'HEY_SHIP_ATTESTER_KEY must be 0x followed by 64 hex characters')
-          .optional(),
-      ),
-      escrowAddresses: optionalString
-        .transform((value) =>
-          (value ?? '')
-            .split(',')
-            .map((entry) => entry.trim().toLowerCase())
-            .filter(Boolean),
-        )
-        .refine((list) => list.every((entry) => /^0x[0-9a-f]{40}$/.test(entry)), 'HEY_SHIP_ESCROW_ADDRESSES is a comma-separated list of 0x addresses (40 hex characters each)'),
-      nearEscrows: optionalString
-        .transform((value) =>
-          (value ?? '')
-            .split(',')
-            .map((entry) => entry.trim())
-            .filter(Boolean),
-        )
-        .refine((list) => list.every(isNearMainnetAccountId), 'HEY_SHIP_NEAR_ESCROWS is a comma-separated list of NEAR mainnet account ids (lower-case, as NEAR writes them; no near: prefix, no testnet account)'),
-    }),
-
-    /*
      * HEY as an ERC-8004 validator (2026-11-02, founder approval; CLAUDE.md growth rule 10, amended). HEY answers
      * `hey-ship-claim` validation requests on Robinhood Chain and Base from its counted ships. Off by default:
      *
@@ -452,8 +410,8 @@ export const serverEnvSchema = z
      *  - HEY_PAY_SECRET (web + worker): at least 32 characters. Seals a signed payment authorization while it waits for
      *    settlement (cleared once settled or failed) and keys the digest that makes one authorization one payment. Never
      *    logged, never returned.
-     *  - HEY_PAY_GAS_KEY: the gas wallet's private key, 0x and 64 hex characters, its own key — never the Proof of Ship,
-     *    validator or review key. Worker only. It holds only gas; it never receives a payment. Secret: never logged,
+     *  - HEY_PAY_GAS_KEY: the gas wallet's private key, 0x and 64 hex characters, its own key — never the validator
+     *    or review key. Worker only. It holds only gas; it never receives a payment. Secret: never logged,
      *    never returned, never in a fixture; a malformed value is refused at boot without quoting it.
      *  - HEY_PAY_RECEIVER_BASE / HEY_PAY_RECEIVER_ROBINHOOD (web + worker): HEY's receiver on each chain (one HEY address for now, a 2-of-3 Safe later: PAY.A04), where every
      *    payment settles. A chain with no receiver is not offered; with neither, pay does not start.
@@ -702,10 +660,6 @@ export const serverEnvSchema = z
         ponsDexConfigId: optionalString
           .transform((value) => (value === undefined ? null : Number(value)))
           .pipe(z.number().int().nonnegative().nullable()),
-        /** First utility. Off until the token is live and the integration is verified. */
-        requestResearchEnabled: optionalString
-          .transform((value) => value === 'true')
-          .pipe(z.boolean()),
         /**
          * WalletConnect Cloud project id — a public identifier shipped to the
          * browser, not a secret. Without it no wallet UI is rendered at all.
@@ -721,15 +675,13 @@ export const serverEnvSchema = z
           .pipe(z.boolean()),
         /*
          * Later utilities, one flag per phase so each is switched on on its own.
-         * A flag alone opens nothing: bounties, the vote, early access, API keys
-         * and bonds are each read through their `is*Open` helper below, which
-         * also requires a live token (and a treasury, where money is held).
+         * A flag alone opens nothing: early access and API keys are each read
+         * through their `is*Open` helper below, which also requires a live
+         * token. (Request Research, bounties, bonds, the vote, Scout staking
+         * and evidence challenges were retired on 21 December 2026; their
+         * flags are gone and setting one opens nothing.)
          * The domain layer's `earlyAccessFor` repeats the same live-token check.
          */
-        /** Research bounties (M13-B). */
-        bountiesEnabled: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
-        /** The monthly research-funding vote (M13-D). */
-        holderVoteEnabled: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
         /** Early access to approved research notes for tiers that carry it (M13-F). */
         earlyAccessEnabled: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
         /**
@@ -779,29 +731,11 @@ export const serverEnvSchema = z
         boardsEnabled: optionalString.transform((value) => value !== 'false').pipe(z.boolean()),
         /** Research Desks (2026-09-30): the public view of a board its owner published, at /desk/{slug}. On unless "false"; off answers 404 and hides publishing. */
         desksEnabled: optionalString.transform((value) => value !== 'false').pipe(z.boolean()),
-        /** Bonds behind claims (M13-C): Scout claim, owner update, project submission. */
-        bondsEnabled: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
         /** Blocks a receipt must be buried under before a payment counts (M13-B). */
         paymentConfirmations: optionalString.pipe(
           z.coerce.number<string | undefined>().int().min(0).max(10_000).prefault('30'),
         ),
-        /**
-         * Reserved, refusal-only (2026-10-24 full audit, frontend-17): Scout staking and evidence challenges are
-         * designed, not built (M13 economy §22). No code reads these two; they exist so that setting either to
-         * "true" fails validation below instead of being silently ignored, and the $HEY profile names the second
-         * as what keeps challenges off. Remove them only together with that refusal.
-         */
-        scoutStakingEnabled: optionalString
-          .transform((value) => value === 'true')
-          .pipe(z.boolean()),
-        evidenceChallengesEnabled: optionalString
-          .transform((value) => value === 'true')
-          .pipe(z.boolean()),
         apiCreditsEnabled: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
-        /** Price of one research request in whole HEY; adjustable, never on-chain. */
-        requestResearchHeyAmount: numberWithDefault(DEFAULT_REQUEST_RESEARCH_HEY).pipe(
-          z.number().positive(),
-        ),
       })
       .superRefine((hey, context) => {
         // A live token without an address, or an address without a live token,
@@ -820,36 +754,6 @@ export const serverEnvSchema = z
             message: 'HEY_TOKEN_ADDRESS must stay empty while HEY_TOKEN_STATUS=prelaunch',
           });
         }
-        if (hey.requestResearchEnabled && hey.status !== 'live') {
-          context.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['requestResearchEnabled'],
-            message: 'HEY_REQUEST_RESEARCH_ENABLED needs HEY_TOKEN_STATUS=live',
-          });
-        }
-        if (hey.requestResearchEnabled && hey.treasuryAddress === null) {
-          context.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['treasuryAddress'],
-            message:
-              'HEY_REQUEST_RESEARCH_ENABLED needs HEY_TREASURY_ADDRESS (the payment recipient)',
-          });
-        }
-        // Bounties (M13-B) move real money: only with a live token and a treasury.
-        if (hey.bountiesEnabled && (hey.status !== 'live' || hey.treasuryAddress === null)) {
-          context.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['bountiesEnabled'],
-            message: 'HEY_BOUNTIES_ENABLED needs HEY_TOKEN_STATUS=live and HEY_TREASURY_ADDRESS',
-          });
-        }
-        if (hey.holderVoteEnabled && hey.status !== 'live') {
-          context.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['holderVoteEnabled'],
-            message: 'HEY_HOLDER_VOTE_ENABLED needs HEY_TOKEN_STATUS=live',
-          });
-        }
         if (hey.earlyAccessEnabled && hey.status !== 'live') {
           context.addIssue({
             code: z.ZodIssueCode.custom,
@@ -863,33 +767,6 @@ export const serverEnvSchema = z
             path: ['apiCreditsEnabled'],
             message: 'HEY_API_CREDITS_ENABLED needs HEY_TOKEN_STATUS=live',
           });
-        }
-        if (hey.bondsEnabled && (hey.status !== 'live' || hey.treasuryAddress === null)) {
-          context.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['bondsEnabled'],
-            message: 'HEY_BONDS_ENABLED needs HEY_TOKEN_STATUS=live and HEY_TREASURY_ADDRESS',
-          });
-        }
-        for (const [flag, path, key] of [
-          [hey.scoutStakingEnabled, 'scoutStakingEnabled', 'HEY_SCOUT_STAKING_ENABLED'],
-          [
-            hey.evidenceChallengesEnabled,
-            'evidenceChallengesEnabled',
-            'HEY_EVIDENCE_CHALLENGES_ENABLED',
-          ],
-        ] as const) {
-          // Designed, not built (M13 economy §22). A flag that is on with nothing
-          // behind it would advertise a utility that does not exist.
-          if (flag) {
-            // The path is the flag's own (2026-09-15). It read `bountiesEnabled`
-            // for both, so the issue named a variable the operator had not set.
-            context.addIssue({
-              code: z.ZodIssueCode.custom,
-              path: [path],
-              message: `${key} has no implementation in this release and must stay false`,
-            });
-          }
         }
       }),
 
@@ -1307,11 +1184,6 @@ function shapeEnv(raw: RawEnv) {
       swapEnabled: raw.UNISWAP_SWAP_ENABLED,
       apiKey: raw.UNISWAP_API_KEY,
     },
-    proofOfShip: {
-      attesterKey: raw.HEY_SHIP_ATTESTER_KEY,
-      escrowAddresses: raw.HEY_SHIP_ESCROW_ADDRESSES,
-      nearEscrows: raw.HEY_SHIP_NEAR_ESCROWS,
-    },
     erc8004Validator: {
       enabled: raw.HEY_ERC8004_VALIDATOR_ENABLED,
       key: raw.HEY_ERC8004_VALIDATOR_KEY,
@@ -1394,13 +1266,9 @@ function shapeEnv(raw: RawEnv) {
       creatorTaxBps: raw.HEY_CREATOR_TAX_BPS,
       ponsLaunchConfigId: raw.HEY_PONS_LAUNCH_CONFIG_ID,
       ponsDexConfigId: raw.HEY_PONS_DEX_CONFIG_ID,
-      requestResearchEnabled: raw.HEY_REQUEST_RESEARCH_ENABLED,
-      requestResearchHeyAmount: raw.REQUEST_RESEARCH_HEY_AMOUNT,
       walletConnectProjectId: raw.WALLETCONNECT_PROJECT_ID,
       walletPreviewEnabled: raw.HEY_WALLET_PREVIEW_ENABLED,
-      bountiesEnabled: raw.HEY_BOUNTIES_ENABLED,
       paymentConfirmations: raw.HEY_PAYMENT_CONFIRMATIONS,
-      bondsEnabled: raw.HEY_BONDS_ENABLED,
       earlyAccessEnabled: raw.HEY_EARLY_ACCESS_ENABLED,
       terminalBetaEnabled: raw.HEY_TERMINAL_BETA_ENABLED,
       marketIntegrityExposure: raw.HEY_MARKET_INTEGRITY,
@@ -1412,9 +1280,6 @@ function shapeEnv(raw: RawEnv) {
       alertsEnabled: raw.HEY_ALERTS_ENABLED,
       boardsEnabled: raw.HEY_BOARDS_ENABLED,
       desksEnabled: raw.HEY_DESKS_ENABLED,
-      holderVoteEnabled: raw.HEY_HOLDER_VOTE_ENABLED,
-      scoutStakingEnabled: raw.HEY_SCOUT_STAKING_ENABLED,
-      evidenceChallengesEnabled: raw.HEY_EVIDENCE_CHALLENGES_ENABLED,
       apiCreditsEnabled: raw.HEY_API_CREDITS_ENABLED,
     },
     mail: {
@@ -1503,9 +1368,6 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'uniswap.enabled': 'UNISWAP_ENABLED',
   'uniswap.swapEnabled': 'UNISWAP_SWAP_ENABLED',
   'uniswap.apiKey': 'UNISWAP_API_KEY',
-  'proofOfShip.attesterKey': 'HEY_SHIP_ATTESTER_KEY',
-  'proofOfShip.escrowAddresses': 'HEY_SHIP_ESCROW_ADDRESSES',
-  'proofOfShip.nearEscrows': 'HEY_SHIP_NEAR_ESCROWS',
   'erc8004Validator.enabled': 'HEY_ERC8004_VALIDATOR_ENABLED',
   'erc8004Validator.key': 'HEY_ERC8004_VALIDATOR_KEY',
   'erc8004Validator.address': 'HEY_ERC8004_VALIDATOR_ADDRESS',
@@ -1563,13 +1425,9 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'hey.creatorTaxBps': 'HEY_CREATOR_TAX_BPS',
   'hey.ponsLaunchConfigId': 'HEY_PONS_LAUNCH_CONFIG_ID',
   'hey.ponsDexConfigId': 'HEY_PONS_DEX_CONFIG_ID',
-  'hey.requestResearchEnabled': 'HEY_REQUEST_RESEARCH_ENABLED',
-  'hey.requestResearchHeyAmount': 'REQUEST_RESEARCH_HEY_AMOUNT',
   'hey.walletConnectProjectId': 'WALLETCONNECT_PROJECT_ID',
   'hey.walletPreviewEnabled': 'HEY_WALLET_PREVIEW_ENABLED',
-  'hey.bountiesEnabled': 'HEY_BOUNTIES_ENABLED',
   'hey.paymentConfirmations': 'HEY_PAYMENT_CONFIRMATIONS',
-  'hey.bondsEnabled': 'HEY_BONDS_ENABLED',
   'hey.earlyAccessEnabled': 'HEY_EARLY_ACCESS_ENABLED',
   'hey.terminalBetaEnabled': 'HEY_TERMINAL_BETA_ENABLED',
   'hey.marketIntegrityExposure': 'HEY_MARKET_INTEGRITY',
@@ -1581,9 +1439,6 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'hey.alertsEnabled': 'HEY_ALERTS_ENABLED',
   'hey.boardsEnabled': 'HEY_BOARDS_ENABLED',
   'hey.desksEnabled': 'HEY_DESKS_ENABLED',
-  'hey.holderVoteEnabled': 'HEY_HOLDER_VOTE_ENABLED',
-  'hey.scoutStakingEnabled': 'HEY_SCOUT_STAKING_ENABLED',
-  'hey.evidenceChallengesEnabled': 'HEY_EVIDENCE_CHALLENGES_ENABLED',
   'hey.apiCreditsEnabled': 'HEY_API_CREDITS_ENABLED',
   'mail.enabled': 'HEY_MAIL_ENABLED',
   'mail.apiKey': 'RESEND_API_KEY',
@@ -1701,14 +1556,6 @@ export function isGithubAppConfigured(env: ServerEnv): boolean {
   return Boolean(env.githubApp.appId && env.githubApp.slug && env.githubApp.privateKey && env.githubApp.webhookSecret);
 }
 
-/**
- * Whether a Proof of Ship attester key is set on this host (2026-11-09): its presence only, for a surface that says
- * whether HEY signs (the tie route, the public page, the console) and never holds the key itself.
- */
-export function isProofOfShipAttesterConfigured(env: ServerEnv): boolean {
-  return Boolean(env.proofOfShip.attesterKey);
-}
-
 /** The opt-in README badge pull request: the app configured and the founder's flag on. Off by default. */
 export function isGithubAppBadgePrEnabled(env: ServerEnv): boolean {
   return isGithubAppConfigured(env) && env.githubApp.badgePrEnabled;
@@ -1787,21 +1634,6 @@ export function isAiEnabled(env: ServerEnv): boolean {
   return env.ai.provider !== 'disabled' && env.ai.dailyBudgetUsd > 0 && Boolean(env.ai.apiKey);
 }
 
-/** Bounties are open: the flag, a live token, and a treasury to pay from (M13-B). */
-export function isBountiesOpen(env: ServerEnv): boolean {
-  return (
-    env.hey.bountiesEnabled &&
-    env.hey.status === 'live' &&
-    env.hey.tokenAddress !== null &&
-    env.hey.treasuryAddress !== null
-  );
-}
-
-/** The vote is open to run: the flag and a live token (M13-D). */
-export function isHolderVoteOpen(env: ServerEnv): boolean {
-  return env.hey.holderVoteEnabled && env.hey.status === 'live' && env.hey.tokenAddress !== null;
-}
-
 /** Early access is open: the flag and a live token (M13-F). */
 export function isEarlyAccessOpen(env: ServerEnv): boolean {
   return env.hey.earlyAccessEnabled && env.hey.status === 'live';
@@ -1810,16 +1642,6 @@ export function isEarlyAccessOpen(env: ServerEnv): boolean {
 /** API keys are open: the flag and a live token (M13-E). */
 export function isApiKeysOpen(env: ServerEnv): boolean {
   return env.hey.apiCreditsEnabled && env.hey.status === 'live' && env.hey.tokenAddress !== null;
-}
-
-/** Bonds are open: the flag, a live token, and a treasury to hold them (M13-C). */
-export function isBondsOpen(env: ServerEnv): boolean {
-  return (
-    env.hey.bondsEnabled &&
-    env.hey.status === 'live' &&
-    env.hey.tokenAddress !== null &&
-    env.hey.treasuryAddress !== null
-  );
 }
 
 /**

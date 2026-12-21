@@ -6,6 +6,24 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 
 ## Unreleased
 
+### Deprecated (retired HEY services; 2026-12-21)
+
+Research bounties, the research queue, Scout, bonds, funding votes and Proof of Ship were retired on 21 December 2026.
+
+- `client.bounties.list()` and `client.bounties.get(id)` are deprecated. Both now reject at once with a `HeyApiError`
+  (`status` 410, `code` `http`, `apiCode` `FEATURE_RETIRED`, the API's own body) and make no request: `/api/bounties`
+  answers 410 `FEATURE_RETIRED`. They stay so code written against an earlier version fails with a reason, never a type
+  error. `HeyBounty`, `HeyBountyRules`, `HeyBountyPage`, `HeyBountyDetail` and `HeyBountiesQuery` are kept and marked
+  `@deprecated`.
+- `/api/v1/proof-of-ship/tie` and `/api/v1/proof-of-ship/ships` keep serving HEY's ERC-8004 validation answers after
+  Proof of Ship's retirement, unchanged, so `HEY_PROOF_OF_SHIP_TIE_KINDS`, `HEY_PROOF_OF_SHIP_TIE_REASONS`,
+  `HEY_PROOF_OF_SHIP_DEPLOYER_TIE_GAPS` and `HEY_PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS` keep their names and are not
+  deprecated: they describe live fields.
+- `HEY_PROOF_OF_SHIP_ATTESTATION_STATES` is deprecated and gains `retired`, the only value the tie route's
+  `attestation` now carries (additive; the earlier codes are never sent again, and `attestationsPaused` is no longer
+  sent). `/api/v1/proof-of-ship/attestation` answers 410 `FEATURE_RETIRED` for every method.
+- `HeyTokenProfile.receipts` is unchanged: it counts what happened before the retirement.
+
 ## 0.7.0 — 2026-12-20
 
 ### Added (record age, own accounts gone, the archive's copy; 2026-12-14)

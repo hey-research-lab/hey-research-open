@@ -26,6 +26,8 @@
     "./precision-words": "./src/precision-words.ts",
     "./api-words": "./src/api-words.ts",
     "./proof-of-ship-words": "./src/proof-of-ship-words.ts",
+    "./ship-window-words": "./src/ship-window-words.ts",
+    "./token-standing-words": "./src/token-standing-words.ts",
     "./market-integrity-words": "./src/market-integrity-words.ts",
     "./context-reason-words": "./src/context-reason-words.ts",
     "./record-age-words": "./src/record-age-words.ts",

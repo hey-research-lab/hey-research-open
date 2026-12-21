@@ -122,7 +122,7 @@ const catalysts: HeyTerminalCatalysts = {
   unlocksTotal: 1,
   unlocksMore: null,
   stockTokens: { included: false, note: 'Stock Token multiplier changes are on the Terminal’s calendar page only.' },
-  notRead: [{ kind: 'proof_of_ship', line: 'Proof of Ship bounty windows are not on this calendar.' }],
+  notRead: [],
   order: 'By date alone.',
 };
 
@@ -265,7 +265,8 @@ describe('the holder tools’ text (render-terminal)', () => {
     const { body, footer } = renderCatalysts(catalysts);
     expect(body).toContain('Receipt: lock:4663:7');
     expect(body).toContain('Stock Token multiplier changes are on the Terminal’s calendar page only.');
-    expect(body).toContain('Proof of Ship bounty windows are not on this calendar.');
+    expect(body).not.toContain('Not read:');
+    expect(body).not.toMatch(/Proof of Ship/);
     expect(footer).toContain('Showing all 1.');
   });
 });

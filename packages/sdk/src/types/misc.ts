@@ -249,7 +249,10 @@ export type HeyWeeklyV4Hooks = {
 
 /* ---------------------------------------------------------------- bounties */
 
-/** A research bounty as `/api/bounties` lists it. Read-only: claiming is a wallet sign-in on the site. */
+/**
+ * A research bounty as `/api/bounties` listed it.
+ * @deprecated Research bounties were retired on 21 December 2026; `/api/bounties` answers 410 `FEATURE_RETIRED`.
+ */
 export type HeyBounty = {
   id: string;
   url: string;
@@ -284,10 +287,16 @@ export type HeyBounty = {
   awardedAt?: string;
 };
 
-/** The claim rules, in words, so an assistant describes a bounty the way the page does. */
+/**
+ * The claim rules, in words, as the bounty page gave them.
+ * @deprecated Research bounties were retired on 21 December 2026.
+ */
 export type HeyBountyRules = { read: string; claim: string; review: string; reward: string };
 
-/** `GET /api/bounties`: `open: false` when the research economy is closed, and then the list is empty by type. */
+/**
+ * `GET /api/bounties` as it answered before the retirement: `open: false` when the research economy was closed.
+ * @deprecated Research bounties were retired on 21 December 2026; the route answers 410 `FEATURE_RETIRED`.
+ */
 export type HeyBountyPage =
   | { open: false; items: []; rules: HeyBountyRules; disclaimer: string }
   | {
@@ -299,7 +308,10 @@ export type HeyBountyPage =
       disclaimer: string;
     };
 
-/** `GET /api/bounties/{id}`: one bounty, the same shape as a list row. */
+/**
+ * `GET /api/bounties/{id}` as it answered before the retirement.
+ * @deprecated Research bounties were retired on 21 December 2026; the route answers 410 `FEATURE_RETIRED`.
+ */
 export type HeyBountyDetail = { item: HeyBounty; rules: HeyBountyRules; disclaimer: string };
 
 /* ------------------------------------------------------------------ status */
@@ -399,7 +411,10 @@ export type HeyBuildersQuery = {
   offset?: number;
 };
 
-/** `GET /api/bounties`: default is open and awarded. */
+/**
+ * `GET /api/bounties`'s query, kept for the deprecated `bounties.list`.
+ * @deprecated Research bounties were retired on 21 December 2026.
+ */
 export type HeyBountiesQuery = {
   status?: 'open' | 'awarded' | 'all';
   /** 1–50; default 50. */

@@ -56,15 +56,11 @@ latest change that is a market or lock event says so, and its link opens that ev
 | ![Builder Radar](docs/screenshots/builders.png) | ![Signals](docs/screenshots/signals.png) |
 
 <details>
-<summary>More surfaces: Pulse, Ships, Scout, Bounties, Developers, Methodology, mobile</summary>
+<summary>More surfaces: Pulse, Ships, Developers, Methodology, mobile</summary>
 
 | Pulse — the chain, day by day | Ships — what landed |
 | --- | --- |
 | ![Pulse](docs/screenshots/pulse.png) | ![Ships](docs/screenshots/ships.png) |
-
-| Scout — earn by finding evidence | Bounties — set in dollars, paid in HEY |
-| --- | --- |
-| ![Scout](docs/screenshots/scout.png) | ![Bounties](docs/screenshots/bounties.png) |
 
 | Developers | Methodology — every rule, stated |
 | --- | --- |
@@ -209,7 +205,8 @@ reviewed, reversible command (`pnpm data:duplicate-listings`, dry run by default
 points to the project's page. An open research bounty whose fact HEY has since verified by other
 evidence is no longer listed as open and cannot be claimed; the hourly sweep closes the
 treasury-funded ones nobody handed in work for (logged, reversible, no money moves), and handed-in
-work waiting more than seven days is flagged for review.
+work waiting more than seven days is flagged for review. Research bounties were retired on 21 December
+2026, so none is open any more.
 
 ## Use the API
 
@@ -518,6 +515,16 @@ a FACT either cites typed evidence ids or names a basis no evidence id can cite 
 reading, a usage reading, HEY's own registry record, a field of the canonical read, the change
 ledger or a coverage state. A FACT with neither is never published as a FACT.
 
+## Research services retired (2026-12-21)
+
+Request Research (free and paid), the research queue, Scout, research bounties, claim bonds and
+evidence challenges, the advisory funding vote and Proof of Ship were retired on 21 December 2026.
+Their API routes answer 410 with `{"error":{"code":"FEATURE_RETIRED","message":"This HEY service has been retired."}}`
+and their pages print a short notice; the SDK's `bounties` client rejects with the same code and
+makes no request. Discovery, the API, MCP, SDK, the Terminal, security reviews, HEY Pay, research
+notes (editorial, with no credit) and ERC-8004 stay. Payouts already owed are still paid from the
+treasury, and nothing recorded before that day is deleted.
+
 ## Fourteen languages (2026-12-20)
 
 Japanese, Korean, French, German, Russian, Turkish and Thai join the first seven languages, at `/ja`, `/ko`, `/fr`,
@@ -615,6 +622,10 @@ reads, never "none" about the token. [heyresearch.xyz/passport](https://heyresea
 and how a protocol on Robinhood Chain joins.
 
 ## Proof of Ship (2026-10-24)
+
+> Proof of Ship was retired on 21 December 2026: the attestation endpoint answers 410 `FEATURE_RETIRED` and HEY
+> signs nothing. The counted window and the builder tie it read are kept for ERC-8004
+> (`/api/v1/proof-of-ship/ships` and `/tie`). The text below is the record of what it was.
 
 HEY can sign what it counts. `GET /api/v1/proof-of-ship/attestation?slug=&builder=&since=&until=&escrow=` answers how
 many of a published project's ships HEY counts as building in a window — by the same rule as its activity status, and
@@ -1014,7 +1025,7 @@ figures in `catalogue`, scoped and dated, beside the unchanged `verifiedBuilders
 
 - **Building is not price.** Market cap, liquidity and volume are context and filters. Nothing in
   `packages/scoring` reads a price or a balance; a neutrality test fails the build if it ever does.
-- **Paying changes nothing organic.** Bounties, sponsorships, claims and `$HEY` holdings never move
+- **Paying changes nothing organic.** Sponsorships, claims and `$HEY` holdings never move
   a rank, a status or a score.
 - **No wallet analytics.** No PnL, no smart-money or whale labels, no wallet profiles, no clustering
   presented as a claim about people, no copy-trading. The schema guard fails the build on the words.
@@ -1073,18 +1084,21 @@ The full rules, with the thresholds they use, are on [the methodology page](http
 
 ## `$HEY`, briefly
 
-`$HEY` (`0xB33eb16782776b4D738c0Fd643577cb0284Db610` on Robinhood Chain) pays for evidence:
-research bounties set in dollars and paid in HEY, claim bonds, and priority on research requests.
-Holding changes what a reader pays, when they see new research and how much API the lab serves
-them; $HEY worth at least $500 at the time of HEY's daily balance check, valued at HEY's own
-market reading, also opens the Research Terminal beta — kept while it stays at $450 or more, with
+`$HEY` (`0xB33eb16782776b4D738c0Fd643577cb0284Db610` on Robinhood Chain) pays for access and for
+HEY's paid services. Holding changes how much API the lab serves a reader; $HEY worth at least $500
+at the time of HEY's daily balance check, valued at HEY's own market reading, also opens the Research Terminal beta — kept while it stays at $450 or more, with
 one day of grace and a warning below that. It never buys a rank, a status or a score.
 
-The 2% creator tax paid to the treasury is spent in three equal parts: research bounties,
-infrastructure and data, platform operations — never a buyback. HEY's ledger records the HEY its
-research economy moves, with each transaction; the creator tax arrives in ETH and is not recorded
-there yet, so no monthly statement has been published. The advisory research-funding vote runs in
-rounds the founder opens by hand; none has been opened yet (2026-10-03).
+HEY's policy splits the 2% creator tax paid to the treasury in three equal parts: infrastructure and
+data, platform operations, and a third unallocated since research bounties were retired — never a
+buyback. HEY's ledger records the HEY it handles, with each transaction; the creator tax is not
+recorded there yet, so no monthly statement has been published.
+
+Request Research, the research queue, Scout, research bounties, claim bonds, evidence challenges,
+the advisory funding vote and Proof of Ship were retired on 21 December 2026. Their routes answer
+410 `FEATURE_RETIRED` or print a short notice; nothing replaces them, and no reward or paid priority
+stands in their place. Payouts owed from before that day are still paid, and every row already
+recorded stays.
 
 ## How this repository is produced
 

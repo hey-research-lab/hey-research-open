@@ -65,7 +65,7 @@ describe('one chain-id constant (I15)', () => {
   });
 
   it('catches the shapes it guards', () => {
-    expect(CHAIN_LITERAL_DEFINITION.test('export const PROOF_OF_SHIP_CHAIN_ID = 4663;')).toBe(true);
+    expect(CHAIN_LITERAL_DEFINITION.test('export const HOME_LANE_CHAIN_ID = 4663;')).toBe(true);
     expect(CHAIN_LITERAL_DEFINITION.test('const CHAIN: number = 4663;')).toBe(true);
     expect(CHAIN_LITERAL_DEFINITION.test('const CHAIN = 46630;')).toBe(false);
     expect(CHAIN_LITERAL_DEFINITION.test('const CHAIN = ROBINHOOD_CHAIN_ID;')).toBe(false);

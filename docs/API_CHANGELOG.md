@@ -13,11 +13,38 @@ own. Changes before 2026-10-16 are dated where they happened, in the reference.
 
 The TypeScript SDK keeps its own changelog in its package; its entries are summarised here.
 
-## 2026-12-21 — The OpenAPI document and the discovery files say what the routes answer
+## 2026-12-21 — Retired research services answer 410; the OpenAPI document and the discovery files say what the routes answer
+
+### Removed
+
+- Request Research, the public research queue, Scout, research bounties, bonds, research funding votes and Proof of
+  Ship were retired on 21 December 2026. Their endpoints keep their paths and answer every method with HTTP `410` and
+  `{"error":{"code":"FEATURE_RETIRED","message":"This HEY service has been retired."}}`, creating nothing:
+  - `GET /api/bounties`, `GET /api/bounties/{id}` and `POST /api/bounties/{id}/fund`;
+  - `/api/projects/{slug}/research-request`, `/api/hey/requests`, `/api/hey/intents` and `/api/hey/bonds`;
+  - `GET /api/v1/proof-of-ship/attestation`: HEY signs no ship-count attestation any more.
+- They leave the OpenAPI document, `/llms.txt`, the agent guide and `/developers`. A payout already owed for a research
+  bounty is still paid and recorded in the treasury ledger; it has no public route.
+
+### Deprecated
+
+- SDK: `client.bounties.list()` and `client.bounties.get(id)` reject at once with a `HeyApiError` (`status` 410, `code`
+  `http`, `apiCode` `FEATURE_RETIRED`) and send no request; the bounty types are kept and marked `@deprecated` (SDK
+  changelog, Unreleased). `HEY_PROOF_OF_SHIP_ATTESTATION_STATES` is deprecated.
+
+### Changed
+
+- `GET /api/v1/proof-of-ship/tie` answers `attestation: "retired"` (an added code; the earlier codes are not sent again)
+  and no longer sends `attestationsPaused`. The tie itself, its kinds, reasons and gaps are unchanged.
+  `GET /api/v1/proof-of-ship/ships` is unchanged: it stays the permanent `responseURI` of HEY's ERC-8004 validation
+  responses.
+- `GET /api/hey/profile` keeps every utility id. The retired uses (`request_research`, `holder_price_discount`,
+  `research_bounties`, `claim_bonds`, `funding_vote`, `evidence_challenges`) read `status: "RETIRED"` with
+  `statusReason: "feature_retired"` and `effectiveDate: "2026-12-21"`.
 
 ### Fixed
 
-- Documentation only; no route answers differently. `/api/token/{chainId}/{address}`, `/api/token/{chainId}` and
+- Documentation only; these routes answer as before. `/api/token/{chainId}/{address}`, `/api/token/{chainId}` and
   `/api/contracts/{chainId}/{address}` declared `chainId` as `4663` alone and said another chain is a 400, while since
   2026-12-02 they answer every chain the machine surfaces read where HEY indexes it now (Base 8453, Ethereum 1, BNB Smart
   Chain 56, Elysium 99901, as the 2026-12-11 entry says). The path parameter now lists those chains, read from the one

@@ -138,7 +138,8 @@ heyresearch.xyz does, so its hosted `tools/list` names fourteen (corrected 2026-
 lists every event HEY stands behind with its id, its time as precisely as HEY knows it, and its
 words with the reading dates and sources; there, `get_changes` also accepts the
 `market_integrity` domain and the `market_integrity.event` type (2026-09-27).
-`list_bounties` was dropped: bounties are not research, and they stay in the API and the SDK.
+`list_bounties` was dropped: bounties are not research. Research bounties were retired on 21 December 2026; the API
+answers `410 FEATURE_RETIRED` and the SDK keeps `client.bounties` only as a deprecated stub.
 
 ### The holder tools (2026-11-27): a Research Terminal account's key
 

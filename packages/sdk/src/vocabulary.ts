@@ -260,19 +260,28 @@ export const HEY_SOURCE_TERMS_WITHHELD_REASONS: readonly string[] = ['source_ter
  */
 export const HEY_RECORD_AGE_WITHHELD_REASONS: readonly string[] = ['no_counted_ship'];
 
-/** What ties a Proof of Ship payout address (`ties[].kind`). */
+/*
+ * The `HEY_PROOF_OF_SHIP_*` lists keep their names (2026-12-21): `/api/v1/proof-of-ship/tie` and `/ships` keep serving
+ * HEY's ERC-8004 validation answers after Proof of Ship's retirement on 21 December 2026, so these lists describe live fields.
+ */
+
+/** What ties an address to a project (`ties[].kind` on the tie route). */
 export const HEY_PROOF_OF_SHIP_TIE_KINDS: readonly string[] = ['wallet_claim', 'token_deployer'];
 
-/** Why Proof of Ship lists no payout address (`reason` on the tie route). */
+/** Why the tie route lists no address (`reason`). */
 export const HEY_PROOF_OF_SHIP_TIE_REASONS: readonly string[] = ['no_token', 'token_not_verified', 'issuer_token', 'site_disclaims_contract', 'site_names_another_contract', 'contested', 'no_tie'];
 
 /** Why the token deployer ties nothing (`deployerTie` beside `reason: no_tie`). */
 export const HEY_PROOF_OF_SHIP_DEPLOYER_TIE_GAPS: readonly string[] = ['not_measured', 'serial_launcher', 'shared', 'other_token', 'none_recorded'];
 
-/** Whether HEY signs Proof of Ship attestations now (`attestation` on the tie route). */
-export const HEY_PROOF_OF_SHIP_ATTESTATION_STATES: readonly string[] = ['signing', 'paused', 'not_configured'];
+/**
+ * Whether HEY signs Proof of Ship attestations (`attestation` on the tie route). Since 21 December 2026 the route
+ * answers `retired` only: Proof of Ship was retired and HEY signs no attestation. The earlier codes are never sent again.
+ * @deprecated Proof of Ship attestations were retired on 21 December 2026; the field only ever reads `retired` now.
+ */
+export const HEY_PROOF_OF_SHIP_ATTESTATION_STATES: readonly string[] = ['signing', 'paused', 'not_configured', 'retired'];
 
-/** Why a Proof of Ship window is not measured (`reason` beside a null `ships`). */
+/** Why a window of counted ships is not measured (`reason` beside a null `ships` on the ships route). */
 export const HEY_PROOF_OF_SHIP_WINDOW_WITHHELD_REASONS: readonly string[] = ['window_before_hey_read', 'activity_not_measured'];
 
 /** How far the tracked token market fell (`HeyMarketIntegrity.marketIntegrity.collapse`). */

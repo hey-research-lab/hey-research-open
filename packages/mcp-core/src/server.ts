@@ -1270,7 +1270,7 @@ export function createHeyMcpServer(client: HeyClient, now?: () => Date, options:
         {
           ...describe('terminal_catalysts', [
             'Research Terminal accounts only. HoodLock unlocks ahead in the next 30, 90 or 365 days (default 90), from the locker’s own record, for Robinhood Chain, the projects the account follows or one of its research boards.',
-            'By date alone, each with how HEY knows it and its receipt; an unlock date is when supply may move, never that it will. Stock Token multiplier changes stay on the Terminal’s calendar page, and Proof of Ship bounty windows are not read.',
+            'By date alone, each with how HEY knows it and its receipt; an unlock date is when supply may move, never that it will. Stock Token multiplier changes stay on the Terminal’s calendar page.',
           ]),
           inputSchema: {
             view: z.enum(['chain', 'following', 'board']).optional().describe('Default chain.'),
