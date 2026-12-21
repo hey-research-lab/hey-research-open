@@ -148,13 +148,58 @@ export type TimelineWords = {
   evidenceFor: (title: ReactNode) => ReactNode;
   earlierShips: (count: number) => string;
   hideEarlierShips: string;
+  /* Multi-language phase 3 (2026-12-21): the rest of the timeline's own words. */
+  /** "3d ago". */
+  relativeTime: (date: Date, now?: Date) => string;
+  /** "GitHub release" (`shipKindLabel`). */
+  shipKind: (ship: { eventType: string; sourceKind?: string | null | undefined }) => string;
+  /** "Self-reported" (`formatVerification`). */
+  verification: (status: string) => string;
+  /** "Links a commit" (`formatEntryEvidence`); undefined with no reading. */
+  entryEvidence: (entryLinks: { links: readonly { kind: string }[] } | null | undefined) => { label: string; help: string } | undefined;
+  /** A code week's title in the reader's words; any other title as it is. */
+  title: (title: string) => string;
+  /** A folded run's line ("4 releases in acme/app on 18 Dec"). */
+  runLine: (run: TimelineRun) => string;
+  runShowAll: (count: number, kind: TimelineRun['kind']) => string;
+  runHide: (kind: TimelineRun['kind']) => string;
+  quietLine: (count: number) => string;
+  quietNewest: (age: string) => string;
+  quietShowAll: (count: number) => string;
+  quietHide: string;
+  howReadWeek: string;
+  highlights: CodeWeekHighlightsWords;
+  summary: ShipSummaryWords;
 };
+
+/** `CodeWeekHighlights`' own words. */
+export type CodeWeekHighlightsWords = { label: string };
+/** `ShipSummary`'s own words. */
+export type ShipSummaryWords = { showAll: string; showLess: string };
+
+export const CODE_WEEK_HIGHLIGHTS_WORDS_EN: CodeWeekHighlightsWords = { label: 'What changed, in the repository’s own words:' };
+export const SHIP_SUMMARY_WORDS_EN: ShipSummaryWords = { showAll: 'Show all', showLess: 'Show less' };
 
 export const TIMELINE_WORDS_EN: TimelineWords = {
   viewEvidence: 'View evidence',
   evidenceFor: (title) => <>: {title} (opens in a new tab)</>,
   earlierShips: (count) => `Earlier ships (${count})`,
   hideEarlierShips: 'Hide earlier ships',
+  relativeTime: (date, now) => formatRelativeTime(date, now),
+  shipKind: (ship) => shipKindLabel(ship),
+  verification: (status) => formatVerification(status),
+  entryEvidence: (entryLinks) => formatEntryEvidence(entryLinks),
+  title: (title) => title,
+  runLine: (run) => run.line,
+  runShowAll: (count, kind) => `Show all ${count} ${kind === 'deploy_run' ? 'contracts' : 'releases'}`,
+  runHide: (kind) => `Hide the ${kind === 'deploy_run' ? 'contracts' : 'releases'}`,
+  quietLine: (count) => `${count} code weeks of maintenance or automation only — not counted as building`,
+  quietNewest: (age) => `newest ${age}`,
+  quietShowAll: (count) => `Show the ${count} weeks`,
+  quietHide: 'Hide the weeks',
+  howReadWeek: 'How HEY read this week',
+  highlights: CODE_WEEK_HIGHLIGHTS_WORDS_EN,
+  summary: SHIP_SUMMARY_WORDS_EN,
 };
 
 export function BuildTimeline({
@@ -259,24 +304,21 @@ function TimelineBreakEntry({ entry }: { entry: TimelineBreak }) {
 function TimelineRunEntry({ run, now, action, words = TIMELINE_WORDS_EN }: { run: TimelineRun; now?: Date | undefined; action?: ((item: TimelineItem) => ReactNode) | undefined; words?: TimelineWords }) {
   const newest = run.items[0];
   if (!newest) return null;
-  const noun = run.kind === 'deploy_run' ? 'contracts' : 'releases';
   return (
     <li className="relative pl-6 last:[&>span:nth-child(2)]:hidden" data-testid="timeline-run" data-run-kind={run.kind}>
       <TimelineMarks />
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <h3 className="text-sm font-medium break-words">{emailSafe(run.line)}</h3>
+        <h3 className="text-sm font-medium break-words">{emailSafe(words.runLine(run))}</h3>
         <time dateTime={newest.publishedAt.toISOString()} className="text-xs text-hey-secondary">
-          {formatRelativeTime(newest.publishedAt, now)}
+          {words.relativeTime(newest.publishedAt, now)}
         </time>
       </div>
-      <p className="mt-1 text-xs text-hey-secondary">{shipKindLabel(newest)}</p>
+      <p className="mt-1 text-xs text-hey-secondary">{words.shipKind(newest)}</p>
       <TimelineChains chains={run.chains} tags={run.tags} />
       <details className="group mt-2" data-testid="timeline-run-details">
         <summary className="inline-flex min-h-6 cursor-pointer list-none items-center text-sm text-hey-secondary underline decoration-hey-border-strong underline-offset-4 marker:hidden hover:text-hey-ink [&::-webkit-details-marker]:hidden">
-          <span className="group-open:hidden">
-            Show all {run.items.length} {noun}
-          </span>
-          <span className="hidden group-open:inline">Hide the {noun}</span>
+          <span className="group-open:hidden">{words.runShowAll(run.items.length, run.kind)}</span>
+          <span className="hidden group-open:inline">{words.runHide(run.kind)}</span>
         </summary>
         <ol className="relative mt-4 space-y-5">
           {run.items.map((item) => (
@@ -299,16 +341,16 @@ function TimelineQuietEntry({ quiet, now, action, words = TIMELINE_WORDS_EN }: {
     <li className="relative pl-6 last:[&>span:nth-child(2)]:hidden" data-testid="timeline-not-counted">
       <TimelineMarks />
       <p className="text-sm text-hey-secondary">
-        {quiet.items.length} code weeks of maintenance or automation only — not counted as building
+        {words.quietLine(quiet.items.length)}
         <span aria-hidden="true"> · </span>
         <time dateTime={newest.publishedAt.toISOString()} className="text-xs">
-          newest {formatRelativeTime(newest.publishedAt, now)}
+          {words.quietNewest(words.relativeTime(newest.publishedAt, now))}
         </time>
       </p>
       <details className="group mt-2">
         <summary className="inline-flex min-h-6 cursor-pointer list-none items-center text-sm text-hey-secondary underline decoration-hey-border-strong underline-offset-4 marker:hidden hover:text-hey-ink [&::-webkit-details-marker]:hidden">
-          <span className="group-open:hidden">Show the {quiet.items.length} weeks</span>
-          <span className="hidden group-open:inline">Hide the weeks</span>
+          <span className="group-open:hidden">{words.quietShowAll(quiet.items.length)}</span>
+          <span className="hidden group-open:inline">{words.quietHide}</span>
         </summary>
         <ol className="relative mt-4 space-y-5">
           {quiet.items.map((item) => (
@@ -324,8 +366,15 @@ function TimelineQuietEntry({ quiet, now, action, words = TIMELINE_WORDS_EN }: {
  * " · Links a commit" or " · Project’s own word" after a ship's verification words (2026-11-29), with what it means as
  * its title; nothing when HEY holds no reading. Plain text, no colour of its own.
  */
-export function EntryEvidenceWords({ entryLinks }: { entryLinks?: { links: readonly { kind: string }[] } | null | undefined }) {
-  const words = formatEntryEvidence(entryLinks);
+export function EntryEvidenceWords({
+  entryLinks,
+  words: wordsOf = formatEntryEvidence,
+}: {
+  entryLinks?: { links: readonly { kind: string }[] } | null | undefined;
+  /** The words in the reader's language (`TimelineWords.entryEvidence`); absent, the English. */
+  words?: TimelineWords['entryEvidence'];
+}) {
+  const words = wordsOf(entryLinks);
   if (!words) return null;
   return (
     <>
@@ -349,7 +398,7 @@ function TimelineEntry({ item, now, action, words = TIMELINE_WORDS_EN }: { item:
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         {/* Release notes arrive as Markdown; the timeline shows the words (QA sweep 2026-09-04). */}
         <h3 className={cn('text-sm font-medium break-words', item.muted ? 'text-hey-secondary' : undefined)}>
-          {emailSafe(shortenHexInText(plainText(item.title)))}
+          {emailSafe(shortenHexInText(plainText(words.title(item.title))))}
           {/* A space in the text, not only a margin (UI-15): "15 commitsowner/repo" read run together. */}
           {item.repo ? ' ' : null}
           {item.repo ? (
@@ -359,16 +408,16 @@ function TimelineEntry({ item, now, action, words = TIMELINE_WORDS_EN }: { item:
           ) : null}
         </h3>
         <time dateTime={item.publishedAt.toISOString()} className="text-xs text-hey-secondary">
-          {formatRelativeTime(item.publishedAt, now)}
+          {words.relativeTime(item.publishedAt, now)}
         </time>
       </div>
 
       <p className="mt-1 text-xs text-hey-secondary">
-        {shipKindLabel(item)}
+        {words.shipKind(item)}
         <span aria-hidden="true"> · </span>
         {/* Evidence quality is always visible, never implied. */}
-        <span>{formatVerification(item.verificationStatus)}</span>
-        <EntryEvidenceWords entryLinks={item.entryLinks} />
+        <span>{words.verification(item.verificationStatus)}</span>
+        <EntryEvidenceWords entryLinks={item.entryLinks} words={words.entryEvidence} />
       </p>
       <TimelineChains chains={item.chains} tags={item.tags} />
 
@@ -378,11 +427,11 @@ function TimelineEntry({ item, now, action, words = TIMELINE_WORDS_EN }: { item:
       */}
       {item.highlights && item.highlights.length > 0 ? (
         <>
-          <CodeWeekHighlights highlights={item.highlights} className="mt-2" />
-          <ShipSummary summary={readableSummary(item.summary)} className="mt-1.5" tone="secondary" />
+          <CodeWeekHighlights highlights={item.highlights} className="mt-2" words={words.highlights} />
+          <ShipSummary summary={readableSummary(item.summary)} className="mt-1.5" tone="secondary" words={words.summary} />
         </>
       ) : (
-        <ShipSummary summary={readableSummary(item.summary)} className="mt-2 text-sm" />
+        <ShipSummary summary={readableSummary(item.summary)} className="mt-2 text-sm" words={words.summary} />
       )}
 
       {/*
@@ -395,7 +444,7 @@ function TimelineEntry({ item, now, action, words = TIMELINE_WORDS_EN }: { item:
         ) : (
           <details className="mt-1 text-xs text-hey-secondary" data-testid="timeline-substance">
             <summary className="inline-flex min-h-6 cursor-pointer list-none items-center underline decoration-hey-border-strong underline-offset-4 marker:hidden hover:text-hey-ink [&::-webkit-details-marker]:hidden">
-              How HEY read this week
+              {words.howReadWeek}
             </summary>
             <p className="mt-1 [overflow-wrap:anywhere]">{emailSafe(item.substanceNote)}</p>
           </details>
@@ -416,7 +465,7 @@ function TimelineEntry({ item, now, action, words = TIMELINE_WORDS_EN }: { item:
             >
               {words.viewEvidence}
               {/* Every row has this link: its accessible name says which ship, and that it leaves HEY (2026-10-19). */}
-              <span className="sr-only">{words.evidenceFor(emailSafe(shortenHexInText(plainText(item.title))))}</span>
+              <span className="sr-only">{words.evidenceFor(emailSafe(shortenHexInText(plainText(words.title(item.title)))))}</span>
             </a>
           ) : null}
           {action?.(item)}
@@ -434,14 +483,16 @@ function TimelineEntry({ item, now, action, words = TIMELINE_WORDS_EN }: { item:
 export function CodeWeekHighlights({
   highlights,
   className,
+  words = CODE_WEEK_HIGHLIGHTS_WORDS_EN,
 }: {
   highlights: readonly { text: string; href?: string }[] | undefined;
   className?: string;
+  words?: CodeWeekHighlightsWords;
 }) {
   if (!highlights || highlights.length === 0) return null;
   return (
     <div className={className}>
-      <p className="text-xs text-hey-secondary">What changed, in the repository&rsquo;s own words:</p>
+      <p className="text-xs text-hey-secondary">{words.label}</p>
       {/* Stacked links 6 px apart (2026-10-16, audit #169): at 2 px their 24 px target circles overlapped (WCAG 2.5.8). */}
       <ul className="mt-1 list-disc space-y-1.5 pl-5 text-sm text-hey-ink/80" data-testid="code-week-highlights">
         {highlights.map((highlight, index) => (
@@ -475,6 +526,7 @@ export function ShipSummary({
   summary,
   className,
   tone = 'primary',
+  words = SHIP_SUMMARY_WORDS_EN,
 }: {
   summary: ReadableSummary | undefined;
   className?: string;
@@ -484,6 +536,7 @@ export function ShipSummary({
    * is the component's, never a caller's colour class (`cn` does not merge).
    */
   tone?: 'primary' | 'secondary';
+  words?: ShipSummaryWords;
 }) {
   if (!summary) return null;
   const toneClass = tone === 'secondary' ? 'text-t-ui leading-snug text-hey-secondary' : 'leading-relaxed text-hey-ink/80';
@@ -495,8 +548,8 @@ export function ShipSummary({
     <details className={cn('group', toneClass, className)} data-testid="ship-summary" data-tone={tone}>
       <summary className="cursor-pointer list-none break-words marker:hidden [&::-webkit-details-marker]:hidden">
         <span className="group-open:hidden">{emailSafe(summary.short)}</span>{' '}
-        <span className="whitespace-nowrap text-hey-secondary underline underline-offset-4 group-open:hidden">Show all</span>
-        <span className="hidden text-hey-secondary underline underline-offset-4 group-open:inline">Show less</span>
+        <span className="whitespace-nowrap text-hey-secondary underline underline-offset-4 group-open:hidden">{words.showAll}</span>
+        <span className="hidden text-hey-secondary underline underline-offset-4 group-open:inline">{words.showLess}</span>
       </summary>
       {summary.items.length > 1 ? (
         <ul className="mt-1 list-disc space-y-1 pl-5 break-words">

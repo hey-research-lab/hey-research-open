@@ -32,13 +32,19 @@ export const BUILDER_ACTIVITY_MIN_OBSERVED_WEEKS = 4;
  * weeks.
  */
 export function builderActivityFewWeeksSentence(weeks: readonly { ships: number; notRead?: boolean }[]): string | null {
+  const facts = builderActivityFewWeeksFacts(weeks);
+  if (!facts) return null;
+  const span = `${facts.weeks} ${facts.weeks === 1 ? 'week' : 'weeks'}`;
+  const counted = facts.ships > 0 ? `${facts.ships.toLocaleString('en-US')} meaningful, source-backed ${facts.ships === 1 ? 'ship' : 'ships'}` : 'No meaningful, source-backed updates';
+  const earlier = facts.earlierUnread ? '; earlier weeks are not yet read, not zero' : '';
+  return `${counted} in the ${span} since HEY began reading this project’s sources${earlier}.`;
+}
+
+/** The figures `builderActivityFewWeeksSentence` says, for a page that words them in its reader's language (2026-12-21). */
+export function builderActivityFewWeeksFacts(weeks: readonly { ships: number; notRead?: boolean }[]): { ships: number; weeks: number; earlierUnread: boolean } | null {
   const read = weeks.filter((week) => !week.notRead);
   if (weeks.length === 0 || read.length === 0 || read.length >= BUILDER_ACTIVITY_MIN_OBSERVED_WEEKS) return null;
-  const ships = read.reduce((sum, week) => sum + week.ships, 0);
-  const span = `${read.length} ${read.length === 1 ? 'week' : 'weeks'}`;
-  const counted = ships > 0 ? `${ships.toLocaleString('en-US')} meaningful, source-backed ${ships === 1 ? 'ship' : 'ships'}` : 'No meaningful, source-backed updates';
-  const earlier = read.length < weeks.length ? '; earlier weeks are not yet read, not zero' : '';
-  return `${counted} in the ${span} since HEY began reading this project’s sources${earlier}.`;
+  return { ships: read.reduce((sum, week) => sum + week.ships, 0), weeks: read.length, earlierUnread: read.length < weeks.length };
 }
 
 /**

@@ -186,10 +186,13 @@ export const SOURCE_CONTEXT_REASON_WORDS: Readonly<Record<SourceContextReason, s
 export const SOURCE_UNVERIFIED_WORDS =
   'Not tied yet: HEY reads it, and nothing the project controls links to it yet; a link from the project’s own site makes it official, and a moderator can confirm it.';
 
+/** A context-only source whose reason HEY has no sentence for. */
+export const SOURCE_CONTEXT_DEFAULT_WORDS = 'Context only: shown for background and not counted as this project’s evidence.';
+
 /** The sentence for one source's label, or undefined when the label needs none. */
 export function sourceTrustWords(source: { contextOnly?: boolean | undefined; contextReason?: string | null | undefined }): string | undefined {
   if (!source.contextOnly) return undefined;
-  return (source.contextReason ? (SOURCE_CONTEXT_REASON_WORDS as Readonly<Record<string, string>>)[source.contextReason] : undefined) ?? 'Context only: shown for background and not counted as this project’s evidence.';
+  return (source.contextReason ? (SOURCE_CONTEXT_REASON_WORDS as Readonly<Record<string, string>>)[source.contextReason] : undefined) ?? SOURCE_CONTEXT_DEFAULT_WORDS;
 }
 
 /**
@@ -243,11 +246,16 @@ export const SHIP_CONTEXT_REASON_WORDS: Readonly<Record<ShipOwnContextReason, st
 
 /** A ship held because of the source it was read from (`source:<reason>`, DQ-10): that source's own sentence says why. */
 const SHIP_FROM_CONTEXT_SOURCE = 'Recorded, not counted: it was read from a source HEY holds only as context, and that source says why under Sources.';
+// Exported on its own line: the word-module scan reads a one-line `export … from …` as a re-export.
+export { SHIP_FROM_CONTEXT_SOURCE };
 
 /** The sentence for one held ship's stored reason; a reason HEY has no words for yet still says it is not counted. */
 export function shipContextWords(reason: string | null | undefined): string {
   const own = reason ? (SHIP_CONTEXT_REASON_WORDS as Readonly<Record<string, string>>)[reason] : undefined;
   if (own) return own;
   if (reason?.startsWith('source:')) return SHIP_FROM_CONTEXT_SOURCE;
-  return 'Recorded, not counted: HEY keeps it on record as context, not as this project’s building.';
+  return SHIP_CONTEXT_DEFAULT_WORDS;
 }
+
+/** A held ship whose reason HEY has no sentence for yet. */
+export const SHIP_CONTEXT_DEFAULT_WORDS = 'Recorded, not counted: HEY keeps it on record as context, not as this project’s building.';
