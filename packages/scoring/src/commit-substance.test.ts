@@ -419,6 +419,48 @@ describe('code weeks under commit-substance-v3 (2026-10-02)', () => {
     expect(codeWeekSubstance({ commits: unclear, fullyListed: false }).verdict).toBe('UNKNOWN');
   });
 
+  /*
+   * Phase 2 (21 Dec 2026), work package A5: the methodology's boundaries, read from commit-substance-v5 as it stands
+   * (`BURST`: 25 human commits make a burst; 3 of a 10-commit sample must change code). No threshold moves here: these
+   * tests pin where each verdict turns, with pending, unknown and finalized states.
+   */
+  describe('boundaries (24 vs 25 human commits, 2 vs 3 of 10)', () => {
+    const week = (substantive: number, low: number, unknown: number, pending: number) => [
+      ...Array.from({ length: substantive }, () => human('SUBSTANTIVE')),
+      ...Array.from({ length: low }, () => human('LOW_INFORMATION')),
+      ...Array.from({ length: unknown }, () => human('UNKNOWN')),
+      ...Array.from({ length: pending }, () => human(null)),
+    ];
+
+    it('24 human commits is an ordinary week: one commit that changed code decides it', () => {
+      expect(codeWeekReadPlan(24).burst).toBe(false);
+      expect(codeWeekSubstance({ commits: week(1, 23, 0, 0), fullyListed: true })).toMatchObject({ verdict: 'SUBSTANTIVE', sampled: false, commitsRead: 24 });
+      // Every one read and maintenance, listed in full: finalized LOW_INFORMATION.
+      expect(codeWeekSubstance({ commits: week(0, 24, 0, 0), fullyListed: true })).toMatchObject({ verdict: 'LOW_INFORMATION', basis: 'all_read' });
+      // The same week not listed in full: never demoted on what HEY did not list.
+      expect(codeWeekSubstance({ commits: week(0, 24, 0, 0), fullyListed: false }).verdict).toBe('UNKNOWN');
+    });
+
+    it('25 human commits is a burst: one commit that changed code is not enough', () => {
+      expect(codeWeekReadPlan(25)).toEqual({ burst: true, needSubstantive: 3, sample: 10 });
+      expect(codeWeekSubstance({ commits: week(1, 9, 0, 15), fullyListed: true })).toMatchObject({ verdict: 'LOW_INFORMATION', basis: 'burst_sample', sampled: true, commitsRead: 25 });
+    });
+
+    it('2 of a read 10-commit sample is maintenance; 3 is building', () => {
+      expect(codeWeekSubstance({ commits: week(2, 8, 0, 15), fullyListed: false })).toMatchObject({ verdict: 'LOW_INFORMATION', basis: 'burst_sample' });
+      expect(codeWeekSubstance({ commits: week(3, 7, 0, 15), fullyListed: false })).toMatchObject({ verdict: 'SUBSTANTIVE', basis: null });
+    });
+
+    it('a sample not read in full stays pending (UNKNOWN), never maintenance', () => {
+      // 9 of 10 read, 2 changed code: the tenth could still make 3.
+      expect(codeWeekSubstance({ commits: week(2, 7, 0, 16), fullyListed: false })).toMatchObject({ verdict: 'UNKNOWN', classified: 9, pending: 16 });
+    });
+
+    it('a commit HEY could not place keeps 2 of 10 open (UNKNOWN), never maintenance', () => {
+      expect(codeWeekSubstance({ commits: week(2, 7, 1, 15), fullyListed: false })).toMatchObject({ verdict: 'UNKNOWN', unknown: 1 });
+    });
+  });
+
   it('BURST and the read plan agree', () => {
     expect(BURST).toEqual({ minCommits: 25, sample: 10, minSubstantive: 3 });
     expect(codeWeekReadPlan(24)).toEqual({ burst: false, needSubstantive: 1, sample: 24 });

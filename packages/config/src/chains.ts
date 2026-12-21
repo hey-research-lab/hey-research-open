@@ -383,3 +383,109 @@ export function configuredRpcUrls(env: ChainsEnv): Record<number, string> {
   if (home.chainId === ROBINHOOD_CHAIN_ID && home.rpcUrl) urls[home.chainId] = home.rpcUrl;
   return urls;
 }
+
+/*
+ * ---------------------------------------------------------------------------------------------------------------------
+ * Groundwork chains (Phase 2, work package D, 2026-12-21): a chain HEY has prepared to read and has no ruling for.
+ *
+ * Arbitrum One is the first. It is deliberately **not** in {@link CHAIN_SLUGS} or {@link CHAIN_REGISTRY}: every list,
+ * switcher, sitemap, machine identity, API enum and `HEY_CHAINS_ENABLED` check reads those, so a groundwork chain is
+ * absent from all of them by construction, whatever its flag says. `chainById(42161)` stays undefined and the environment
+ * refuses 42161 in `HEY_CHAINS_ENABLED` and `HEY_CHAINS_PUBLIC` ("no registry entry"). Only the groundwork's own code — the
+ * capability registry, the Arbitrum network check and the local importer — reads the entry below, and it reads nothing on
+ * a provider unless `HEY_ARBITRUM_ENABLED` is exactly `true`. Off by default; awaiting a founder ruling (D5, D6, D8, D12 and
+ * D17 for Arbitrum One) before any page, list or machine surface may show it.
+ * ---------------------------------------------------------------------------------------------------------------------
+ */
+
+/**
+ * Arbitrum One mainnet: EIP-155 chain id **42161** (`0xa4b1`), Offchain Labs' docs ("RPC endpoints and providers", read
+ * 2026-12-21): public RPC `https://arb1.arbitrum.io/rpc` ("no uptime, latency, or rate-limit guarantees"; for development
+ * and low-volume reads), explorers `arbiscan.io` and `arbitrum.blockscout.com`. Never Arbitrum Nova (42170), Arbitrum
+ * Sepolia (421614) or Robinhood Chain (4663, itself an Arbitrum Orbit chain), and never inferred from an address that
+ * holds code on another chain (CREATE2 and keyless deployments sit at one address everywhere).
+ */
+export const ARBITRUM_ONE_CHAIN_ID = 42161;
+/** Arbitrum Nova (AnyTrust), a different chain: never read as Arbitrum One. */
+export const ARBITRUM_NOVA_CHAIN_ID = 42170;
+/** Arbitrum Sepolia, Arbitrum's testnet: never read as Arbitrum One. */
+export const ARBITRUM_SEPOLIA_CHAIN_ID = 421614;
+
+export const GROUNDWORK_CHAIN_SLUGS = ['arbitrum'] as const;
+export type GroundworkChainSlug = (typeof GROUNDWORK_CHAIN_SLUGS)[number];
+
+/** A groundwork chain's static metadata: the registry's shape, its own slug type, and the flag that opens its reads. */
+export type GroundworkChainMetadata = Omit<ChainMetadata, 'slug'> & {
+  readonly slug: GroundworkChainSlug;
+  /** The host variable that must be exactly `true` before any of the chain's groundwork reads a provider. */
+  readonly flag: string;
+  /** The chain ids a reader must never take for this one (sibling chains and testnets of the same family). */
+  readonly neverConfusedWith: readonly number[];
+};
+
+export const GROUNDWORK_CHAIN_REGISTRY: { readonly [S in GroundworkChainSlug]: GroundworkChainMetadata & { readonly slug: S } } = {
+  arbitrum: {
+    id: ARBITRUM_ONE_CHAIN_ID,
+    slug: 'arbitrum',
+    vm: 'evm',
+    caip2: `eip155:${ARBITRUM_ONE_CHAIN_ID}`,
+    name: 'Arbitrum One',
+    // Blockscout's instance, named by Arbitrum's docs beside Arbiscan. Linked for a person; read only through the keyed
+    // Blockscout API (`api.blockscout.com/42161/…`), never Arbiscan's API (Etherscan's free tiers are for personal use).
+    explorer: { kind: 'blockscout', url: 'https://arbitrum.blockscout.com' },
+    dexscreenerSlug: 'arbitrum',
+    geckoterminalNetwork: 'arbitrum',
+    coingeckoPlatform: 'arbitrum-one',
+    defillamaLabel: 'Arbitrum',
+    // No Bitquery on a new chain (D12), and no token sweep (D6).
+    bitqueryNetwork: null,
+    discoveryQueries: [],
+    flag: 'HEY_ARBITRUM_ENABLED',
+    neverConfusedWith: [ARBITRUM_NOVA_CHAIN_ID, ARBITRUM_SEPOLIA_CHAIN_ID, ROBINHOOD_CHAIN_ID],
+  },
+};
+
+const GROUNDWORK_BY_ID: ReadonlyMap<number, GroundworkChainMetadata> = new Map(GROUNDWORK_CHAIN_SLUGS.map((slug) => [GROUNDWORK_CHAIN_REGISTRY[slug].id, GROUNDWORK_CHAIN_REGISTRY[slug]]));
+
+/** A groundwork chain's entry by id; undefined for every registered chain and every chain HEY has no groundwork for. */
+export function groundworkChainById(id: number): GroundworkChainMetadata | undefined {
+  return GROUNDWORK_BY_ID.get(id);
+}
+
+/** A groundwork chain's entry by its slug (case-insensitive); undefined otherwise. */
+export function groundworkChainBySlug(slug: string): GroundworkChainMetadata | undefined {
+  const lowered = slug.trim().toLowerCase();
+  return (GROUNDWORK_CHAIN_SLUGS as readonly string[]).includes(lowered) ? GROUNDWORK_CHAIN_REGISTRY[lowered as GroundworkChainSlug] : undefined;
+}
+
+/** What the groundwork reads of the parsed environment (`ServerEnv` satisfies it). */
+export type GroundworkEnv = { arbitrum: { enabled: boolean } };
+
+/** Whether a groundwork chain's reads are switched on on this host: Arbitrum One only when `HEY_ARBITRUM_ENABLED=true`. */
+export function groundworkChainEnabled(env: GroundworkEnv, id: number): boolean {
+  if (id === ARBITRUM_ONE_CHAIN_ID) return env.arbitrum.enabled === true;
+  return false;
+}
+
+/**
+ * Thrown when groundwork code is asked to read a chain whose flag is off: a programming or operator error, raised before any
+ * request is composed, so a switched-off chain is never read as "none found".
+ */
+export class GroundworkChainOffError extends Error {
+  readonly chainId: number;
+  readonly flag: string;
+
+  constructor(chainId: number) {
+    const entry = groundworkChainById(chainId);
+    const flag = entry?.flag ?? 'no flag';
+    super(`${entry?.name ?? `chain ${chainId}`} (${chainId}) is groundwork and switched off on this host (${flag} is not "true")`);
+    this.name = 'GroundworkChainOffError';
+    this.chainId = chainId;
+    this.flag = flag;
+  }
+}
+
+/** Throws {@link GroundworkChainOffError} unless `chainId` is a groundwork chain this host has switched on. */
+export function assertGroundworkChainEnabled(env: GroundworkEnv, chainId: number): void {
+  if (!groundworkChainById(chainId) || !groundworkChainEnabled(env, chainId)) throw new GroundworkChainOffError(chainId);
+}

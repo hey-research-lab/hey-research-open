@@ -1,0 +1,83 @@
+{
+  "_note": "Synthetic Foundry broadcast (broadcast/Deploy.s.sol/42161/run-latest.json), shaped like Foundry's own output; addresses and hashes are made up for HEY's Arbitrum One groundwork tests (2026-12-21). The third transaction is a fork run: its hash is on no chain.",
+  "chain": 42161,
+  "transactions": [
+    {
+      "hash": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "transactionType": "CREATE",
+      "contractName": "HarborVault",
+      "contractAddress": "0xa4b1c0ffee000000000000000000000000000001",
+      "function": null,
+      "arguments": [],
+      "transaction": {
+        "from": "0x5151515151515151515151515151515151515151",
+        "gas": "0x2a3b4c",
+        "value": "0x0",
+        "input": "0x60806040",
+        "nonce": "0x0",
+        "chainId": "0xa4b1"
+      },
+      "additionalContracts": [],
+      "isFixedGasLimit": false
+    },
+    {
+      "hash": "0xa2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+      "transactionType": "CREATE",
+      "contractName": "HarborRouter",
+      "contractAddress": "0xa4b1c0ffee000000000000000000000000000002",
+      "function": null,
+      "arguments": [
+        "0xa4b1c0ffee000000000000000000000000000001"
+      ],
+      "transaction": {
+        "from": "0x5151515151515151515151515151515151515151",
+        "gas": "0x1a3b4c",
+        "value": "0x0",
+        "input": "0x60806040",
+        "nonce": "0x1",
+        "chainId": "0xa4b1"
+      },
+      "additionalContracts": [],
+      "isFixedGasLimit": false
+    },
+    {
+      "hash": "0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0",
+      "transactionType": "CREATE",
+      "contractName": "HarborHelper",
+      "contractAddress": "0xa4b1c0ffee000000000000000000000000000003",
+      "function": null,
+      "arguments": [],
+      "transaction": {
+        "from": "0x5151515151515151515151515151515151515151",
+        "gas": "0x1a3b4c",
+        "value": "0x0",
+        "input": "0x60806040",
+        "nonce": "0x2",
+        "chainId": "0xa4b1"
+      },
+      "additionalContracts": [],
+      "isFixedGasLimit": false
+    }
+  ],
+  "receipts": [
+    {
+      "transactionHash": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "status": "0x1",
+      "blockNumber": "0x11e1a300",
+      "contractAddress": "0xa4b1c0ffee000000000000000000000000000001"
+    },
+    {
+      "transactionHash": "0xa2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+      "status": "0x1",
+      "blockNumber": "0x11e1a301",
+      "contractAddress": "0xa4b1c0ffee000000000000000000000000000002"
+    },
+    {
+      "transactionHash": "0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0",
+      "status": "0x1",
+      "blockNumber": "0x11e1a302",
+      "contractAddress": "0xa4b1c0ffee000000000000000000000000000003"
+    }
+  ],
+  "chain_id": 42161
+}

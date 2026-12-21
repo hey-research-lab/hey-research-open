@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ChainChips, type ChainMark } from './chain-tracked';
 import { cn } from './cn';
 import { emailSafe } from './email-safe';
+import { TIMELINE_RUN_COUNTED_EN } from './state-words';
 import { formatEntryEvidence, formatRelativeTime, formatVerification, plainText, readableSummary, shipKindLabel, shortenHexInText, type ReadableSummary } from './format';
 
 /**
@@ -163,6 +164,11 @@ export type TimelineWords = {
   runLine: (run: TimelineRun) => string;
   runShowAll: (count: number, kind: TimelineRun['kind']) => string;
   runHide: (kind: TimelineRun['kind']) => string;
+  /**
+   * How a folded run counts (Phase 2, 2026-12-21): "Counts as one release day" — so "3 releases" never reads as three
+   * counted ships. Optional: a caller with no words of its own gets the English.
+   */
+  runCounted?: (kind: TimelineRun['kind']) => string;
   quietLine: (count: number) => string;
   quietNewest: (age: string) => string;
   quietShowAll: (count: number) => string;
@@ -193,6 +199,7 @@ export const TIMELINE_WORDS_EN: TimelineWords = {
   runLine: (run) => run.line,
   runShowAll: (count, kind) => `Show all ${count} ${kind === 'deploy_run' ? 'contracts' : 'releases'}`,
   runHide: (kind) => `Hide the ${kind === 'deploy_run' ? 'contracts' : 'releases'}`,
+  runCounted: (kind) => TIMELINE_RUN_COUNTED_EN[kind],
   quietLine: (count) => `${count} code weeks of maintenance or automation only — not counted as building`,
   quietNewest: (age) => `newest ${age}`,
   quietShowAll: (count) => `Show the ${count} weeks`,
@@ -313,7 +320,10 @@ function TimelineRunEntry({ run, now, action, words = TIMELINE_WORDS_EN }: { run
           {words.relativeTime(newest.publishedAt, now)}
         </time>
       </div>
-      <p className="mt-1 text-xs text-hey-secondary">{words.shipKind(newest)}</p>
+      <p className="mt-1 text-xs text-hey-secondary">
+        {words.shipKind(newest)}
+        <span data-testid="timeline-run-counted"> · {(words.runCounted ?? TIMELINE_WORDS_EN.runCounted!)(run.kind)}</span>
+      </p>
       <TimelineChains chains={run.chains} tags={run.tags} />
       <details className="group mt-2" data-testid="timeline-run-details">
         <summary className="inline-flex min-h-6 cursor-pointer list-none items-center text-sm text-hey-secondary underline decoration-hey-border-strong underline-offset-4 marker:hidden hover:text-hey-ink [&::-webkit-details-marker]:hidden">

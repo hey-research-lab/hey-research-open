@@ -331,6 +331,22 @@ export function ageShortIn(t: StatesTranslator, date: Date, now: Date = new Date
  * is keyed by the stored event type, or `CONTRACT_SOURCE_PUBLISHED` for a verified-contract ship (`shipKindLabel`'s own
  * rule); a type this build has no word for keeps `formatEventType`'s English, never a key path.
  */
+/** How a folded timeline run counts toward activity: once (hbm-v23's release day, hbm-v28's deploy run). Phase 2, 2026-12-21. */
+export const TIMELINE_RUN_COUNTED_EN: Record<'release_burst' | 'deploy_run', string> = {
+  release_burst: 'Counts as one release day',
+  deploy_run: 'Counts as one deployment',
+};
+
+/**
+ * A ship that is the whole project's, not one chain's (Phase 2, 2026-12-21; `shipScopeOf` in `@hey/domain`): a release,
+ * a code week or a feed entry. Beside a chain mark it says the mark is the list the project is on, never where the release
+ * was made (the Fynd / propeller-heads/tycho case). Display only.
+ */
+export const SHIP_PROJECT_WIDE_WORDS = {
+  label: 'Project-wide',
+  help: 'Not specific to one chain: a release, code change or entry of the project itself. A chain mark beside it names the list the project is on, not where this shipped. It counts once.',
+} as const;
+
 export const CONTRACT_SOURCE_KIND = 'CONTRACT_SOURCE_PUBLISHED';
 
 export function shipKindCode(ship: { eventType: string; sourceKind?: string | null | undefined }): string {

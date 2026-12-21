@@ -374,7 +374,11 @@ export type HeyStatus = {
     listedTokenOnly?: number;
     asOf?: string;
   };
-  jobs: { pending: number; failed24h: number | null };
+  /**
+   * `failed24h`: every job that failed in the 24 h before the hourly summary. `unresolved24h` / `recovered24h` (additive,
+   * 2026-12-21): of those, the part with no later success and the part since recovered; null on an older summary.
+   */
+  jobs: { pending: number; failed24h: number | null; unresolved24h: number | null; recovered24h: number | null };
   /** Published tokens with a reading under a day, of those with a known pair. */
   market: { fresh: number; cohort: number } | null;
   /** `failing` (additive, 2026-10-03): the checks the newest audit failed, by id and plain words; a failing audit makes `verdict` critical. */

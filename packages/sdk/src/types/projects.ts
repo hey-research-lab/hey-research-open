@@ -362,6 +362,10 @@ export type HeyCodeWeek = {
   commits: number | null;
   /** The count is a floor: the page HEY read stopped inside the week. */
   commitsAtLeast: boolean;
+  /** Bot or automated-stream commits HEY holds for the week, never counted (additive, 2026-12-21). */
+  automatedCommits?: number;
+  /** Which reading `commits` is (additive, 2026-12-21): `held` (the commits HEY holds) or `tally` (the read's own count, a floor). */
+  countBasis?: 'held' | 'tally' | (string & {}) | null;
   /** The week's commits on GitHub. */
   commitsUrl?: string;
   /** Up to three commits, those HEY read as changing code first; never a bot's, a merge's or a documentation-only one. */

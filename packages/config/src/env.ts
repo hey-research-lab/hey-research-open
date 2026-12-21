@@ -469,6 +469,22 @@ export const serverEnvSchema = z
      * could not answer for capacity the same day) is still parsed and its adapters kept, but no job reads it: it is off.
      */
     /*
+     * Arbitrum One's groundwork (2026-12-21, Phase 2 work package D; `@hey/config/chains` GROUNDWORK_CHAIN_REGISTRY). Off by
+     * default and awaiting a founder ruling: Arbitrum One is in no chain list, switcher, sitemap, API enum or machine
+     * identity whatever these say, and `HEY_CHAINS_ENABLED` still refuses 42161.
+     *
+     *  - HEY_ARBITRUM_ENABLED: exactly `true` lets the groundwork read Arbitrum One — the local importer
+     *    (`pnpm data:arbitrum-import`) and the network check. Anything else, or unset: off, nothing is read.
+     *  - ARBITRUM_RPC_URL, ARBITRUM_RPC_FALLBACK_URL: Arbitrum One's two nodes. Unset, the defaults (Offchain Labs' public
+     *    `arb1.arbitrum.io/rpc` and dRPC's public endpoint). Each must answer chain id 42161 before it is read.
+     */
+    arbitrum: z.object({
+      enabled: optionalString.transform((value) => value === 'true'),
+      rpcUrl: optionalUrl,
+      rpcFallbackUrl: optionalUrl,
+    }),
+
+    /*
      * Solana's node (2026-12-01, the Solana groundwork; D12 for Solana as amended by the advisor review). Helius's free
      * plan is "for prototyping", so the adapter is built and off: no job reads Solana until its dark phase opens.
      *
@@ -956,6 +972,23 @@ export const serverEnvSchema = z
     }),
 
     /**
+     * Research lineage (Phase 2, work package E, 2026-12-21): four display-only reads, each behind its own switch, each
+     * off unless its variable is exactly "true". None calls a provider, writes a row or reaches activity status, Build
+     * Momentum, the Discovery Gap, Still Building, the Radar, a badge, an order, the ledger, an alert or a webhook
+     * (`hey/neutrality.test.ts`, "research lineage reads are display only").
+     *  - HEY_RELEASE_DEPLOYMENT_LINKS_ENABLED: a release's deployments, linked only on an exact reference (project page).
+     *  - HEY_RELEASE_USAGE_COMPARE_ENABLED: usage in the complete 7-day windows either side of a linked deployment.
+     *  - HEY_AS_KNOWN_ON_ENABLED: `GET /api/projects/{slug}/known-on?date=` — the ledger as HEY had recorded it that day.
+     *  - HEY_DEVELOPMENT_HISTORY_ENABLED: maintenance periods and the cross-chain deployment chronology (project page).
+     */
+    researchLineage: z.object({
+      releaseDeploymentLinks: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
+      releaseUsageCompare: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
+      asKnownOn: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
+      developmentHistory: optionalString.transform((value) => value === 'true').pipe(z.boolean()),
+    }),
+
+    /**
      * The public dataset snapshot's volume (2026-10-14, growth plan A3,
      * docs/DATASETS.md): written by the worker, read by the `/data` route and
      * page. Unset means the compose default, `/var/lib/hey/datasets`.
@@ -1208,6 +1241,11 @@ function shapeEnv(raw: RawEnv) {
       raetoPayTo: raw.HEY_RAETO_PAY_TO,
       raetoKey: raw.HEY_RAETO_PAY_KEY,
     },
+    arbitrum: {
+      enabled: raw.HEY_ARBITRUM_ENABLED,
+      rpcUrl: raw.ARBITRUM_RPC_URL,
+      rpcFallbackUrl: raw.ARBITRUM_RPC_FALLBACK_URL,
+    },
     solana: {
       heliusApiKey: raw.HEY_HELIUS_API_KEY,
       seedOwnerTie: raw.HEY_SOLANA_SEED_OWNER_TIE,
@@ -1310,6 +1348,12 @@ function shapeEnv(raw: RawEnv) {
     softwareHeritage: {
       enabled: raw.HEY_SOFTWARE_HERITAGE_ENABLED,
     },
+    researchLineage: {
+      releaseDeploymentLinks: raw.HEY_RELEASE_DEPLOYMENT_LINKS_ENABLED,
+      releaseUsageCompare: raw.HEY_RELEASE_USAGE_COMPARE_ENABLED,
+      asKnownOn: raw.HEY_AS_KNOWN_ON_ENABLED,
+      developmentHistory: raw.HEY_DEVELOPMENT_HISTORY_ENABLED,
+    },
     datasets: {
       dir: raw.HEY_DATASETS_DIR,
     },
@@ -1388,6 +1432,9 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'pay.raetoKey': 'HEY_RAETO_PAY_KEY',
   'tweetapi.enabled': 'TWEETAPI_ENABLED',
   'twitterapis.enabled': 'TWITTERAPIS_ENABLED',
+  'arbitrum.enabled': 'HEY_ARBITRUM_ENABLED',
+  'arbitrum.rpcUrl': 'ARBITRUM_RPC_URL',
+  'arbitrum.rpcFallbackUrl': 'ARBITRUM_RPC_FALLBACK_URL',
   'solana.heliusApiKey': 'HEY_HELIUS_API_KEY',
   'solana.seedOwnerTie': 'HEY_SOLANA_SEED_OWNER_TIE',
   'nodereal.apiKey': 'HEY_NODEREAL_API_KEY',
@@ -1456,6 +1503,10 @@ export const ENV_KEY_BY_PATH: Record<string, string> = {
   'searchConsole.site': 'GOOGLE_SEARCH_CONSOLE_SITE',
   'indexNow.key': 'INDEXNOW_KEY',
   'softwareHeritage.enabled': 'HEY_SOFTWARE_HERITAGE_ENABLED',
+  'researchLineage.releaseDeploymentLinks': 'HEY_RELEASE_DEPLOYMENT_LINKS_ENABLED',
+  'researchLineage.releaseUsageCompare': 'HEY_RELEASE_USAGE_COMPARE_ENABLED',
+  'researchLineage.asKnownOn': 'HEY_AS_KNOWN_ON_ENABLED',
+  'researchLineage.developmentHistory': 'HEY_DEVELOPMENT_HISTORY_ENABLED',
   'datasets.dir': 'HEY_DATASETS_DIR',
   'webhooks.masterKey': 'WEBHOOK_MASTER_KEY',
   'webhooks.denyAddresses': 'WEBHOOK_DENY_ADDRESSES',

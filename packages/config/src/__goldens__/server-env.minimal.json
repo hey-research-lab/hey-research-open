@@ -132,6 +132,11 @@
     "raetoPayTo": "[undefined]",
     "raetoKey": "[undefined]"
   },
+  "arbitrum": {
+    "enabled": false,
+    "rpcUrl": "[undefined]",
+    "rpcFallbackUrl": "[undefined]"
+  },
   "solana": {
     "heliusApiKey": "[undefined]",
     "seedOwnerTie": "off"
@@ -234,6 +239,12 @@
   },
   "softwareHeritage": {
     "enabled": false
+  },
+  "researchLineage": {
+    "releaseDeploymentLinks": false,
+    "releaseUsageCompare": false,
+    "asKnownOn": false,
+    "developmentHistory": false
   },
   "datasets": {
     "dir": "[undefined]"

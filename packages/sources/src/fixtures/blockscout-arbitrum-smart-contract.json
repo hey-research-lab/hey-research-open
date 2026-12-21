@@ -1,0 +1,40 @@
+{
+  "name": "HarborVault",
+  "compiler_version": "v0.8.26+commit.8a97fa7a",
+  "language": "solidity",
+  "is_verified": true,
+  "is_verified_via_eth_bytecode_db": false,
+  "is_verified_via_sourcify": false,
+  "is_verified_via_verifier_alliance": false,
+  "is_fully_verified": true,
+  "is_partially_verified": false,
+  "verified_at": "2026-12-01T10:00:00.000000Z",
+  "proxy_type": null,
+  "implementations": [],
+  "abi": [
+    {
+      "type": "function",
+      "name": "deposit",
+      "inputs": [
+        {
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "event",
+      "name": "Deposited",
+      "inputs": [
+        {
+          "name": "amount",
+          "type": "uint256",
+          "indexed": false
+        }
+      ],
+      "anonymous": false
+    }
+  ]
+}

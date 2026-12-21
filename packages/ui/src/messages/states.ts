@@ -22,7 +22,7 @@ import {
   TOKEN_REASON_SENTENCES,
 } from '@hey/scoring/verification-words';
 import { CONTRACT_SOURCE_VERIFIED_LABEL, SHIP_EVENT_TYPE_LABELS } from '../format';
-import { CONTRACT_SOURCE_KIND, LAUNCH_STAGE_LABEL, TOKEN_MARKET_HELP, TOKEN_MARKET_REASON_HELP } from '../state-words';
+import { CONTRACT_SOURCE_KIND, LAUNCH_STAGE_LABEL, SHIP_PROJECT_WIDE_WORDS, TOKEN_MARKET_HELP, TOKEN_MARKET_REASON_HELP } from '../state-words';
 
 export const states = {
   /** The four heads every "we do not know" is said under ("Not measured — …"). */
@@ -64,6 +64,14 @@ export const states = {
     source: 'Source',
     sourceLabel: 'Source: {title} (opens in a new tab)',
     codeChangesIn: 'Code changes in {repository}',
+    /** A release titled with its version alone, with the repository it was cut from (Phase 2, 2026-12-21). */
+    releaseIn: '{version} in {repository}',
+    /** A ship of the whole project, not one chain's (Phase 2, 2026-12-21). */
+    projectWide: SHIP_PROJECT_WIDE_WORDS.label,
+    projectWideHelp: SHIP_PROJECT_WIDE_WORDS.help,
+    /** Beside "Project-wide" on a page on several chains, when the ship counts as building. */
+    countedOnce: 'Counted once',
+    countedOnceHelp: 'A ship with no chain (a release, a code week, a feed entry) is the project’s own and counts once for its activity, whichever chains the project is on.',
   },
   /** Where a launch stands (Market Lens). */
   launchStage: { ...LAUNCH_STAGE_LABEL },
