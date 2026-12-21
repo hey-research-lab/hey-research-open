@@ -800,7 +800,7 @@ account found:
 
 Do not link an account whose `status` is `SUSPENDED` or `NOT_FOUND`, or whose `linkHeld` is set: HEY's own
 pages print the dated fact instead ("X account @handle suspended, checked 2026-10-18."). The state is read about
-weekly through twitterapi.io, an independent provider that is not affiliated with X, and only for the official
+weekly through TweetAPI (twitterapi.io until it shut down on 2026-12-19), an independent provider that is not affiliated with X, and only for the official
 account. It is identity context: it never changes the activity status or a score. `corroboration` is trust in
 the account and nothing else — it changes no source's confidence or authority, no indexing, status, score,
 order, publication or change event.

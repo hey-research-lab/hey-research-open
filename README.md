@@ -4,7 +4,10 @@
 
 **The public record of building onchain — every ship with its source.**
 
-Robinhood Chain is home; Base is tracked by the same rules, each chain counted on its own.
+Robinhood Chain is home. The website also covers Base, Ethereum, BNB Smart Chain, Elysium, Algorand and
+Solana by the same rules, each chain counted on its own. The API, MCP server and SDK answer for Robinhood
+Chain by default and for Base, Ethereum, BNB Smart Chain and Elysium when asked (`chain=`); Algorand and
+Solana are on the website only.
 
 [![CI](https://github.com/hey-research-lab/hey-research-open/actions/workflows/ci.yml/badge.svg)](https://github.com/hey-research-lab/hey-research-open/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-0a0d12)](LICENSE)

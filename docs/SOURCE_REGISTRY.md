@@ -3,11 +3,14 @@
 Every external source HEY reads, with what was actually observed when it was verified —
 not what its documentation claims. A source is not integrated until it appears here.
 
-**Scope lock:** Robinhood Chain only, `chain_id = 4663`. Aggregators are queried for
-Robinhood Chain contracts and nothing else. Two paid providers are present, each named in its own
-row below: Bitquery Pro with its historical trading pack ($179 a month), and twitterapi.io (metered
-pay-per-use, at most 60,000 credits ≈ $0.60 a day, official project X accounts only; founder approval
-2026-10-18). No other may be added without explicit founder approval.
+**Scope:** Robinhood Chain (`chain_id = 4663`) is home, and the rows below describe its reads.
+Since November 2026 HEY also reads Base, Ethereum, BNB Smart Chain, Elysium, Algorand and Solana,
+each through the same kinds of source on its own chain-prefixed budget keys (`base-*`, `ethereum-*` …),
+each chain counted on its own and never pooled. Aggregators are queried for the contracts of the
+chain being read and nothing else. The paid providers are each named in their own row: Bitquery Pro
+with its historical trading pack ($179 a month), Blockscout's paid plan (since 2026-11-08), and
+TweetAPI (since 2026-12-19: a monthly unit plan, official project X accounts only, replacing
+twitterapi.io, which shut down that day). No other may be added without explicit founder approval.
 
 **Verified:** 2026-09-01; rows added later carry their own date. Re-verify before trusting any row: endpoints change without notice,
 and a stale registry is worse than none.
@@ -757,15 +760,19 @@ discovery: `packages/domain/src/builders/discover-code.ts`; candidates carry
 | Authority | A delivery writes no source row and no ship: the read it queues is `github_repo`, under the same rules as polling. Both budget keys are `PLUMBING`. An install corroborates ownership exactly as the GitHub sign-in claim does |
 | Never | a ship, a score, a status or an order; a URL from a payload fetched; a commit message, release body, login of the installer or e-mail stored; a push to a default branch |
 
-### twitterapi.io — official project X accounts (`twitterapi_io`, paid, 2026-10-18)
+### TweetAPI — official project X accounts (`tweetapi`, paid, 2026-12-19)
+
+From 2026-10-18 to 2026-12-19 these reads went through twitterapi.io (`twitterapi_io`), which shut its
+API on 2026-12-19 (every key answered `410 service_discontinued`). Rows read then keep that authority.
+twitterapis.com was tried the same day and left off: most of its endpoints answered `503 no_capacity`.
 
 | | |
 | --- | --- |
-| Base URL | `https://api.twitterapi.io` — an independent, pay-per-use X data API, not affiliated with X |
-| Reads | `GET /twitter/user/info` and `/twitter/user/batch_info_by_ids` for the **official** account a published project's own sources name (state, stable id, handle, created date, verification flags, profile links); `GET /twitter/user/last_tweets` for a confirmed account's own newest posts (no retweets of others, no replies), kept 90 days; HEY's fixed discovery queries and the name search for a project with no live X, kept as leads only |
+| Base URL | `https://api.tweetapi.com/tw-v2` — an independent X data API, not affiliated with X; header `X-API-Key` |
+| Reads | `GET /user/by-username` and, by stable id, `/user/by-ids` then `/user/by-usernames` (a hundred a call) for the **official** account a published project's own sources name (state, stable id, handle, created date, verification flags, profile links); `GET /user/tweets` for a confirmed account's own newest posts (retweets of others dropped), kept 90 days; HEY's fixed discovery queries (`/search?type=Latest`) and the name search for a project with no live X (`/search?type=People`), kept as leads only; HEY's own unit balance (`GET /account/usage`, free) |
 | Never | A firehose, anyone else's account, followers, following, mentions or any engagement figure |
 | What it may prove | Identity context and discovery leads (tier DISCOVERY, context only). A mutual site link corroborates the X account itself and nothing else; a posted repository counts only through GitHub's own pointback; never a ship, building, a score, an order, publication, a change event, an alert, a webhook or a Telegram delivery |
-| Cost | Metered credits under `twitterapi-io-credits`: 60,000 a day (≈ $0.60), declined beyond it and carried to the next day; off until `TWITTERAPI_IO_ENABLED` and `TWITTERAPI_IO_KEY` are set. Since 2026-11-08 the account's own balance (`GET /oapi/my/info`) is read once a day on `twitterapi-io-balance` (plumbing, four a day) so operators hear before it runs out |
+| Cost | One unit a call, nothing billed for an error answer. HEY's ceiling is 115,000 credits a day under `tweetapi-credits` (a unit is 50 credits, so 2,300 units), declined beyond it and carried to the next day, so a month stays inside the plan's 100,000 units; off until `TWEETAPI_ENABLED` and `TWEETAPI_KEY` are set. Searches are spaced 9 seconds apart (the plan's 10 a minute). The balance is read on `tweetapi-balance` (plumbing) so operators hear before it runs out |
 
 ### npm registry (2026-09-05)
 
@@ -963,9 +970,10 @@ factory reader (`REFRESH_LAUNCH_STAGE`, `getLaunchedToken(token).phase`, daily, 
 **Two paid sources.** Bitquery Pro, $179 a month, points-metered: it decodes the trades, contract
 calls and balances no free endpoint on this chain exposes, and it was the only source for the 772
 tokens no aggregator indexed (measured 2026-09-12, as are the figures in this paragraph). HEY then
-spent roughly 9,500 of its ~33,000 daily points; `/status` carries the current meter. And twitterapi.io
-(2026-10-18), metered per credit with a ceiling of 60,000 a day (≈ $0.60, ≈ $18 in a 30-day month),
-for official project X accounts only (its row under Tier C). This table used
+spent roughly 9,500 of its ~33,000 daily points; `/status` carries the current meter. And an X data
+provider for official project X accounts only (its row under Tier C): twitterapi.io from 2026-10-18,
+metered with a ceiling of about $0.60 a day, and TweetAPI since 2026-12-19, when twitterapi.io shut
+down, on a $17 monthly plan of 100,000 units. This table used
 to list Bitquery under "deliberately not used" and this section used to say $0; both were written
 before the integration shipped on 2026-09-12 and were simply stale.
 
