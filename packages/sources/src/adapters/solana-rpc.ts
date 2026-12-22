@@ -37,6 +37,11 @@ export const SOLANA_TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEp
 export const SOLANA_PUBLICNODE_RPC_URL = 'https://solana-rpc.publicnode.com';
 /** Most ids one `getMultipleAccounts` call takes. */
 export const SOLANA_ACCOUNTS_PER_CALL = 100;
+/**
+ * Most ids one call to the keyless node takes (2026-12-22). From 15 December at the latest it refused every call
+ * of more than ten with HTTP 403 ("A maximum of 10 accounts is allowed"); the caller splits its ids.
+ */
+export const SOLANA_PUBLICNODE_ACCOUNTS_PER_CALL = 10;
 /** The bytes each account read asks for: an SPL mint's whole layout, which covers a program's and a program-data header. */
 export const SOLANA_ACCOUNT_SLICE_BYTES = 82;
 
