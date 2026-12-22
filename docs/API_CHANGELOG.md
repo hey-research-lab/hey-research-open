@@ -29,6 +29,12 @@ The TypeScript SDK keeps its own changelog in its package; its entries are summa
   `reason: pass_revoked` before any price, so it is never charged.
 - `GET /api/pay/agent-check`: a request sent again with a settled payment's `X-PAYMENT` answers the facts that payment
   was first delivered, not a fresh reading. Pay again for a fresh reading.
+- A paid request whose transfer HEY already sent keeps answering `409` (still settling) until the payment settles or its
+  authorization has expired. It is never answered `402 settlement_failed` while that authorization could still be used, so
+  a client told to sign again cannot pay twice. A payment refused before anything was sent still answers `402` at once.
+- An `X-PAYMENT` whose `validBefore` is more than an hour ahead is refused (`402`, `invalid_exact_evm_payload_authorization_valid_before`);
+  it was seven days. HEY asks for five minutes (`maxTimeoutSeconds: 300`), so a client that follows it changes nothing.
+- The OpenAPI document, `/llms.txt` and `/.well-known/x402` say never to submit the authorization yourself: HEY submits it.
 - A payment settles only on the transfer its own authorization made in the transaction that used its nonce, and one
   transaction settles one payment. Checkout has not opened, so no payment was settled under the old reading.
 
