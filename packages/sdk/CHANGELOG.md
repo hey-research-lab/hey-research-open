@@ -6,6 +6,14 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 
 ## Unreleased
 
+### Added (a code week's reading and its days; 2026-12-22)
+
+- `HeyCodeSubstance.reading` (`HEY_CODE_WEEK_READINGS`: `pending`, `decided`, `undecided`): whether HEY is still reading
+  the week's commits or finished without settling it. `verdict` and what counts are unchanged.
+- `HeyCodeWeek.activeDays`: the week's days with a commit `commits` counts, the figure the project page prints.
+- A code week's `summary` on `/api/ships`, `/api/projects/{slug}`, its `/timeline` and `/api/evidence/{id}` states that
+  same day count, where it stated the count of the read that first recorded the week.
+
 ### Deprecated (retired HEY services; 2026-12-21)
 
 Research bounties, the research queue, Scout, bonds, funding votes and Proof of Ship were retired on 21 December 2026.

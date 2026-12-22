@@ -663,6 +663,7 @@ describe('get_project_timeline', () => {
             automatedCommits: 0,
             sampled: false,
             basis: 'all_read',
+            reading: 'decided',
             summary: 'Documentation or maintenance only — not counted as building. 4 commits read: 4 documentation or maintenance only.',
           },
         },

@@ -280,6 +280,8 @@ export type HeyCodeSubstance = {
   sampled: boolean;
   /** What a LOW_INFORMATION verdict rests on: every commit read, a burst sample, or automation only; null otherwise (additive, 2026-10-02). */
   basis: 'all_read' | 'burst_sample' | 'automated_only' | (string & {}) | null;
+  /** Where HEY's reading stands: commits still waiting, decided, or read and not settled (additive, 2026-12-22). */
+  reading: 'pending' | 'decided' | 'undecided' | (string & {});
   /** One plain sentence, as the page says it. */
   summary: string;
 };
@@ -366,6 +368,8 @@ export type HeyCodeWeek = {
   automatedCommits?: number;
   /** Which reading `commits` is (additive, 2026-12-21): `held` (the commits HEY holds) or `tally` (the read's own count, a floor). */
   countBasis?: 'held' | 'tally' | (string & {}) | null;
+  /** UTC days of the week with a commit `commits` counts; null when HEY holds no count (additive, 2026-12-22). */
+  activeDays?: number | null;
   /** The week's commits on GitHub. */
   commitsUrl?: string;
   /** Up to three commits, those HEY read as changing code first; never a bot's, a merge's or a documentation-only one. */

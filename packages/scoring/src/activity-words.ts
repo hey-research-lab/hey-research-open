@@ -382,3 +382,17 @@ export const CODE_SUBSTANCE_BASIS_WORDS: Readonly<Record<CodeSubstanceBasis, str
   burst_sample: 'A sample of a burst week was read',
   automated_only: 'Automated commits only',
 };
+
+/**
+ * Where HEY's reading of a code week stands (`codeSubstance.reading`, 22 Dec 2026): `UNKNOWN` was one word for commits
+ * still waiting to be read and for a reading that is finished and did not settle the week. It states the reading; both
+ * count exactly as `UNKNOWN` always has.
+ */
+export const CODE_WEEK_READINGS = ['pending', 'decided', 'undecided'] as const;
+export type CodeWeekReading = (typeof CODE_WEEK_READINGS)[number];
+
+export const CODE_WEEK_READING_WORDS: Readonly<Record<CodeWeekReading, string>> = {
+  pending: 'Commits the reading needs are still waiting to be read',
+  decided: 'The reading settled what the week changed',
+  undecided: 'The reading is finished and did not settle what the week changed',
+};

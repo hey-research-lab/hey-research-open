@@ -729,6 +729,7 @@ changed meaning.
   "automatedCommits": 0,
   "sampled": false,
   "basis": null,
+  "reading": "decided",
   "summary": "3 commits read: 1 changed code, 2 documentation or maintenance only. 11 other commits were not needed to decide the week."
 }
 ```
@@ -763,6 +764,11 @@ changed meaning.
     week, whatever its clock), and HEY holds at least as many as the week's summary counted.
   Bot and automated-stream commits are never counted toward a week; `automatedCommits` is how many
   HEY held and set aside (commit-substance-v3, additive, 2026-10-02).
+- `reading` (additive, 2026-12-22) says where the reading stands: `pending`, commits it needs are still waiting; `decided`;
+  `undecided`, HEY read what its method reads and could not settle the week. `pending` and `undecided` go with `UNKNOWN`.
+- `codeWeek.activeDays` (additive, 2026-12-22) is the week's days with a commit `codeWeek.commits` counts, and the ship's
+  `summary` (`metadata.summary` on `/api/evidence`) states the same figure. `sources[].metadata.activeDays` on an evidence
+  receipt covers that row's whole read window, usually longer than the week.
 - A `LOW_INFORMATION` week is not listed by `/api/ships` or a project's `ships[]` (they list
   building); the project's `/timeline` keeps it, with `countsAsBuilding: false`.
 - `/api/changes` restates it on `build.code_activity` as flat facts: `codeSubstance`,

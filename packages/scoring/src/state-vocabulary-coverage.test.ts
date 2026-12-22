@@ -71,6 +71,8 @@ const DECLARED: Readonly<Record<string, Declared>> = {
   // 2026-11-30: the machine surfaces' and the schema audit's machines.
   'activity-words.CODE_SUBSTANCE_BASES': { vocabulary: 'code-substance-basis', relation: 'equal' },
   'activity-words.CODE_SUBSTANCE_BASIS_WORDS': { vocabulary: 'code-substance-basis', relation: 'equal' },
+  'activity-words.CODE_WEEK_READINGS': { vocabulary: 'code-week-reading', relation: 'equal' },
+  'activity-words.CODE_WEEK_READING_WORDS': { vocabulary: 'code-week-reading', relation: 'equal' },
   'agent-words.AGENT_RESPONSE_STATUSES': { vocabulary: 'agent-response-status', relation: 'equal' },
   'agent-words.AGENT_RESPONSE_STATUS_WORDS': { vocabulary: 'agent-response-status', relation: 'equal' },
   'agent-words.AGENT_CLAIM_STATUSES': { vocabulary: 'agent-claim-status', relation: 'equal' },

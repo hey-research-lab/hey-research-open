@@ -203,6 +203,9 @@ export const HEY_PRECISIONS: readonly string[] = ['EXACT', 'DATE', 'WEEK', 'WIND
 /** What a `LOW_INFORMATION` code week rests on (`codeSubstance.basis`). */
 export const HEY_CODE_SUBSTANCE_BASES: readonly string[] = ['all_read', 'burst_sample', 'automated_only'];
 
+/** Where HEY's reading of a code week stands (`codeSubstance.reading`). */
+export const HEY_CODE_WEEK_READINGS: readonly string[] = ['pending', 'decided', 'undecided'];
+
 /** Why a page on another chain carries no activity status (`activityStatusWithheld`, `status_withheld`, `hey_status_withheld`). */
 export const HEY_CHAIN_ACTIVITY_WITHHELD_REASONS: readonly string[] = ['not_scored_on_chain'];
 
