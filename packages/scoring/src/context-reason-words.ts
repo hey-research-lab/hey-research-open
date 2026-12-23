@@ -233,7 +233,7 @@ export const SHIP_CONTEXT_REASON_WORDS: Readonly<Record<ShipOwnContextReason, st
   renamed_repository_release: 'Recorded, not counted: the same GitHub release, read again under the repository’s other name after a rename or a transfer, is already on the timeline.',
   release_also_on_github: 'Recorded, not counted: the changelog entry names a version this project’s GitHub release of the same days already counts, so the release counts once.',
   // 2026-11-15 (the founder, "agree", then "yes": the page's copy stands; `ships/changelog-feed-duplicate.ts`).
-  changelog_feed_duplicate: 'Recorded, not counted: the same changelog entry was read from both the project’s changelog page and its feed, and the copy on the changelog page, which carries the entry’s own day, already counts, so the entry counts once.',
+  changelog_feed_duplicate: 'Recorded, not counted: the same changelog entry was read twice from the project’s own changelog, and the other copy already counts, so the entry counts once.',
   // 2026-11-15 (the founder, "buat rule tu": the corrected copy stands; `ships/renamed-entry.ts`).
   renamed_entry: 'Recorded, not counted: the project republished this entry under a corrected title, and the copy with the title it gives now already counts, so the entry counts once.',
   // 2026-12-03 (under the founder's delegation: the latest copy stands; `ships/edited-entry.ts`).
