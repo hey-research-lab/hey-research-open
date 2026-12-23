@@ -124,10 +124,6 @@ export function NotTrackedListRow({ project }: { project: NotTrackedProject }) {
       <td role="cell" className="v2-cell-weeks">
         <ShipWeeksChart series={project.weeks} />
       </td>
-
-      {/* Nothing HEY holds: the empty cells the list draws when it has no check and no figure, never 0 or a placeholder. */}
-      <td role="cell" className="v2-cell-check" data-testid="row-token-check" />
-      <td role="cell" className="v2-col-value v2-cell-value" />
     </tr>
   );
 }

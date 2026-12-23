@@ -245,3 +245,14 @@ describe('the list’s order', () => {
     }
   });
 });
+
+describe('a list whose rows have no token market HEY reads (2026-12-23)', () => {
+  it('draws no Token check and no Valuation column, and keeps every other one', () => {
+    const headers = (hideMarket: boolean) => [...renderToStaticMarkup(createElement(ProjectList, { caption: 'c', hideMarket, children: null })).matchAll(/role="columnheader"/g)].length;
+    expect(headers(false)).toBe(PROJECT_LIST_COLUMNS.length);
+    expect(headers(true)).toBe(PROJECT_LIST_COLUMNS.length - 2);
+    const html = renderToStaticMarkup(createElement(ProjectList, { caption: 'c', hideMarket: true, children: null }));
+    expect(html).not.toMatch(/Token check|Valuation/);
+    expect(html).toContain('>Latest ship<');
+  });
+});

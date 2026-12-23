@@ -14,8 +14,9 @@ import { ShipWeeksChart, type ShipWeekSeriesData } from './ship-weeks';
  *     else "Published on Base" — never a badge lent from another chain (D2) and never a pooled one (D3). A muted line
  *     under it may say what is not measured on that chain.
  *   - The latest ship is a counted ship with no chain or on that chain, its title linking out to its source.
- *   - The token check and valuation cells stay the empty cells the list draws when it has none: HEY reads no market on
- *     another chain (D7 unruled), so no price, valuation or liquidity is ever drawn here.
+ *   - No price, valuation or liquidity is ever drawn here. In a list of one chain whose market HEY does not read, the token
+ *     check and valuation cells are not drawn at all (`hideMarket`, 2026-12-23) and the list says it once; elsewhere the
+ *     token check cell carries the row's own words (`marketNotMeasured`).
  *
  * The words come from the caller; nothing here reads a database, a score or a market. The name is the row's (and the
  * card's) one HEY link, to `href`.
@@ -53,7 +54,7 @@ export type ChainTrackedProject = {
    * the card, the short span beside the ship's age in a row. Absent with no counted ship there. Display only.
    */
   record?: { line: string; compact: string; short: string; title: string } | undefined;
-  /** The words the empty market cells carry where the chain's market is not read (D7; 2026-12-10, C-12). */
+  /** The token check cell's words: the token's market on a chain HEY measures, else what HEY does not hold (D7; 2026-12-10, C-12; 2026-12-23). */
   marketNotMeasured?: string | undefined;
   weeks: ShipWeekSeriesData | undefined;
   /** The card's foot: a fact on the left, a reference on the right. */
@@ -132,9 +133,10 @@ function Ship({ ship, children }: { ship: NonNullable<ChainTrackedProject['lates
 /**
  * One row of the builder list (`ProjectList`, without the Preview column) for a page HEY tracks on another chain.
  * `previewCell`: the row sits in a list that draws the Preview column (the homepage's All chains list, 2026-12-14): an
- * empty cell keeps the columns aligned; no preview drawer reads another chain's facts.
+ * empty cell keeps the columns aligned; no preview drawer reads another chain's facts. `hideMarket`: the list draws no
+ * Token check or Valuation column (`ProjectList`).
  */
-export function ChainTrackedListRow({ project, previewCell = false }: { project: ChainTrackedProject; previewCell?: boolean }) {
+export function ChainTrackedListRow({ project, previewCell = false, hideMarket = false }: { project: ChainTrackedProject; previewCell?: boolean; hideMarket?: boolean }) {
   const ship = project.latestShip;
   return (
     <tr role="row" className="v2-list-row" data-testid="project-row" data-slug={project.slug} data-tracked="true">
@@ -205,11 +207,15 @@ export function ChainTrackedListRow({ project, previewCell = false }: { project:
         <ShipWeeksChart series={project.weeks} />
       </td>
 
-      {/* No market is read on this chain (D7): the empty cells the list draws when it has no check and no figure. */}
-      <td role="cell" className="v2-cell-check" data-testid="row-token-check">
-        {project.marketNotMeasured ? <span className="text-t-meta leading-4 text-hey-muted">{project.marketNotMeasured}</span> : null}
-      </td>
-      <td role="cell" className="v2-col-value v2-cell-value" />
+      {/* Never a figure (D7, R5): the token check says what HEY holds, and the valuation cell stays empty. */}
+      {hideMarket ? null : (
+        <>
+          <td role="cell" className="v2-cell-check" data-testid="row-token-check">
+            {project.marketNotMeasured ? <span className="text-t-meta leading-4 text-hey-muted">{project.marketNotMeasured}</span> : null}
+          </td>
+          <td role="cell" className="v2-col-value v2-cell-value" />
+        </>
+      )}
       {previewCell ? <td role="cell" className="v2-col-preview v2-cell-preview" /> : null}
     </tr>
   );

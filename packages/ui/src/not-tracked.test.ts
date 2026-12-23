@@ -62,21 +62,22 @@ describe('the status chip, not tracked', () => {
 });
 
 describe('a not-tracked list row', () => {
-  const html = renderToStaticMarkup(createElement(ProjectList, { caption: 'Base builders', withPreview: false, children: createElement(NotTrackedListRow, { project: base }) }));
+  const html = renderToStaticMarkup(createElement(ProjectList, { caption: 'Base builders', withPreview: false, hideMarket: true, children: createElement(NotTrackedListRow, { project: base }) }));
 
-  it('draws the builder list’s columns, Preview aside, with the name as the one HEY link', () => {
-    for (const column of PROJECT_LIST_COLUMNS.filter((column) => column !== 'Preview')) expect(html).toContain(`>${column === '8 weeks' ? '<span title="Counted ships per week, the last 8 weeks">8 weeks</span>' : column}<`);
+  it('draws the builder list’s columns, Preview and the market’s two aside, with the name as the one HEY link', () => {
+    for (const column of PROJECT_LIST_COLUMNS.filter((column) => !['Preview', 'Token check', 'Valuation'].includes(column))) expect(html).toContain(`>${column === '8 weeks' ? '<span title="Counted ships per week, the last 8 weeks">8 weeks</span>' : column}<`);
     expect(html).toContain('href="/base/beefy" class="v2-row-link"');
     expect(html).not.toContain('/project/');
     expect(html).toContain('data-tracked="false"');
   });
 
-  it('says not measured, draws a not-observed chart, and leaves the token check and value cells empty', () => {
+  it('says not measured, draws a not-observed chart, and has no token check or value column', () => {
     expect(html).toContain('Not measured');
     expect(html).toContain('data-state="not-observed"');
     expect(html).not.toContain('data-ships="0"');
-    expect(html).toContain('<td role="cell" class="v2-cell-check" data-testid="row-token-check"></td>');
-    expect(html).toContain('<td role="cell" class="v2-col-value v2-cell-value"></td>');
+    expect(html).not.toMatch(/row-token-check|v2-cell-value|>Token check<|>Valuation</);
+    // The name's row header and one cell for each of the other columns.
+    expect(html.match(/role="columnheader"/g)).toHaveLength(1 + (html.match(/role="cell"/g)?.length ?? 0));
     expect(html).not.toMatch(/No token tracked|Not checked|\$\d/);
   });
 

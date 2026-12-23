@@ -107,6 +107,7 @@ export function ProjectList({
   className,
   withPreview = true,
   hideStatus = false,
+  hideMarket = false,
   withKey = true,
 }: {
   children: ReactNode;
@@ -115,6 +116,11 @@ export function ProjectList({
   withPreview?: boolean;
   /** The list holds one status: no Status column (each row is drawn with `hideStatus` too). */
   hideStatus?: boolean;
+  /**
+   * HEY reads no token market for these rows (a chain without market lines of its own, a hand-checked preview): no Token
+   * check and no Valuation column, which would say one thing on every row (2026-12-23). Each row is drawn without them too.
+   */
+  hideMarket?: boolean;
   /** Draw the chart's key under the list; a page stacking several lists draws it once, under the last. */
   withKey?: boolean;
 }) {
@@ -125,11 +131,11 @@ export function ProjectList({
        * Explicit roles: the phone layout restyles the rows as grid blocks, and some engines drop a table's semantics
        * when its display changes; the roles keep the rows, cells and headers announced.
        */}
-      <table className="v2-list" role="table" data-testid="project-list">
+      <table className={cn('v2-list', hideMarket && 'v2-list-no-market')} role="table" data-testid="project-list">
         <caption className="sr-only">{caption}</caption>
         <thead className="v2-list-head" role="rowgroup">
           <tr role="row">
-            {PROJECT_LIST_COLUMNS.filter((column) => (withPreview || column !== 'Preview') && (!hideStatus || column !== 'Status')).map((column) => (
+            {PROJECT_LIST_COLUMNS.filter((column) => (withPreview || column !== 'Preview') && (!hideStatus || column !== 'Status') && (!hideMarket || (column !== 'Token check' && column !== 'Valuation'))).map((column) => (
               <th key={column} scope="col" role="columnheader" className={COLUMN_CLASS[column]}>
                 {column === 'Preview' ? (
                   <span className="sr-only">{t('list.columns.preview')}</span>
