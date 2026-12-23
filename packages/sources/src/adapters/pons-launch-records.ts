@@ -5,7 +5,7 @@ import { performSourceFetch } from '../http/perform';
 import { decodeAggregate3, encodeAggregate3, MULTICALL3_ADDRESS, type Call3 } from './multicall';
 
 /**
- * A Pons V2 launch's own record, a hundred launches to a request (2026-10-30, founder "ok buat simpan fee recipient
+ * A Pons V2 or v3 launch's own record, a hundred launches to a request (2026-10-30, founder "ok buat simpan fee recipient
  * per launch tu").
  *
  * The factory keeps one record per launch, `getLaunchedToken(address)` (selector `0x3cf28b5a`, confirmed on chain

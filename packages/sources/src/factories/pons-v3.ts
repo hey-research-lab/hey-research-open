@@ -58,6 +58,15 @@ export const PONS_V3_LAUNCH_CONTRACTS: PonsV3LaunchContracts = {
   deployedAtBlock: 126_736_309,
 };
 
+/**
+ * `CreatorFeeRecipientUpdated(address indexed token, address indexed previousRecipient, address indexed newRecipient)`,
+ * the one event the v3 factory emits when a launch's creator-fee recipient changes (founder, 2026-12-24, "Ya, bina").
+ * In the verified source the creator's own transfer and the Pons owner's override both go through the private
+ * `_setCreatorFeeRecipient`, which always emits it, so a launch without one still names the recipient it launched with.
+ * Read on chain 4663 on 2026-12-24: 440 logs on 438 of 7,916 launches (`fixtures/pons-v3-launch-records.json`).
+ */
+export const PONS_V3_FEE_RECIPIENT_CHANGE_TOPIC0: `0x${string}` = '0x308c390ed1ab5873392818e036cabdf408bc8ad042fbaead3108954ff75ba980';
+
 /** Every Pons v3 contract: the factory and its implementation, the hook, the locker and the rest of the suite. */
 export function ponsV3LaunchContracts(): readonly `0x${string}`[] {
   const record = PONS_V3_LAUNCH_CONTRACTS;

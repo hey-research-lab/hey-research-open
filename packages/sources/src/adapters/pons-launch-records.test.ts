@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { scanFactory } from '../factories/indexer';
+import { PONS_V3_FEE_RECIPIENT_CHANGE_TOPIC0 } from '../factories/pons-v3';
+import { factoryById } from '../factories/registry';
 import { readFixture, stubFetch, testContext } from '../testing';
 import { decodeAggregate3, MULTICALL3_ADDRESS } from './multicall';
 import { createPonsLaunchRecordBatchAdapter, decodePonsLaunchRecord, PONS_GET_LAUNCHED_TOKEN_SELECTOR, ponsGetLaunchedTokenCall } from './pons-launch-records';
@@ -92,5 +95,42 @@ describe('createPonsLaunchRecordBatchAdapter', () => {
       expect(result.data).toBeUndefined();
     }
     expect(stub.callCount()).toBe(0);
+  });
+});
+
+/** Pons v3 (2026-12-24): the same record behind the same getter, and the event a changed recipient leaves. */
+describe('Pons v3 launch records (`fixtures/pons-v3-launch-records.json`)', () => {
+  type Log = { topics: string[]; blockNumber: string };
+  const v3 = JSON.parse(readFixture('pons-v3-launch-records.json')) as Fixture & { launchLogs: Log[]; recipientChangeLogs: Log[] };
+  const [SELF, OTHER_FEE, CHANGED, NONE] = v3.tokens as [string, string, string, string];
+
+  it('asks the v3 factory exactly the call answered on chain, and reads the launcher and fee recipient', async () => {
+    const stub = answer(v3.response);
+    const result = await createPonsLaunchRecordBatchAdapter().fetch({ rpcUrl: 'https://rpc.example', factory: v3.factory, tokens: v3.tokens }, testContext({ fetchImpl: stub.fetchImpl }));
+    const body = JSON.parse(String(stub.requests[0]?.init?.body)) as Fixture['request'];
+    expect(body.params[0].data).toBe(v3.request.params[0].data);
+    expect(result.data).toEqual([
+      { token: SELF, read: true, exists: true, launcher: '0xe5a982fb8c33713ae3c2c03b8a7335bff93407fc', feeRecipient: '0xe5a982fb8c33713ae3c2c03b8a7335bff93407fc' },
+      { token: OTHER_FEE, read: true, exists: true, launcher: '0xebd2f1b41d3db2ea2df14ef2de066f4bfecf4b6b', feeRecipient: '0x7a14d318aab9ab35824953b0eb65b9bc3e0255c7' },
+      { token: CHANGED, read: true, exists: true, launcher: '0x034b5eaabd8df835193d499f39aa6dcf02cc5141', feeRecipient: '0xd561363d1845743013e1b174fd61102cafeedbfa' },
+      { token: NONE, read: true, exists: false },
+    ]);
+  });
+
+  it('the change event names the token first and the new recipient last, the one the record answers now', async () => {
+    const factory = factoryById('PONS_V3')!;
+    expect(factory.feeRecipientChangeTopic0).toBe(PONS_V3_FEE_RECIPIENT_CHANGE_TOPIC0);
+    expect(PONS_V3_FEE_RECIPIENT_CHANGE_TOPIC0).not.toBe(factory.eventTopic0);
+    const log = v3.recipientChangeLogs[0]!;
+    expect(log.topics[0]).toBe(PONS_V3_FEE_RECIPIENT_CHANGE_TOPIC0);
+    expect(`0x${log.topics[1]!.slice(-40)}`).toBe(CHANGED);
+    expect(`0x${log.topics[3]!.slice(-40)}`).toBe('0xd561363d1845743013e1b174fd61102cafeedbfa');
+
+    // The generic scanner reads it as the census asks for it: the change topic, the token in topics[1].
+    const block = Number.parseInt(log.blockNumber, 16);
+    const stub = answer({ jsonrpc: '2.0', id: 1, result: v3.recipientChangeLogs });
+    const { launchHook: _hook, ...rest } = factory;
+    const scan = await scanFactory({ ...rest, eventTopic0: PONS_V3_FEE_RECIPIENT_CHANGE_TOPIC0 }, { rpcUrl: 'https://rpc.example', fromBlock: block, toBlock: block, sleep: async () => {} }, testContext({ fetchImpl: stub.fetchImpl }));
+    expect(scan.launches.map((entry) => [entry.contractAddress, entry.blockNumber])).toEqual([[CHANGED, block]]);
   });
 });

@@ -227,7 +227,7 @@ describe('launch factory registry', () => {
     expect(bankr.id.startsWith('BANKR')).toBe(false);
   });
 
-  it('reads Pons v3 from its own factory, its instant-launch event, never V2’s lifecycle or claim path (2026-12-10)', () => {
+  it('reads Pons v3 from its own factory, its instant-launch event, never V2’s lifecycle (2026-12-10)', () => {
     const v3 = factoryById('PONS_V3')!;
     expect(v3).toMatchObject({
       name: 'Pons',
@@ -249,6 +249,9 @@ describe('launch factory registry', () => {
     expect(v3.startBlock).toBeLessThanOrEqual(127_500_126);
     expect(v3.verification).toMatch(/census 2026-12-10/);
     expect(v3.eventStrings).toBeUndefined();
+    // keccak256("CreatorFeeRecipientUpdated(address,address,address)"), v3's alone: the launch census reads it (2026-12-24).
+    expect(LAUNCH_FACTORIES.filter((factory) => factory.feeRecipientChangeTopic0).map((factory) => factory.id)).toEqual(['PONS_V3']);
+    expect(v3.feeRecipientChangeTopic0).toBe('0x308c390ed1ab5873392818e036cabdf408bc8ad042fbaead3108954ff75ba980');
     // No V2 lifecycle topics: v3's ABI has none of them.
     expect(v3.lifecycleTopics).toBeUndefined();
     expect(v3.lifecycleStartBlock).toBeUndefined();

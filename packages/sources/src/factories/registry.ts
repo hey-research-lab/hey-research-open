@@ -1,6 +1,6 @@
 import { BANKR_LAUNCH_CONTRACTS, BANKR_LAUNCH_SDK_SOURCE } from './bankr';
 import { PONS_V2_LIFECYCLE_TOPICS } from './pons-lifecycle';
-import { PONS_V3_LAUNCH_CONTRACTS, PONS_V3_SOURCE } from './pons-v3';
+import { PONS_V3_FEE_RECIPIENT_CHANGE_TOPIC0, PONS_V3_LAUNCH_CONTRACTS, PONS_V3_SOURCE } from './pons-v3';
 
 /**
  * Launch factory registry (Discovery Coverage V2 §12).
@@ -77,6 +77,11 @@ export type LaunchFactoryConfig = {
    * launchpad (`v4HookLaunchProtocolName`).
    */
   launchHook?: { protocol: string; hook: `0x${string}` };
+  /**
+   * The event the factory emits when a launch's creator-fee recipient changes, the token in topics[1] (2026-12-24, Pons
+   * v3). Read by the launch census alone (`contracts/pons-launch-records.ts` in `@hey/domain`), never by the launch scan.
+   */
+  feeRecipientChangeTopic0?: `0x${string}`;
   enabled: boolean;
   /** How the address and event were confirmed. */
   verification: string;
@@ -385,8 +390,9 @@ export const LAUNCH_FACTORIES: readonly LaunchFactoryConfig[] = [
    * name or ticker in the event; the scan reads them from the token. In the same transaction the factory emits
    * `LaunchHook(address indexed token, address indexed hook)` (`0x85233385…`), always the meme hook, so each launch
    * claims it as the launch protocol's. Never V2's lifecycle topics (v3's ABI has no LaunchSwept, PoolGraduated or
-   * GraduationTokensPermanentlyLocked, and none was in its logs), never the Pons launch census, the launch-stage reader
-   * or the fee-recipient claim path, which stay V2's (`version: 'V3'`).
+   * GraduationTokensPermanentlyLocked, and none was in its logs), never the launch-stage reader, which stays V2's. Its
+   * launch record is V2's fifteen words with a zero curve, so the launch census and the fee-recipient claim read it too
+   * (founder, 2026-12-24, "Ya, bina").
    */
   {
     id: 'PONS_V3',
@@ -399,6 +405,7 @@ export const LAUNCH_FACTORIES: readonly LaunchFactoryConfig[] = [
     eventTopic0: '0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea29341800846f331',
     tokenTopicIndex: 1,
     launchHook: { protocol: 'pons_v3', hook: PONS_V3_LAUNCH_CONTRACTS.memeHook },
+    feeRecipientChangeTopic0: PONS_V3_FEE_RECIPIENT_CHANGE_TOPIC0,
     enabled: true,
     verification:
       "ponsfamily.com bundle (2026-12-09); an ERC-1967 proxy (130 bytes) deployed at block 126,736,309 (tx 0x848d3fa9…), implementation 0xeac1ebba… a Sourcify match for contracts/src/gen3/PonsV2LaunchFactory.sol:PonsV2LaunchFactory, owner() Pons' Safe 0x263ed295…; keccak256 of the ABI's TokenLaunchedInstant equals the topic of its live logs; 1,526 launches 127,500,126–134,289,778 (census 2026-12-10, every token distinct, each paired with a LaunchHook log naming memeHook() 0xb4961096…); SONP (0x00e8ed7f…), GAP 'Gapline' (0x49329d22…, block 133,268,337) and REVBTC (0x8eeab6c3…) answer symbol() and launchFactory() with this factory and hookOf() with the meme hook; the logs are saved as fixtures/pons-v3-launch.json",
