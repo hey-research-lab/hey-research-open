@@ -36,6 +36,10 @@ import type { FeedEntry } from './feed';
  * (unknown is never a trip wire). `changelogLayoutEntryIds` names the entries the parser read from such headings
  * before the rule, so the ingest can hold the ships it stored from them (`ships/changelog-layout.ts`).
  *
+ * A dialog is layout too (2026-12-23, by the founder, "Mula betulkan"): a `<dialog>`, or any element whose `role` is
+ * `dialog` or `alertdialog`, is a window the page opens over itself. Crux's `/changelog` carries its three ("Launch a
+ * token", "Connect a wallet", "Connect Solana") after the last release, and they read as releases of that day.
+ *
  * Linear and bounded: one forward scan for heading tags with bounded
  * attribute and body lengths, at most `MAX_CHANGELOG_ENTRIES` entries.
  */
@@ -102,13 +106,14 @@ export function isHtmlPage(body: string): boolean {
   return head.includes('<!doctype html') || head.includes('<html') || (head.includes('<body') && !head.includes('<rss') && !head.includes('<feed'));
 }
 
-/** The elements whose headings are the page's layout, never an entry (2026-12-19). */
-export const CHANGELOG_LAYOUT_ELEMENTS = ['footer', 'nav', 'aside'] as const;
+/** The elements whose headings are the page's layout, never an entry (2026-12-19; `dialog` 2026-12-23). */
+export const CHANGELOG_LAYOUT_ELEMENTS = ['footer', 'nav', 'aside', 'dialog'] as const;
 const MAX_LAYOUT_ELEMENTS = 64;
 
 /**
- * The page's layout elements, as `[start, end)` ranges: each `<footer>`, `<nav>` or `<aside>` from its opening tag to
- * its matching closing tag, same-name elements nested inside counted. An element with no closing tag is no range.
+ * The page's layout elements, as `[start, end)` ranges: each `<footer>`, `<nav>`, `<aside>` or `<dialog>`, and each
+ * element whose `role` is a dialog's, from its opening tag to its matching closing tag, same-name elements nested inside
+ * counted. An element with no closing tag is no range.
  */
 export function changelogLayoutRanges(html: string): { start: number; end: number }[] {
   const ranges: { start: number; end: number }[] = [];
@@ -128,6 +133,24 @@ export function changelogLayoutRanges(html: string): { start: number; end: numbe
           ranges.push({ start, end: close === -1 ? html.length : close + 1 });
         }
       }
+    }
+  }
+  // A dialog drawn with another element (`<div role="dialog">`): closed where its own name's count returns to zero.
+  const role = /<([a-z][a-z0-9-]{0,30})\b[^<>]{0,600}\srole\s*=\s*["']?(?:alert)?dialog\b/gi;
+  let opened: RegExpExecArray | null;
+  while ((opened = role.exec(html)) !== null && ranges.length < MAX_LAYOUT_ELEMENTS) {
+    const at = opened.index;
+    if (ranges.some((range) => at >= range.start && at < range.end)) continue;
+    const tag = new RegExp(`<(/?)${opened[1]}(?=[\\s>/])`, 'gi');
+    tag.lastIndex = at;
+    let depth = 0;
+    let found: RegExpExecArray | null;
+    while ((found = tag.exec(html)) !== null) {
+      depth += found[1] === '' ? 1 : -1;
+      if (depth > 0) continue;
+      const close = html.indexOf('>', found.index);
+      ranges.push({ start: at, end: close === -1 ? html.length : close + 1 });
+      break;
     }
   }
   return ranges.sort((a, b) => a.start - b.start);

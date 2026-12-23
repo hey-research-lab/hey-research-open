@@ -128,6 +128,41 @@ describe('a changelog page’s day heading carries its first bold phrase (2026-1
   });
 });
 
+describe('a dialog is layout too (2026-12-23, "Mula betulkan")', () => {
+  const crux = readFixture('changelog-page-crux-dialogs.html');
+  const page = 'https://cruxprotocol.xyz/changelog';
+
+  it('reads Crux’s releases and none of the three windows the page opens over itself', () => {
+    expect(changelogLayoutRanges(crux)).toHaveLength(3);
+    const entries = parseChangelogPage(crux, page);
+    expect(entries.map((entry) => [entry.title, entry.publishedAt?.toISOString().slice(0, 10)])).toEqual([
+      ['New Crux launchpad on Base', '2026-11-25'],
+      ['Live on Base', '2026-11-19'],
+    ]);
+    expect(entries.at(-1)?.summary).not.toMatch(/Launch a token|Preview mode/);
+    // The headings no entry came from before are not entries now: the page's three were dated by nothing of their own.
+    expect(entries.map((entry) => entry.title)).not.toEqual(expect.arrayContaining(['Launch a token', 'Connect a wallet', 'Connect Solana']));
+  });
+
+  it('skips an element whose role is a dialog’s, to its own closing tag, and reads the release after it', () => {
+    const html = `<main><h2 id="a">v1.1.0 — 2026-12-10</h2><p>One.</p>
+      <div class="x" role="dialog" aria-modal="true"><div><h3>Subscribe — 2026-12-10</h3></div></div>
+      <section role='alertdialog'><h3>Delete — 2026-12-09</h3></section>
+      <h2 id="b">v1.0.0 — 2026-12-01</h2><p>Two.</p></main>`;
+    expect(parseChangelogPage(html, 'https://acme.example/changelog').map((entry) => entry.title)).toEqual(['v1.1.0 — 2026-12-10', 'v1.0.0 — 2026-12-01']);
+    expect(changelogLayoutEntryIds(html, 'https://acme.example/changelog')).toEqual([
+      'https://acme.example/changelog#subscribe-2026-12-10',
+      'https://acme.example/changelog#delete-2026-12-09',
+    ]);
+  });
+
+  it('reads no dialog from one left unclosed, or from another role', () => {
+    const html = `<main><div role="dialog"><h2 id="a">v1.1.0 — 2026-12-10</h2><section role="dialogue"><h2 id="b">v1.0.0 — 2026-12-01</h2></section></main>`;
+    expect(changelogLayoutRanges(html)).toEqual([]);
+    expect(parseChangelogPage(html, 'https://acme.example/changelog')).toHaveLength(2);
+  });
+});
+
 describe('a changelog page’s layout is never an entry (2026-12-19, "Start fix footer")', () => {
   const yselo = readFixture('changelog-page-yselo-footer.html');
   const page = 'https://yselo.com/changelog';
