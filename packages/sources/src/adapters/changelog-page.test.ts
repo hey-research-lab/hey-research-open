@@ -163,6 +163,49 @@ describe('a dialog is layout too (2026-12-23, "Mula betulkan")', () => {
   });
 });
 
+describe('a day’s entries end where its element closes (2026-12-25, "Ya, betulkan")', () => {
+  const worvane = readFixture('changelog-page-worvane-closing.html');
+  const page = 'https://worvane.xyz/changelog';
+  const acme = 'https://acme.example/changelog';
+  const read = (html: string) => parseChangelogPage(html, acme).map((entry) => [entry.title, entry.publishedAt?.toISOString().slice(0, 10)]);
+
+  it('reads Worvane’s day and never the section that closes its page', () => {
+    expect(parseChangelogPage(worvane, page).map((entry) => [entry.title, entry.publishedAt?.toISOString().slice(0, 10)])).toEqual([
+      ['New', '2026-12-24'],
+      ['Better', '2026-12-24'],
+      ['Changed', '2026-12-24'],
+    ]);
+  });
+
+  it('names the closing heading the parser read before the rule, so the ship stored from it can be held', () => {
+    expect(changelogLayoutEntryIds(worvane, page)).toEqual([`${page}#see-it-for-yourself`]);
+  });
+
+  it('reads the same in a list of days, where the closing heading stands beside the list', () => {
+    const html = `<h1>Share a chart as an image</h1><section><h2>More updates</h2><ul>
+      <li><h2><time datetime="2026-12-05">Dec 5, 2026</time></h2><ul><li><h3>Open any token on your phone</h3><p>A QR code.</p></li></ul></li>
+      <li><h2><time datetime="2026-12-02">Dec 2, 2026</time></h2><ul><li><h3>Look up a term</h3><p>A glossary.</p></li></ul></li>
+      </ul></section><section id="follow"><h2>Get new updates as they ship</h2><a href="/feed.xml">RSS</a></section>`;
+    expect(read(html).map(([title]) => title)).not.toContain('Get new updates as they ship');
+    expect(read(html)).toEqual(expect.arrayContaining([['Open any token on your phone', '2026-12-05'], ['Look up a term', '2026-12-02']]));
+  });
+
+  it('keeps a heading after the day that states its own date', () => {
+    const html = `<h1>Updates</h1><p>What is new, by day.</p><article><time datetime="2026-12-10">10 Dec</time><h3>First</h3><p>One.</p></article>
+      <h3>v2.0.0 — 2026-12-08</h3><p>Two.</p>`;
+    expect(read(html)).toEqual([['First', '2026-12-10'], ['v2.0.0 — 2026-12-08', '2026-12-08']]);
+  });
+
+  it('reads as before when the element holds only the date, or is never closed: unknown is never a trip wire', () => {
+    const stampOnly = `<h1>Updates</h1><p>What is new, by day.</p><section><time datetime="2026-12-10">10 Dec</time></section><h3>First</h3><p>One.</p><h3>Second</h3><p>Two.</p>`;
+    expect(read(stampOnly)).toEqual([['First', '2026-12-10'], ['Second', '2026-12-10']]);
+    const open = `<h1>Updates</h1><p>What is new, by day.</p><article><time datetime="2026-12-10">10 Dec</time><h3>First</h3><p>One.</p><h3>Second</h3><p>Two.</p>`;
+    expect(read(open)).toEqual([['First', '2026-12-10'], ['Second', '2026-12-10']]);
+    expect(changelogLayoutEntryIds(stampOnly, acme)).toEqual([]);
+    expect(changelogLayoutEntryIds(open, acme)).toEqual([]);
+  });
+});
+
 describe('a changelog page’s layout is never an entry (2026-12-19, "Start fix footer")', () => {
   const yselo = readFixture('changelog-page-yselo-footer.html');
   const page = 'https://yselo.com/changelog';

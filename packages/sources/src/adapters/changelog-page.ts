@@ -40,6 +40,13 @@ import type { FeedEntry } from './feed';
  * `dialog` or `alertdialog`, is a window the page opens over itself. Crux's `/changelog` carries its three ("Launch a
  * token", "Connect a wallet", "Connect Solana") after the last release, and they read as releases of that day.
  *
+ * A date group's day ends where its element closes (2026-12-25, by the founder, "Ya, betulkan"): Worvane's `/changelog`
+ * puts each day in an `<article>`, its `<time>` above its headings, and closes the page with "See it for yourself", a
+ * section of its own after the last day. That heading took the last day's date and HEY counted it as a ship. So when the
+ * `<time>` a heading would take its date from stands in an `<article>`, `<section>` or `<li>` that also holds a heading
+ * the time dates, and that element closes before this heading, the heading has no date and is no entry
+ * (`dayClosedBefore`). A date the heading states itself still dates it, and markup that is not closed reads as before.
+ *
  * Linear and bounded: one forward scan for heading tags with bounded
  * attribute and body lengths, at most `MAX_CHANGELOG_ENTRIES` entries.
  */
@@ -156,6 +163,28 @@ export function changelogLayoutRanges(html: string): { start: number; end: numbe
   return ranges.sort((a, b) => a.start - b.start);
 }
 
+/** The elements a changelog puts one day's entries in (2026-12-25). */
+const DAY_ELEMENTS = ['article', 'section', 'li'] as const;
+
+/** Every closed `<article>`, `<section>` and `<li>` of the page, as `[start, end)` ranges; one never closed is none. */
+function dayElementRanges(html: string): { start: number; end: number }[] {
+  const ranges: { start: number; end: number }[] = [];
+  for (const name of DAY_ELEMENTS) {
+    const tag = new RegExp(`<(/?)${name}(?=[\\s>/])`, 'gi');
+    const opened: number[] = [];
+    let found: RegExpExecArray | null;
+    while ((found = tag.exec(html)) !== null) {
+      if (found[1] === '') {
+        opened.push(found.index);
+        continue;
+      }
+      const start = opened.pop();
+      if (start !== undefined) ranges.push({ start, end: found.index });
+    }
+  }
+  return ranges;
+}
+
 /** Dated release headings of an HTML changelog page, as feed entries; the page's layout is never one. */
 export function parseChangelogPage(html: string, pageUrl: string): FeedEntry[] {
   return readChangelogPage(html, pageUrl, true);
@@ -164,7 +193,8 @@ export function parseChangelogPage(html: string, pageUrl: string): FeedEntry[] {
 /**
  * The `externalId`s of the entries the parser read from layout headings before 2026-12-19: read with the layout and
  * not without it, and whose title no entry read without it carries (a menu that repeats a release's title is that
- * release, never layout). The ingest holds the ships it stored from them.
+ * release, never layout). Since 2026-12-25 it also names those dated by a day whose element had closed. The ingest holds
+ * the ships it stored from them.
  */
 export function changelogLayoutEntryIds(html: string, pageUrl: string): string[] {
   const entries = readChangelogPage(html, pageUrl, true);
@@ -254,6 +284,11 @@ function readChangelogPage(html: string, pageUrl: string, skipLayout: boolean): 
     }
   }
 
+  // A day's own element (2026-12-25): a heading after it closed is not that day's.
+  const days = skipLayout && container.size > 0 ? dayElementRanges(html) : [];
+  const dayClosedBefore = (at: number, heading: number) =>
+    days.some((day) => day.start < at && day.end > at && day.end <= heading && headings.some((held) => held.start > at && held.start < day.end));
+
   const entries: FeedEntry[] = [];
   const seen = new Set<string>();
   for (let index = 0; index < headings.length && entries.length < MAX_CHANGELOG_ENTRIES; index += 1) {
@@ -269,7 +304,8 @@ function readChangelogPage(html: string, pageUrl: string, skipLayout: boolean): 
     let publishedAt: Date | undefined;
     if (group !== undefined) {
       // Inside a date group: the newest `<time>` above the heading within its container, never one below it.
-      publishedAt = dateInText(title) ?? timesBetween(headings[group]!.end, heading.start).at(-1)?.date;
+      const stamp = timesBetween(headings[group]!.end, heading.start).at(-1);
+      publishedAt = dateInText(title) ?? (stamp === undefined || dayClosedBefore(stamp.at, heading.start) ? undefined : stamp.date);
     } else {
       const datetime = /<time\b[^>]{0,300}\bdatetime\s*=\s*["']([^"'<>]{4,40})["']/i.exec(section)?.[1];
       const fromTime = datetime ? dateInText(datetime) : undefined;
