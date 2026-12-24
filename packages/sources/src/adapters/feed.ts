@@ -61,6 +61,15 @@ const CACHE_TTL_SECONDS = 7200;
 const MAX_FEED_BYTES = 2 * 1024 * 1024;
 const MAX_ENTRIES = 50;
 
+/*
+ * What a read asks for. A feed is asked for as XML. A changelog page may be HTML (`changelogPage`), and it was asked for
+ * as XML alone until 2026-12-25: a server that honours `Accept` answered 406 to a live page (`regents.sh/changelog`:
+ * "available as text/html or text/markdown"), and HEY set the page aside as gone. XML is still preferred, so a site that
+ * serves both from one address keeps answering with its feed.
+ */
+const FEED_ACCEPT = 'application/rss+xml, application/atom+xml, application/xml';
+const CHANGELOG_PAGE_ACCEPT = `${FEED_ACCEPT};q=0.9, text/html;q=0.8`;
+
 const FEED_CONTENT_TYPES = [
   'application/rss+xml',
   'application/atom+xml',
@@ -228,7 +237,7 @@ export function createFeedAdapter(): SourceAdapter<FeedInput, FeedResult> {
         ctx,
         {
           url: input.url,
-          headers: { accept: 'application/rss+xml, application/atom+xml, application/xml' },
+          headers: { accept: input.changelogPage === true ? CHANGELOG_PAGE_ACCEPT : FEED_ACCEPT },
           allowedContentTypes: FEED_CONTENT_TYPES,
           enforceUrlSafety: true,
           maxBytes: MAX_FEED_BYTES,

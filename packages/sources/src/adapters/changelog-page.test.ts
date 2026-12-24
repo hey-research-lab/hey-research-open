@@ -101,6 +101,25 @@ describe('the feed reader on a changelog source', () => {
     expect(asFeed.data?.entries ?? []).toEqual([]);
   });
 
+  it('asks a changelog page for HTML as well as XML, and a feed for XML alone (2026-12-25)', async () => {
+    // regents.sh answered 406 to XML alone: "This document is available as text/html or text/markdown."
+    const html = readFixture('changelog-page.html');
+    const accepts: string[] = [];
+    const fetchImpl = (async (_url: unknown, init?: { headers?: ConstructorParameters<typeof Headers>[0] }) => {
+      const accept = new Headers(init?.headers).get('accept') ?? '';
+      accepts.push(accept);
+      return accept.includes('text/html') ? new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }) : new Response('text/html only', { status: 406, headers: { 'content-type': 'text/plain' } });
+    }) as unknown as typeof fetch;
+    const context = () => testContext({ fetchImpl, lookupImpl: async () => ['93.184.216.34'] });
+    const page = await createFeedAdapter().fetch({ url: 'https://neon.example/changelog', changelogPage: true }, context());
+    expect(page.data?.entries.length).toBe(5);
+    // XML first: a site that serves its feed and its page from one address keeps answering with the feed.
+    expect(accepts[0]).toBe('application/rss+xml, application/atom+xml, application/xml;q=0.9, text/html;q=0.8');
+    const feed = await createFeedAdapter().fetch({ url: 'https://neon.example/feed' }, context());
+    expect(accepts.at(-1)).toBe('application/rss+xml, application/atom+xml, application/xml');
+    expect(feed.errorCode).toBe('INVALID_RESPONSE');
+  });
+
   it('still reads a real feed at a changelog source as a feed', async () => {
     const stub = stubFetch({ status: 200, body: readFixture('feed-rss.xml'), headers: { 'content-type': 'application/rss+xml' } });
     const result = await createFeedAdapter().fetch({ url: 'https://neon.example/changelog.xml', changelogPage: true }, testContext({ fetchImpl: stub.fetchImpl, lookupImpl: async () => ['93.184.216.34'] }));
