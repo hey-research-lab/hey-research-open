@@ -1089,7 +1089,8 @@ HEY's paid services. Holding changes how much API the lab serves a reader; $HEY 
 at the time of HEY's daily balance check, valued at HEY's own market reading, also opens the Research Terminal beta — kept while it stays at $450 or more, with
 one day of grace and a warning below that. It never buys a rank, a status or a score.
 
-HEY's policy splits the 2% creator tax paid to the treasury in three equal parts: infrastructure and
+A trade in $HEY's pool pays 3% in all: the 2% creator tax and Pons' own 1% pool fee. 2.7% reaches the
+treasury and 0.3% goes to Pons. HEY's policy splits the 2% creator tax paid to the treasury in three equal parts: infrastructure and
 data, platform operations, and a third unallocated since research bounties were retired — never a
 buyback. HEY's ledger records the HEY it handles, with each transaction; the creator tax is not
 recorded there yet, so no monthly statement has been published.
