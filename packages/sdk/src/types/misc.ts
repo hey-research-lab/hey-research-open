@@ -377,12 +377,31 @@ export type HeyStatus = {
   /**
    * `failed24h`: every job that failed in the 24 h before the hourly summary. `unresolved24h` / `recovered24h` (additive,
    * 2026-12-21): of those, the part with no later success and the part since recovered; null on an older summary.
+   * These count failures; `unresolvedDistinct24h` (additive, 2026-12-24) counts the jobs behind `unresolved24h`, and
+   * `failedDistinct24h` those behind `failed24h`. `repeatedTypes24h`: job types with three or more unresolved failures.
+   * `typesWithNoLaterSuccess24h`: job types that have completed nothing since their last failure. Null on an older summary.
    */
-  jobs: { pending: number; failed24h: number | null; unresolved24h: number | null; recovered24h: number | null };
+  jobs: {
+    pending: number;
+    failed24h: number | null;
+    failedDistinct24h: number | null;
+    unresolved24h: number | null;
+    unresolvedDistinct24h: number | null;
+    recovered24h: number | null;
+    repeatedTypes24h: number | null;
+    typesWithNoLaterSuccess24h: number | null;
+  };
   /** Published tokens with a reading under a day, of those with a known pair. */
   market: { fresh: number; cohort: number } | null;
-  /** `failing` (additive, 2026-10-03): the checks the newest audit failed, by id and plain words; a failing audit makes `verdict` critical. */
-  integrity: { verdict: 'ok' | 'warn' | 'fail' | 'unknown'; ranAt: string | null; failing?: { check: string; label: string }[] };
+  /** `failing` (additive, 2026-10-03): the checks the newest audit failed, by id and plain words; a failing audit makes `verdict` at least `warn`. `warning` (additive, 2026-12-24): the checks that warned, which move no verdict; absent when the audit HEY read does not list them. `notRun` (additive, 2026-12-24): the checks of `failing` that could not run, so what they look for is unknown. `unknownReason` (additive, 2026-12-24): only with `verdict: "unknown"`. */
+  integrity: {
+    verdict: 'ok' | 'warn' | 'fail' | 'unknown';
+    ranAt: string | null;
+    failing?: { check: string; label: string }[];
+    warning?: { check: string; label: string }[];
+    notRun?: { check: string; label: string }[];
+    unknownReason?: 'never_ran' | 'not_read' | (string & {});
+  };
   /** Keyed API calls this month, across every account; calls without a key are not counted. */
   api: { month: string; requests: number; accounts: number; previousMonth: { month: string; requests: number; accounts: number } } | null;
   sources: HeyStatusSource[];
@@ -637,7 +656,7 @@ export type HeyPartnerChangeExplanation = {
   stage: HeyChangeStage;
   reported_by: HeyChangeReporter;
   corroboration: 'corroborated' | 'not_corroborated' | 'not_applicable';
-  /** `established` only when the release text names the exact contract or implementation address; never by timing. */
+  /** `established` only when the release text names the exact contract or implementation address, or the exact transaction; never by timing. */
   release_deployment: 'established' | 'not_established' | 'not_applicable' | 'not_read';
   activity: HeyChangeActivityState;
   /** Whether calls succeeded is never measured. */

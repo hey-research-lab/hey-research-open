@@ -1,0 +1,195 @@
+{
+ "about": "Private security advisories HEY Research Lab filed on GitHub. Counts per state only for anything not yet public: no project, finding, file or severity of an unpublished advisory is ever kept here. acceptedOrPublished.named counts only advisories the team has published, per project, and a project is named only when it is already public in HALL_OF_FAME.md; accepted-but-unpublished ones are in unnamed. states counts every advisory by its state on GitHub, read from GitHub on asOf: published includes the ones a team opened itself and credited us on; the rest are ones we filed. Read once a day with HEY's own account, which alone can see the private ones. elsewhere.moreThan is kept by hand: a rounded-down count of the reports we sent outside GitHub (e-mail, direct message, bounty programmes), from our own records: no team is named and none is counted twice with a GitHub advisory. publishedReadFrom lists the public repositories whose published advisories crediting hey-research-lab are read live from GitHub (github.com/hey-research-lab draws them).",
+ "asOf": "2026-12-26",
+ "filed": {
+  "advisories": 252,
+  "projects": 121
+ },
+ "elsewhere": {
+  "moreThan": 160
+ },
+ "states": {
+  "published": 53,
+  "publishedOpenedByTeams": 6,
+  "acceptedNotPublished": 6,
+  "triage": 173,
+  "closed": 11,
+  "notReachable": 15
+ },
+ "acceptedOrPublished": {
+  "total": 59,
+  "named": [
+   {
+    "project": "Priors",
+    "count": 9
+   },
+   {
+    "project": "Gloam",
+    "count": 8
+   },
+   {
+    "project": "Purser",
+    "count": 6
+   },
+   {
+    "project": "Sourcify",
+    "count": 3
+   },
+   {
+    "project": "x402fi",
+    "count": 3
+   },
+   {
+    "project": "NOUNY",
+    "count": 3
+   },
+   {
+    "project": "Agent402",
+    "count": 3
+   },
+   {
+    "project": "Hookr",
+    "count": 2
+   },
+   {
+    "project": "Ethernal",
+    "count": 2
+   },
+   {
+    "project": "Rheilon",
+    "count": 2
+   },
+   {
+    "project": "Fillmark",
+    "count": 1
+   },
+   {
+    "project": "Cirrava",
+    "count": 1
+   },
+   {
+    "project": "Sigil",
+    "count": 1
+   },
+   {
+    "project": "Elyora",
+    "count": 1
+   },
+   {
+    "project": "Ocean Protocol",
+    "count": 1
+   },
+   {
+    "project": "Furtive",
+    "count": 1
+   },
+   {
+    "project": "Taho",
+    "count": 1
+   },
+   {
+    "project": "Mortise",
+    "count": 2
+   },
+   {
+    "project": "ApeWorX",
+    "count": 1
+   },
+   {
+    "project": "Starknet",
+    "count": 1
+   },
+   {
+    "project": "Magic Money",
+    "count": 1
+   }
+  ],
+  "unnamed": 6
+ },
+ "publishedReadFrom": [
+  {
+   "project": "Priors",
+   "repository": "priors-agents/priors"
+  },
+  {
+   "project": "Gloam",
+   "repository": "gloamtrade/gloam"
+  },
+  {
+   "project": "x402fi",
+   "repository": "RWA-ID/x402fi"
+  },
+  {
+   "project": "Agent402",
+   "repository": "MikeyPetrillo/Agent402"
+  },
+  {
+   "project": "Hookr",
+   "repository": "Hookr-fun/hookr-contracts"
+  },
+  {
+   "project": "NOUNY",
+   "repository": "nounyagent/nouny-agent"
+  },
+  {
+   "project": "Purser",
+   "repository": "PurserAgents/purser"
+  },
+  {
+   "project": "Sourcify",
+   "repository": "argotorg/sourcify"
+  },
+  {
+   "project": "Ethernal",
+   "repository": "tryethernal/ethernal"
+  },
+  {
+   "project": "Fillmark",
+   "repository": "fillmarkagents/fillmark"
+  },
+  {
+   "project": "Rheilon",
+   "repository": "rheilonfinance/rheilon-contracts"
+  },
+  {
+   "project": "Cirrava",
+   "repository": "cirrava/cirrava-xyz"
+  },
+  {
+   "project": "Sigil",
+   "repository": "SeierkDeveloper/Sigil"
+  },
+  {
+   "project": "Elyora",
+   "repository": "elyora-liquidity/elyora-hook"
+  },
+  {
+   "project": "Ocean Protocol",
+   "repository": "oceanprotocol/ocean-node"
+  },
+  {
+   "project": "Furtive",
+   "repository": "furtiveapp/furtive-protocol"
+  },
+  {
+   "project": "Taho",
+   "repository": "tahowallet/extension"
+  },
+  {
+   "project": "ApeWorX",
+   "repository": "ApeWorX/ape"
+  },
+  {
+   "project": "Mortise",
+   "repository": "mortiseagentvault/mortise"
+  },
+  {
+   "project": "Starknet",
+   "repository": "starknet-foundation/starknet.js"
+  },
+  {
+   "project": "Magic Money",
+   "repository": "M2AF/Magic-Money-Wallet"
+  }
+ ]
+}

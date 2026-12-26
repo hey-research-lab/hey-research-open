@@ -1709,7 +1709,8 @@ source and never a deployment); who reported it (`reportedBy.kind`) and what ind
 (`corroboration`: a record HEY read itself — the chain, the explorer, a package version published from the
 same repository with the release's exact version, or HEY's review — never the team's own say-so); whether a
 release and a deployment are linked (`releaseDeployment.state`: `established` only when the stored release
-text names the exact contract or implementation address the project holds — never because they happened
+text names the exact contract or implementation address the project holds, or the exact transaction that created or
+upgraded it — never because they happened
 close together); activity on a contract tied to the change (`activity`: own-function calls apart from ERC-20
 calls over seven days, a shared contract as `SHARED_INFRASTRUCTURE`, unwatched or unread never zero,
 `success` always `not_measured`, and `aroundUrl` for the before/after read, which is observed context and
@@ -1906,7 +1907,8 @@ design.
 ## `GET /api/ships`
 
 A record of ships, not of projects: a project that shipped three times this week appears
-three times, each with its own source.
+three times, each with its own source. The listing reads no `chain`; a parameter it does not read is named
+back in `ignoredParameters` (2026-12-24).
 
 | Parameter | Values | Default |
 |---|---|---|
@@ -2434,6 +2436,8 @@ HEY Signal: measured changes about published projects. `group` (`development`, `
 repository) —
 `slug`, `days` (default 30), `order=newest|importance`, `limit` ≤ 100, `offset`.
 
+The feed reads no `chain`; a parameter it does not read is named back in `ignoredParameters` (2026-12-24).
+
 **Unknown values are refused (2026-10-16).** A `group`, `kind`, `order` or `include` HEY does not
 read, a `slug` that is not a slug, or a `days` that is not a whole number answers **400
 `invalid_parameter`** with `errors[]` (each naming the parameter, the value and, for a vocabulary,
@@ -2665,7 +2669,9 @@ and `buildersVerified` (2026-09-26: published projects HEY recorded as Verified 
 knowledge time; absent on days rolled up before it was counted).
 `today` names the partial day in progress and `lastFullDay` the last complete one. Since
 2026-10-16 the in-progress row itself carries `partial: true` (additive; absent on every complete
-day), so a client charting `days` can tell its drop from a collapse.
+day), so a client charting `days` can tell its drop from a collapse. Since 2026-12-24 a parameter this route
+does not read, a `chain` HEY does not index now included, is named back in `ignoredParameters`; the days are
+then Robinhood Chain's, as `chainId` says.
 
 ## `GET /api/contracts/{chainId}/{address}` (2026-09-26)
 
@@ -2743,6 +2749,53 @@ window that starts before that carries `collectedFrom` and `partial: true`. Wher
 measure the project's building (no readable source and no counted building evidence),
 `releasesAdded` and `meaningfulShips` are null with `countsReason`, never a zero. Two facts in one
 window are two facts: nothing here says a release moved a market.
+
+## `GET /api/projects/{slug}/known-on?date=YYYY-MM-DD` (2026-12-22)
+
+One project's public changes as HEY had recorded them at the end of one UTC day, replayed from the change ledger's own
+revisions, never recomputed with today's evidence. A host may keep the route off (404).
+
+```json
+{
+  "project": "acme", "state": "supported", "date": "2026-12-18", "knownBefore": "2026-12-19T00:00:00.000Z",
+  "complete": true, "page": "published", "earliestSupported": "2026-09-26",
+  "absent": { "notYetKnown": 4, "retractedByThen": 7, "unknown": 0 },
+  "events": [{ "id": "ship:…", "revision": 14, "type": "build.release", "summary": "…", "occurredAt": "…", "detectedAt": "…",
+               "recordedAt": "…", "evidence": ["ship:…"], "changedSince": true }]
+}
+```
+
+**What the replay guarantees**
+
+- An event is listed only when a public revision of it was in the ledger before `knownBefore`. It reads as the newest such
+  revision: that revision's own words, dates and evidence ids. A release dated Monday that HEY first recorded on Thursday is
+  not in Tuesday's answer, and one published late counts from the day it was published.
+- A correction changes only the days from its own `recordedAt` on. Earlier days keep the older text, with
+  `changedSince: true`.
+- An event withdrawn by the day, held back from the public, or moved to another project's page is not listed, and its older
+  text never stands in for it: it is counted in `absent.retractedByThen`. One withdrawn later stays on the days it stood.
+- What was recorded after the day shows only as `changedSince` and the count `absent.notYetKnown`, never its content.
+
+**What it says it cannot tell**
+
+- `absent.unknown` (2026-12-24) counts the events whose revision for that day the ledger no longer holds. They are not listed.
+- `page` (2026-12-24) is whether the project's page was in the catalogue at the end of the day: `not_published` lists
+  nothing, and `unknown` means HEY kept no record of it (that record began on 2026-10-20).
+- `complete: false` (2026-12-24) is a day still running: the answer can change until it ends.
+- `state: "unsupported"` carries its `reason`: `before_earliest_supported`, `future`, `no_history`, `invalid_date`, or
+  `too_many_revisions` for a project with more than 3,000. Never an empty list.
+
+**What it does not do**
+
+- It is not a copy of the page. Scores, activity status, market figures, usage and page text are not replayed;
+  [`/history`](#get-apiprojectsslughistoryseriesfromto-2026-09-26) holds the stored daily series.
+- It reads the end of a day, not an instant inside it, by the time HEY recorded a change. A reader's cached copy may have
+  been up to a minute behind.
+- An event the public may no longer read at all is left out of every day, and not counted. A project whose page is not
+  published today answers 404 for every past day.
+- HEY can rewrite a stored revision in place only in an audited repair, such as removing a person's name. The past answer
+  then reads the repaired text, and nothing marks it.
+- An evidence id is the one cited then. Its receipt (`/api/evidence/{id}`) says where it stands today.
 
 ## Bulk reads (2026-09-26)
 
@@ -3027,9 +3080,19 @@ Every feed is one item per canonical ledger event, newest first by the event's o
 the ledger id — a list of what happened, never a ranking. The narrative page declares its feed with
 `<link rel="alternate" type="application/rss+xml">`, as the project page and `/updates` do.
 
-`/api/status`, additively (2026-10-03): a failing integrity audit makes `verdict` `critical`, and
-`integrity.failing` lists the failing checks as `{ check, label }` (the check id and its plain
-words). `catalog.indexed` keeps its meaning — the hidden launch records, approved rows HEY has not
+`/api/status`, additively (2026-10-03): a failing integrity audit makes `verdict` at least `warn` (`critical` until
+2026-11-10), and `integrity.failing` lists the failing checks as `{ check, label }` (the check id and its plain
+words); `integrity.warning` (2026-12-24) lists the checks that only warned, which move no verdict, and is absent when the
+audit read does not list them. `integrity.notRun` (2026-12-24) lists the checks of `failing` that could not run: they found
+nothing, so what they look for is unknown. `integrity.verdict: "unknown"` carries `unknownReason` (2026-12-24): `never_ran`
+when HEY holds no audit, `not_read` when this answer has no reading of it. `ok`, `warn`, `fail` and `unknown` never stand
+for one another, and `ranAt` dates the audit the other three come from.
+`jobs.failed24h`, `unresolved24h` and `recovered24h` count failures; `jobs.unresolvedDistinct24h` (2026-12-24) counts
+the jobs behind `unresolved24h`, one per job type and entity, and `jobs.failedDistinct24h` those behind `failed24h`.
+`jobs.repeatedTypes24h` is how many job types have three or more unresolved failures, which warns on its own;
+`jobs.typesWithNoLaterSuccess24h` is how many have completed nothing since their last failure. Each is null on an older
+summary, never 0. The window is the 24 hours before `capturedAt`, and a failed job HEY put back in the queue leaves it:
+it is waiting or running, not failed. `catalog.indexed` keeps its meaning — the hidden launch records, approved rows HEY has not
 published — and is not the catalogue's "indexed" (every approved row); `catalog.hidden` carries the
 same figure under the catalogue's word, and `catalog.hiddenAsOf` is when the hourly summary counted
 it. `catalog.asOf` dates only `published`, `verifiedBuilders`, `verifiedBuildersOnChain` and, since

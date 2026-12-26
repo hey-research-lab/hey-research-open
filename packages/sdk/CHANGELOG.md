@@ -6,6 +6,16 @@ All notable changes to `@hey-research-lab/sdk` are recorded here. The format fol
 
 ## Unreleased
 
+### Added (a chain a route does not read; 2026-12-24)
+
+- `ignoredParameters` on `HeyChain` and `HeySignalPage`: the parameters the request carried that the route does not read, a
+  `chain` HEY does not index now included. `HeyPage` (`/api/ships`) already had the field; the route now sends it.
+- `HeyStatus`: `integrity.warning` (the checks that warned) and `jobs.unresolvedDistinct24h` (the jobs behind
+  `unresolved24h`, which counts failures), `jobs.failedDistinct24h` (the jobs behind `failed24h`), `jobs.repeatedTypes24h`
+  and `jobs.typesWithNoLaterSuccess24h`; `integrity.notRun` (the checks that could not run) and `integrity.unknownReason`.
+  `warning` is absent when the audit read does not list its warnings.
+- `releaseDeployment.basis` on `HeyChangeExplanation` gains `release_names_transaction`, and is open.
+
 ### Added (a code week's reading and its days; 2026-12-22)
 
 - `HeyCodeSubstance.reading` (`HEY_CODE_WEEK_READINGS`: `pending`, `decided`, `undecided`): whether HEY is still reading

@@ -44,6 +44,7 @@ export * from './adapters/github-commits';
 export * from './adapters/github-pulls';
 // HEY's own pull requests in other people's repositories (2026-10-21): the /contributions page only.
 export * from './adapters/github-upstream-pulls';
+export * from './adapters/github-security-counts';
 export * from './adapters/github-commit-detail';
 export * from './adapters/github-file-history';
 export * from './adapters/launchpad';

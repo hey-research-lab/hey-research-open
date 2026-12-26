@@ -13,6 +13,50 @@ own. Changes before 2026-10-16 are dated where they happened, in the reference.
 
 The TypeScript SDK keeps its own changelog in its package; its entries are summarised here.
 
+## 2026-12-24 — A chain a route does not read is said, never dropped
+
+### Added
+
+- `GET /api/chain`, `GET /api/ships` and `GET /api/signals` name a parameter they do not read in `ignoredParameters`, as
+  `GET /api/projects` and `GET /api/changes` do. `/api/ships` and `/api/signals` read no `chain`, and `/api/chain` answers
+  Robinhood Chain's days for a chain HEY does not index now: both did so with nothing said. The rows, the counts and every
+  other field are unchanged, and the field is absent when every parameter was read.
+- `build.change`: `releaseDeployment.basis` can be `release_names_transaction`, when the release text names the transaction
+  that created or upgraded a contract the project holds, an upgrade HEY holds only as the chain's log included. That release
+  read `not_established` before. The explanation is on `/api/projects/{slug}/explain?fact=build.change`, in the snapshot
+  (the `latestChange` line's `change`) and, compactly, in `/api/v1/builder` (`latest_change.explanation.release_deployment`).
+- `GET /api/status`: `integrity.warning` names the checks the newest audit warned on, as `integrity.failing` names the
+  failing ones, and `jobs.unresolvedDistinct24h` counts the jobs behind `jobs.unresolved24h`, which keeps counting
+  failures. `jobs.failedDistinct24h` counts the jobs behind `jobs.failed24h`, `jobs.repeatedTypes24h` the job types with
+  three or more unresolved failures, and `jobs.typesWithNoLaterSuccess24h` those that have completed nothing since their
+  last failure; each is null when the summary predates it. No verdict moves. `integrity.warning` is absent, never empty, when the audit read does not list its warnings.
+- `GET /api/status`: `integrity.notRun` names the checks of `integrity.failing` that could not run, whose answer is unknown,
+  and `integrity.unknownReason` says why the audit's verdict is `unknown`: `never_ran` or `not_read`. The headline said
+  a check that could not run had found its problem; it now says a data check could not run.
+- `GET /api/projects/{slug}/known-on`: `page` (whether the page was in the catalogue at the end of that day), `complete`
+  (`false` while the day runs) and `absent.unknown` (events whose revision for the day the ledger no longer holds). The
+  route is now in the [public API reference](PUBLIC_API.md), with what its replay guarantees and what it does not.
+
+### Fixed
+
+- `build.change`: five wrong values are corrected on those three surfaces, listed here and below. What each field means is
+  unchanged. `stage.notObserved` keeps `deployment`, and `unknowns` keeps `deployment_not_observed`, when a release names a contract
+  that was not deployed with it (an old token, a proxy, a contract HEY holds no transaction for). They were dropped,
+  which said HEY had observed a deployment it had not. `/api/v1/builder` carries the code in `latest_change.explanation.unknowns`.
+- `releaseDeployment.state` is `not_established` when the only deployment behind a named contract was withdrawn. It read
+  `established` while HEY still watched the contract.
+- `releaseDeployment.state` is `established` when the release names the project's own address as the last word of the first
+  600 characters HEY keeps. It read `not_established` there, while the deployment's own explanation named the release.
+- `releaseDeployment.state` is `not_established` when the release names the address only inside another chain's explorer link
+  (Basescan, Etherscan). It read `established` when the project holds a contract at the same address on Robinhood Chain.
+- `GET /api/projects/{slug}/known-on`: a day between two public revisions of an event, on which HEY held it back or had
+  moved it to another project's page, listed the older text as if it still stood. The event is now absent on those days
+  (`absent.retractedByThen`). An event only the Terminal had read by a day is `notYetKnown`, never withdrawn.
+- `build.change`: a deployment that is waiting for review is not a withdrawn one. It neither ties a release nor disproves one,
+  and a change whose own record is waiting reads `standing.state: "not_checked"`, never `withdrawn`. No deployment was in
+  that state when this shipped.
+- An implementation installed twice keeps two transactions, so a release is tied to the upgrade it names, not the newest one.
+
 ## 2026-12-22 — HEY Pay: a keyless API pass carries the buyer's own secret; one transfer settles one payment
 
 ### Changed

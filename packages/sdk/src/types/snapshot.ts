@@ -197,7 +197,8 @@ export type HeyChangeExplanation = {
   };
   releaseDeployment: {
     state: 'established' | 'not_established' | 'not_applicable' | 'not_read';
-    basis?: 'release_names_contract' | 'release_names_implementation';
+    /** Open: a value HEY adds later is a reference this version does not know. */
+    basis?: 'release_names_contract' | 'release_names_implementation' | 'release_names_transaction' | (string & {});
     contracts: string[];
     evidence: string[];
     reason?: 'no_exact_reference' | 'release_text_truncated' | 'read_failed';

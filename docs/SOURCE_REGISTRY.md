@@ -4,8 +4,8 @@ Every external source HEY reads, with what was actually observed when it was ver
 not what its documentation claims. A source is not integrated until it appears here.
 
 **Scope:** Robinhood Chain (`chain_id = 4663`) is home, and the rows below describe its reads.
-Since November 2026 HEY also reads Base, Ethereum, BNB Smart Chain, Elysium, Algorand and Solana,
-each through the same kinds of source on its own chain-prefixed budget keys (`base-*`, `ethereum-*` …),
+Since November 2026 HEY also reads Base, Ethereum, BNB Smart Chain, Elysium, Algorand and Solana, and since
+22 December 2026 Arbitrum One (its tracked pages not published; `/arbitrum` is a hand-checked list), each through the same kinds of source on its own chain-prefixed budget keys (`base-*`, `ethereum-*` …),
 each chain counted on its own and never pooled. Aggregators are queried for the contracts of the
 chain being read and nothing else. The paid providers are each named in their own row: Bitquery Pro
 with its historical trading pack ($179 a month), Blockscout's paid plan (since 2026-11-08), and

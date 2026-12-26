@@ -62,6 +62,8 @@ export type HeyChain = {
   shipsNote: string;
   /** Additive (0.4.0): on `chain=` naming another live chain, where HEY collects no days yet; `days` is then empty, never zeros. */
   notCollected?: { reason: 'chain_days_not_collected'; message: string };
+  /** Parameters this route did not read (additive, 2026-12-24), a `chain` HEY does not index now included; absent when every one was read. */
+  ignoredParameters?: string[];
   disclaimer: string;
 };
 
@@ -106,6 +108,8 @@ export type HeySignalPage = {
   /** Where the next page starts; absent on the last page. */
   nextOffset?: number;
   items: HeySignal[];
+  /** Parameters the feed does not read (additive, 2026-12-24): it reads no `chain`. Absent when every one was read. */
+  ignoredParameters?: string[];
   disclaimer: string;
 };
 
