@@ -379,6 +379,18 @@ export function cardIdentity(project: ProjectCardData): { name: string; ticker?:
 }
 
 /**
+ * The launchpad the project's own token launched on, for the builder list's "via Pons" tag (founder, 2026-12-28; UI rule
+ * 14 as amended that day). Only a launchpad HEY read the launch from (`launchOriginOf`): a launch not observed, a project
+ * with no token and a trading venue give none, and neither does a token that is not the project's
+ * (`cardTokenNotTheProjects`). Origin only: it is never a status, a badge or an order.
+ */
+export function cardLaunchpad(project: Pick<ProjectCardData, 'token' | 'launchedVia' | 'tokenVerification' | 'tokenVerificationReason'>): string | undefined {
+  if (!project.token || cardTokenNotTheProjects(project)) return undefined;
+  const origin = launchOriginOf(project.launchedVia);
+  return origin.kind === 'launchpad' ? origin.name : undefined;
+}
+
+/**
  * The facts a card prints, in the card's own words (`CardPreviewFacts`): what the Preview drawer opens on, and since
  * the V2 builder list (2026-10-29) what a list row prints in its cells — development, the latest ship, the token check
  * and the market, each from the same rule as the card (`cardShowsValuation` for a valuation, R5). One builder, so the

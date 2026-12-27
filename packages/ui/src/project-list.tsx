@@ -7,7 +7,7 @@ import { ChainChips, type ChainMark } from './chain-tracked';
 import { cn } from './cn';
 import { emailSafe } from './email-safe';
 import { BrandNotice } from './brand-notice';
-import { cardIdentity, cardPreviewFacts, FDV_HELP, type CardPreviewFacts, type ProjectCardData } from './project-card';
+import { cardIdentity, cardLaunchpad, cardPreviewFacts, FDV_HELP, type CardPreviewFacts, type ProjectCardData } from './project-card';
 import { ProjectLogo } from './project-logo';
 import { RelativeTimeText } from './relative-time';
 import { ShipWeeksChart, type ShipWeekSeriesData } from './ship-weeks';
@@ -21,12 +21,15 @@ import { valuationDisplay } from '@hey/scoring/valuation-display';
  *
  *   Project               Status      Latest ship              8 weeks   Token check           Valuation   [Preview]
  *   [logo] Name $TICK     ● Shipping  SDK v0.4                 ▁▃ ▅  3   Project names this    $1.2M
- *          Narrative                  2d ago                              contract              Market cap
+ *          Narrative  via Pons        2d ago                              contract              Market cap
  *
  * Every cell reads the card's own facts (`cardPreviewFacts`, `cardIdentity`), so a row, a card and the Preview drawer
  * phrase each fact the same way, and the card-fact rules hold here too: the ticker only when the token is the
  * project's (`cardTokenNotTheProjects`), a valuation only where `cardShowsValuation` holds (R5) — otherwise the cell is
  * empty, never 0 and never a placeholder. Development, the token check and the market stay three separate cells.
+ *
+ * Beside the narrative, "via Pons" names the launchpad the project's own token launched on (`cardLaunchpad`, 2026-12-28):
+ * where the token started, never a status, a badge or an order, and nothing at all when HEY observed no launch.
  *
  * The rows arrive ordered (the listing's activity order); nothing here sorts, and the 8-week chart is context beside a
  * row, never an order (product rules 2, 3, 6). The project's name is the row's one link, stretched over the row; the
@@ -177,6 +180,12 @@ export function ProjectListRow({ project, weeks, now, disclosure, preview, hideS
   const identity = cardIdentity(project);
   const subline = [identity.narrative, identity.kind].filter(Boolean).join(' · ');
   const hasToken = Boolean(project.token);
+  const launchpad = cardLaunchpad(project);
+  const launchTag = launchpad ? (
+    <span className="v2-row-launch" title={t('list.viaTitle', { launchpad })} data-testid="row-launchpad">
+      {t('list.via', { launchpad })}
+    </span>
+  ) : null;
   // The kind of figure, as the card names it (`valuationDisplay`): "Market cap", or "Valuation" with FDV in the title.
   const valuationKind = facts.market.value
     ? valuationDisplay({
@@ -227,10 +236,17 @@ export function ProjectListRow({ project, weeks, now, disclosure, preview, hideS
               <span className="v2-row-sub flex flex-wrap items-center gap-x-1.5 gap-y-1" data-testid="row-narrative">
                 <ChainChips chains={chains} />
                 {subline ? <span>{subline}</span> : null}
+                {launchTag}
               </span>
-            ) : subline ? (
-              <span className="v2-row-sub" data-testid="row-narrative">
-                {subline}
+            ) : subline || launchTag ? (
+              // The tag never shrinks: a long narrative is cut before the launchpad's name is.
+              <span className="v2-row-subline">
+                {subline ? (
+                  <span className="v2-row-sub" data-testid="row-narrative">
+                    {subline}
+                  </span>
+                ) : null}
+                {launchTag}
               </span>
             ) : null}
             {/* HEY's own project, said in full: it wraps to two lines rather than cut to "researched by the same r…". */}

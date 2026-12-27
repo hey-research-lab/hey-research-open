@@ -44,6 +44,9 @@ export const ui = {
     shippedPrefix: 'Shipped ',
     noToken: 'No token tracked',
     notChecked: 'Not checked',
+    /** The launchpad the project's token launched on, as a small tag beside the narrative: "via Pons". */
+    via: 'via {launchpad}',
+    viaTitle: 'The token launched on {launchpad}. This is where it started, and it changes no status, badge or order.',
   },
   /* Public code activity (`code.tsx`): the card and the heatmap. */
   code: {

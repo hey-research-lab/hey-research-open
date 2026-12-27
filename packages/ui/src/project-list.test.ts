@@ -94,6 +94,27 @@ describe('a builder list row', () => {
     }
   });
 
+  it('names the launchpad the project’s own token launched on, and only that (2026-12-28)', () => {
+    const tagOf = (project: ProjectCardData) => row(project).match(/data-testid="row-launchpad">([^<]*)</)?.[1];
+    for (const name of ['Pons', 'Torch']) {
+      const html = row({ ...measured, launchedVia: { name, url: 'https://ponsfamily.com/launchpad/0x82ae' } });
+      expect(html).toContain(`data-testid="row-launchpad">via ${name}</span>`);
+      // The narrative keeps its own element, and the launchpad's page is no second link in the row.
+      expect(html).toContain('data-testid="row-narrative">AI Agents');
+      expect(html.match(/<a /g)).toHaveLength(1);
+    }
+    // No launch HEY observed, no token, or a trading venue: no tag, never "via Unknown" or "via Independent".
+    expect(tagOf(measured)).toBeUndefined();
+    expect(tagOf({ ...measured, launchedVia: { name: 'Unknown' } })).toBeUndefined();
+    expect(tagOf({ ...measured, marketVenue: 'Uniswap v4' })).toBeUndefined();
+    expect(tagOf({ ...measured, token: undefined, symbol: undefined, launchedVia: { name: 'Independent' } })).toBeUndefined();
+    // A token that is not the project's says nothing about where the project launched.
+    expect(tagOf({ ...measured, launchedVia: { name: 'Pons' }, tokenVerification: 'MISMATCH' })).toBeUndefined();
+    expect(tagOf({ ...measured, launchedVia: { name: 'Pons' }, tokenVerificationReason: 'site_disclaims_contract' })).toBeUndefined();
+    // A row with no narrative still names it, and a list of several chains keeps it beside the chips.
+    expect(tagOf({ ...measured, primaryNarrative: undefined, launchedVia: { name: 'Pons' } })).toBe('via Pons');
+  });
+
   it('prints a valuation only where R5 allows; otherwise the cell is empty, never 0 or a placeholder', () => {
     const unmeasured: ProjectCardData[] = [
       { ...measured, tokenMarketStatus: 'LOW_LIQUIDITY', tokenMarketReason: 'liquidity_below_floor' },
