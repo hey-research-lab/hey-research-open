@@ -223,6 +223,8 @@ Five things worth knowing before you render it:
 to render. Name your integration with `x-hey-integration: my-bot/1.0.0` (or `?integration=`) and it
 becomes `project_link`'s `utm_source`, so HEY can report your click-through to you.
 
+Example from an outside repository: [Keyless chain read + HEY builder card](https://github.com/blockvectra/agent-quickstart#add-builder-context-with-hey).
+
 ## The card call: `GET /api/v1/scan?chain=4663&token=0x…`
 
 The same answer as the one call above, in the shape a trading bot's card wants and with two more
