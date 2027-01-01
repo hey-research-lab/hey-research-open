@@ -2878,7 +2878,8 @@ curl -s https://heyresearch.xyz/api/a2a -H 'content-type: application/json' -H '
   `observedAt`), with the market source's freshness state (`fresh`, `stale`, `unknown`); context only;
 - `locks`, `builderEvidence`, `recentChanges`, `coverage` — the snapshot's own blocks;
 - `treasury` — the configured address, balances read from the chain with block and time, the
-  creator tax, and the documented policy: thirds allocation, **no buyback**, a monthly ledger;
+  creator tax, and the documented policy: thirds allocation, **no buyback programme today** (the statement also names
+  the purchases the treasury made in September 2026), a monthly ledger;
 - `holderTiers` — the console's tier table (thresholds in whole HEY, API allowance, discount, early
   access); a tier is never an input to ranking;
 - `utility` — every documented use, each `LIVE`, `PLANNED`, `RETIRED` or `UNKNOWN` with a
